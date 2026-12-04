@@ -6,3 +6,7 @@ main/song.mp3
 .DS_Store
 sdkconfig
 dependencies.lock
+
+# user ROMs (never commit)
+*.nes
+.cache/

@@ -113,8 +113,8 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
 </style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>{wiring_css}</head><body>
 <div class="band top">
  <div>
-  <h1>桌面小伙伴：一块 ESP32，一个按键，四个模式</h1>
-  <p class="sub">经典 ESP32 + 240×280 屏 + 功放。短按 BOOT 切换：圣诞跳舞 · 蓝牙音箱 · Claude 状态表情 · 日历天气（里斯本）。</p>
+  <h1>桌面小伙伴：一块 ESP32，一个按键，五个模式</h1>
+  <p class="sub">经典 ESP32 + 240×280 屏 + 功放。短按 BOOT 切换：圣诞跳舞 · 蓝牙音箱 · Claude 状态表情 · 日历天气（里斯本）· 游戏机（NES）。</p>
   <div class="big">{pct}%<small>{done} / {total} 项完成</small></div>
   <div class="prog"><i style="width:{pct}%"></i></div>
   <p class="now">{cur}</p>

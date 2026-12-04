@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "esp_log.h"
+#include "game.h"
 #include "gfx.h"
 #include "screen.h"
 #include "ui.h"
@@ -55,4 +56,5 @@ const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_SPEAKER] = {"speaker", ZH_MODE_SPEAKER, UI_RGB(40, 110, 230), NULL, ph_render_1, ph_long},
     [MODE_CLAUDE]  = {"claude", ZH_MODE_CLAUDE, UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
     [MODE_CAL]     = {"calendar", ZH_MODE_CAL, UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
+    [MODE_GAME]    = {"game", ZH_MODE_GAME, UI_RGB(230, 160, 20), game_start, game_render, game_press_start},
 };

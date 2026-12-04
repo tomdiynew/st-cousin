@@ -14,6 +14,7 @@ TEXTS = [
     ("ZH_MODE_SPEAKER", 32, "蓝牙音箱"),
     ("ZH_MODE_CLAUDE", 32, "Claude 状态"),
     ("ZH_MODE_CAL", 32, "日历天气"),
+    ("ZH_MODE_GAME", 32, "游戏机"),
     ("ZH_SOON", 18, "这个模式还在做"),
     ("ZH_HINT_SHORT", 16, "短按：下一个模式"),
     ("ZH_HINT_LONG", 16, "长按：模式内操作"),

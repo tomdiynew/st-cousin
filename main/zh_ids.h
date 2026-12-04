@@ -5,6 +5,7 @@ typedef enum {
     ZH_MODE_SPEAKER,
     ZH_MODE_CLAUDE,
     ZH_MODE_CAL,
+    ZH_MODE_GAME,
     ZH_SOON,
     ZH_HINT_SHORT,
     ZH_HINT_LONG,
