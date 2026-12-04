@@ -4,3 +4,5 @@ managed_components/
 main/secrets.h
 main/song.mp3
 .DS_Store
+sdkconfig
+dependencies.lock

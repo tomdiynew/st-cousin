@@ -1,0 +1,7 @@
+# ESP32-WROOM-32, 4 MB, no OTA. "song" holds a raw MP3 (tools/flash_song.sh), so the song changes without a rebuild.
+# Name,   Type, SubType,  Offset,   Size
+nvs,      data, nvs,      0x9000,   0x6000,
+phy_init, data, phy,      0xf000,   0x1000,
+factory,  app,  factory,  0x10000,  0x2C0000,
+song,     data, 0x40,     0x2D0000, 0x90000,
+spare,    data, 0x41,     0x360000, 0xA0000,

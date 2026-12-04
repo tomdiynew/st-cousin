@@ -1,0 +1,117 @@
+#include <math.h>
+
+#include "gfx.h"
+
+#define W GFX_W
+
+void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16_t* strip, int y0, int y1)
+{
+    const int al = (int)(alpha * 16 + 0.5f);
+    if (al <= 0 || r <= 0) {
+        return;
+    }
+    const int ri = (int)(r * 16), cxi = (int)(cx * 16), cyi = (int)(cy * 16);
+    const int ya = gfx_max((int)(cy - r) - 1, y0), yb = gfx_min((int)(cy + r) + 2, y1);
+    const int xa = gfx_max((int)(cx - r) - 1, 0), xb = gfx_min((int)(cx + r) + 2, W);
+    for (int py = ya; py < yb; py++) {
+        uint16_t* row = strip + (py - y0) * W;
+        const int y   = py * 16 + 8 - cyi;
+        for (int px = xa; px < xb; px++) {
+            const int a = 8 - gfx_d_circle(px * 16 + 8 - cxi, y, ri);
+            if (a > 0) {
+                row[px] = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
+            }
+        }
+    }
+}
+
+void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color, float alpha, uint16_t* strip, int y0,
+                 int y1)
+{
+    const int al = (int)(alpha * 16 + 0.5f);
+    if (al <= 0 || r <= 0) {
+        return;
+    }
+    const int axi = (int)(ax * 16), ayi = (int)(ay * 16);
+    const int dx = (int)((bx - ax) * 16), dy = (int)((by - ay) * 16);
+    const int ri   = (int)(r * 16);
+    const int len2 = dx * dx + dy * dy;
+    const int div  = gfx_max(len2 >> 8, 1);
+    const int ya   = gfx_max((int)(fminf(ay, by) - r) - 1, y0), yb = gfx_min((int)(fmaxf(ay, by) + r) + 2, y1);
+    const int xa   = gfx_max((int)(fminf(ax, bx) - r) - 1, 0), xb = gfx_min((int)(fmaxf(ax, bx) + r) + 2, W);
+    for (int py = ya; py < yb; py++) {
+        uint16_t* row = strip + (py - y0) * W;
+        const int y   = py * 16 + 8 - ayi;
+        for (int px = xa; px < xb; px++) {
+            const int x = px * 16 + 8 - axi;
+            int       t = len2 > 0 ? (x * dx + y * dy) / div : 0;  // 0..256 along the segment
+            t           = t < 0 ? 0 : (t > 256 ? 256 : t);
+            const int a = 8 - gfx_d_circle(x - (dx * t >> 8), y - (dy * t >> 8), ri);
+            if (a > 0) {
+                row[px] = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
+            }
+        }
+    }
+}
+
+void gfx_rect(int x, int y, int w, int h, uint16_t color, uint16_t* strip, int y0, int y1)
+{
+    const int ya = gfx_max(y, y0), yb = gfx_min(y + h, y1);
+    const int xa = gfx_max(x, 0), xb = gfx_min(x + w, W);
+    for (int py = ya; py < yb; py++) {
+        uint16_t* row = strip + (py - y0) * W;
+        for (int px = xa; px < xb; px++) {
+            row[px] = color;
+        }
+    }
+}
+
+void gfx_tri(float ax, float ay, float bx, float by, float cx, float cy, uint16_t color, float alpha, uint16_t* strip,
+             int y0, int y1)
+{
+    const int al = (int)(alpha * 16 + 0.5f);
+    if (al <= 0) {
+        return;
+    }
+    /* make the winding counter-clockwise in screen space, so every edge's outward normal is (dy, -dx) */
+    if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0) {
+        float t = bx;
+        bx      = cx;
+        cx      = t;
+        t       = by;
+        by      = cy;
+        cy      = t;
+    }
+    const float px[3] = {ax, bx, cx}, py[3] = {ay, by, cy};
+    int         nx[3], ny[3], c[3];
+    for (int i = 0; i < 3; i++) {
+        const int   j  = (i + 1) % 3;
+        const float dx = px[j] - px[i], dy = py[j] - py[i];
+        const float len = sqrtf(dx * dx + dy * dy);
+        if (len < 1e-3f) {
+            return;
+        }
+        const float ux = dy / len, uy = -dx / len;  // outward for this winding
+        nx[i]          = (int)(ux * 256);
+        ny[i]          = (int)(uy * 256);
+        c[i]           = (int)(-(ux * px[i] + uy * py[i]) * 16);
+    }
+    const int ya = gfx_max((int)fminf(ay, fminf(by, cy)) - 1, y0);
+    const int yb = gfx_min((int)fmaxf(ay, fmaxf(by, cy)) + 2, y1);
+    const int xa = gfx_max((int)fminf(ax, fminf(bx, cx)) - 1, 0);
+    const int xb = gfx_min((int)fmaxf(ax, fmaxf(bx, cx)) + 2, W);
+    for (int y = ya; y < yb; y++) {
+        uint16_t* row = strip + (y - y0) * W;
+        const int Y   = y * 16 + 8;
+        for (int x = xa; x < xb; x++) {
+            const int X = x * 16 + 8;
+            int       d = ((nx[0] * X + ny[0] * Y) >> 8) + c[0];
+            d           = gfx_max(d, ((nx[1] * X + ny[1] * Y) >> 8) + c[1]);
+            d           = gfx_max(d, ((nx[2] * X + ny[2] * Y) >> 8) + c[2]);
+            const int a = 8 - d;
+            if (a > 0) {
+                row[x] = gfx_blend(row[x], color, gfx_min(a, 16) * al >> 4);
+            }
+        }
+    }
+}

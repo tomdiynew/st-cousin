@@ -1,0 +1,58 @@
+#pragma once
+
+/* Anti-aliased shapes for the strip renderer. Coordinates in px (float, per call); the pixel loops use 1/16 px
+ * integers only (the ESP32-C3 has no FPU). Colors are RGB565 in panel byte order (see UI_RGB in ui.h). */
+
+#include <stdint.h>
+
+#include "screen.h"
+#include "ui.h"
+
+#define GFX_W SCR_W
+
+static inline int gfx_max(int a, int b) { return a > b ? a : b; }
+static inline int gfx_min(int a, int b) { return a < b ? a : b; }
+static inline int gfx_abs(int a) { return a < 0 ? -a : a; }
+
+/* Mix panel-order RGB565: a = 0 -> bg, 16 -> fg */
+static inline uint16_t gfx_blend(uint16_t bg, uint16_t fg, int a)
+{
+    if (a >= 16) {
+        return fg;
+    }
+    if (a <= 0) {
+        return bg;
+    }
+    const uint16_t b = UI_SWAP16(bg), f = UI_SWAP16(fg);
+    const int      rb = b >> 11, gb = (b >> 5) & 0x3F, bb = b & 0x1F;
+    const int      r  = rb + (((f >> 11) - rb) * a >> 4);
+    const int      g  = gb + ((((f >> 5) & 0x3F) - gb) * a >> 4);
+    const int      bl = bb + (((f & 0x1F) - bb) * a >> 4);
+    return UI_SWAP16((uint16_t)((r << 11) | (g << 5) | bl));
+}
+
+/* Approximate signed distance (1/16 px) to a circle of radius r around the origin; exact near the edge */
+static inline int gfx_d_circle(int x, int y, int r)
+{
+    return (x * x + y * y - r * r) / (2 * r);
+}
+
+/* Panel-order color from 8-bit channels, at run time */
+static inline uint16_t gfx_rgb(int r, int g, int b)
+{
+    return UI_SWAP16((uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)));
+}
+
+/* Filled disc */
+void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16_t* strip, int y0, int y1);
+
+/* Line from a to b with round ends, `r` = half the thickness */
+void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color, float alpha, uint16_t* strip, int y0,
+                 int y1);
+
+/* Solid rectangle (pixel aligned) */
+void gfx_rect(int x, int y, int w, int h, uint16_t color, uint16_t* strip, int y0, int y1);
+
+/* Filled triangle (any winding) */
+void gfx_tri(float ax, float ay, float bx, float by, float cx, float cy, uint16_t color, float alpha, uint16_t* strip,
+             int y0, int y1);

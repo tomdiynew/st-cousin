@@ -1,0 +1,58 @@
+/* Mode table. Phase 1: every mode is a placeholder page; later phases replace start/render/on_long. */
+#include "modes.h"
+
+#include <stdio.h>
+
+#include "esp_log.h"
+#include "gfx.h"
+#include "screen.h"
+#include "ui.h"
+#include "zh.h"
+
+static const char* TAG = "modes";
+static int64_t     s_long_at = -100000;  // when the last long press came (placeholder feedback)
+static int64_t     s_now;
+
+static void placeholder(int m, int64_t now, uint16_t* strip, int y0, int y1)
+{
+    const mode_def_t* d   = &g_modes[m];
+    const uint16_t    bg  = UI_RGB(14, 16, 22);
+    const uint16_t    txt = UI_RGB(235, 235, 235), dim = UI_RGB(140, 144, 152);
+    s_now                 = now;
+    for (int i = 0; i < SCR_W * (y1 - y0); i++) {
+        strip[i] = bg;
+    }
+    gfx_rect(0, 0, SCR_W, 6, d->accent, strip, y0, y1);
+    char num[12];
+    snprintf(num, sizeof num, "%d", m + 1);
+    ui_rrect(SCR_W / 2 - 30, 24, 60, 60, 30, d->accent, strip, y0, y1);
+    ui_text_center(&ui_font_xl, num, SCR_W / 2, 54, UI_RGB(255, 255, 255), strip, y0, y1);
+    zh_draw_center(d->zh_title, SCR_W / 2, 116, txt, strip, y0, y1);
+    zh_draw_center(ZH_SOON, SCR_W / 2, 152, dim, strip, y0, y1);
+    if (now - s_long_at < 800) {
+        ui_rrect(SCR_W / 2 - 70, 170, 140, 26, 13, d->accent, strip, y0, y1);
+        ui_text_center(&ui_font_m, "long press", SCR_W / 2, 183, UI_RGB(255, 255, 255), strip, y0, y1);
+    }
+    zh_draw_center(ZH_HINT_SHORT, SCR_W / 2, 206, dim, strip, y0, y1);
+    zh_draw_center(ZH_HINT_LONG, SCR_W / 2, 226, dim, strip, y0, y1);
+}
+
+static void ph_long(void)
+{
+    s_long_at = s_now;
+    ESP_LOGI(TAG, "long press (placeholder)");
+}
+
+#define PH(n)                                                                                                     \
+    static void ph_render_##n(int64_t now, uint16_t* s, int y0, int y1) { placeholder(n, now, s, y0, y1); }
+PH(0)
+PH(1)
+PH(2)
+PH(3)
+
+const mode_def_t g_modes[MODE_COUNT] = {
+    [MODE_XMAS]    = {"xmas", ZH_MODE_XMAS, UI_RGB(206, 52, 52), NULL, ph_render_0, ph_long},
+    [MODE_SPEAKER] = {"speaker", ZH_MODE_SPEAKER, UI_RGB(40, 110, 230), NULL, ph_render_1, ph_long},
+    [MODE_CLAUDE]  = {"claude", ZH_MODE_CLAUDE, UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
+    [MODE_CAL]     = {"calendar", ZH_MODE_CAL, UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
+};

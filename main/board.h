@@ -1,0 +1,38 @@
+/*
+ * ESP32-WROOM-32 dev board (CP2102, 4 MB, no PSRAM) + 1.50" 240x280 FPC-1502401 (GC9306)
+ * Pin plan: README "引脚". Avoid GPIO6-11 (flash), GPIO12 (strap: flash voltage), GPIO1/3 (UART0 log).
+ */
+#pragma once
+
+#include "driver/gpio.h"
+#include "driver/spi_master.h"
+
+/* LCD on the VSPI IO_MUX pins (SCLK 18, MOSI 23, CS 5), so 40+ MHz works.   FPC pin */
+#define BOARD_LCD_SCLK   GPIO_NUM_18 // 5  LCD_SCL
+#define BOARD_LCD_MOSI   GPIO_NUM_23 // 7  LCD_SDA
+#define BOARD_LCD_CS     GPIO_NUM_5  // 4  LCD_CS
+#define BOARD_LCD_DC     GPIO_NUM_16 // 24 LCD_DC
+#define BOARD_LCD_RST    GPIO_NUM_17 // 1  LCD_RES
+#define BOARD_LCD_BL     GPIO_NUM_4  // gate of the backlight N-MOSFET (100k pull-down), -1 if LED_K goes to GND
+#define BOARD_LCD_BL_ON_LEVEL 1
+
+#define BOARD_LCD_SPI_HOST  SPI3_HOST  // VSPI
+#define BOARD_LCD_SPI_HZ    (40 * 1000 * 1000)
+
+#define BOARD_LCD_H_RES  240
+#define BOARD_LCD_V_RES  280
+#define BOARD_LCD_X_GAP  0
+#define BOARD_LCD_Y_GAP  20
+
+/* The only key: on-board BOOT (GPIO0 -> GND). Strapping pin: held at reset = download mode. */
+#define BOARD_BTN              GPIO_NUM_0
+#define BOARD_BTN_ACTIVE_LEVEL 0
+
+#define BOARD_LED        GPIO_NUM_2
+
+/* Audio (phase 2): AUDIO_OUT_I2S = MAX98357A, else built-in DAC GPIO25 -> HAA8002D */
+#define BOARD_I2S_BCLK   GPIO_NUM_26
+#define BOARD_I2S_LRC    GPIO_NUM_27
+#define BOARD_I2S_DIN    GPIO_NUM_33
+#define BOARD_AMP_SD     GPIO_NUM_13
+#define BOARD_DAC_OUT    GPIO_NUM_25
