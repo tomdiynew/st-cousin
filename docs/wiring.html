@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桌面小伙伴接线图</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+/* VOICE: a kit's wiring card: exact, calm, nothing to guess
+   IDEA: the printed wiring sheet in a maker kit box: the board seen from above, every wire drawn in its colour
+   PICTURE: ESP32 DevKit top view (module, antenna, USB, BOOT key, both headers) with tagged pins and wires to screen, amp, speaker, mic
+   COLOUR and TYPE: white / deep ink; wires by part: screen blue, amp purple, mic green, 3.3V orange, 5V red, GND grey; Noto Sans SC
+   LAYOUT: title + board switch + legend, big diagram, then per-part tables with tick boxes, then cautions */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#101217);--ink:light-dark(#16181d,#eceae6);--mute:light-dark(#62656d,#a4a7ae);
+--line:light-dark(#e2dfda,#2a2d35);--card:light-dark(#fff,#171a20);--pcb:#1c2433;--pcb2:#263046;
+--lcd:light-dark(#1d5fd0,#5b93ff);--amp:light-dark(#7a35d8,#b48cff);--mic:light-dark(#178a52,#4fd393);--v33:#e8820c;--v5:#d8342c;--gnd:light-dark(#4a4e57,#9aa0aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1280px;margin:0 auto}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:0 0 8px;font-weight:900;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend button{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.legend i{width:18px;height:4px;border-radius:2px}
+.legend button[aria-pressed=true]{outline:2px solid var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--v33);outline-offset:2px}
+.figwrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-x:auto}
+svg#fig{display:block;width:100%;min-width:820px;height:auto}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h3{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}.card h3 i{width:14px;height:14px;border-radius:4px}
+.card p{margin:0 0 8px;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute)}td.g{font-weight:700;white-space:nowrap}td.c{width:40px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--mic)}
+tr.ok td{color:var(--mute)}tr.ok td.g{text-decoration:line-through}
+.warn li{margin-bottom:6px}
+footer{color:var(--mute);font-size:13px}
+svg text{font-family:"Noto Sans SC",system-ui,sans-serif}
+.w{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
+.dim .w:not(.on),.dim .tag:not(.on),.dim .part:not(.on),.dim .lab:not(.on){opacity:.12}
+@media(prefers-reduced-motion:reduce){.w{transition:none}}
+</style></head><body>
+<div class="band">
+ <h1>接线图：ESP32-WROOM-32 俯视图</h1>
+ <p class="sub">板子正面朝上，天线（金属罩那头）朝上、USB 口朝下。每根线的颜色对应一个零件，点下面的零件名只看它的线。先数一下板子一边有几个针脚：15 个是 30 针板，19 个是 38 针板。</p>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="开发板"><button id="b38" aria-pressed="true">38 针（DevKitC）</button><button id="b30" aria-pressed="false">30 针（DOIT V1）</button></div>
+  <div class="legend" id="legend"></div>
+ </div>
+</div>
+<div class="band" style="padding-top:0">
+ <div class="figwrap"><svg id="fig" role="img" aria-label="ESP32 开发板俯视图与各零件接线"></svg></div>
+ <p class="hint">手机上可以左右滑动看全图。针脚旁的彩色标签写的是「接到哪」；零件那头的标签写的是 ESP32 针脚号。</p>
+</div>
+<div class="band" style="padding-top:0"><h2>逐根接线清单</h2><p class="sub">接一根勾一根（勾选只保存在这个浏览器里）。</p><div class="grid" id="cards"></div></div>
+<div class="band" style="padding-top:0"><h2>注意</h2><ul class="warn">
+ <li><b>屏幕和麦克风只能接 3.3V</b>，接 5V 会烧。只有功放 MAX98357A 的 Vin 接 5V（30 针板上叫 VIN，38 针板上叫 5V），声音更大。</li>
+ <li><b>按键就是板子上的 BOOT 键（GPIO0）</b>，不用另接。开机时别按着它，否则会进下载模式。</li>
+ <li>GPIO35 只能输入，正好给麦克风的数据线用。GPIO6–11 接着 flash，GPIO12 影响开机电压，都别碰。</li>
+ <li>麦克风的 L/R 接 GND（选左声道）；功放的 GAIN 不接（9 dB）。</li>
+ <li>备选功放 HAA8002D：GPIO25（板载 DAC）→ 1 µF 电容 → IN，SD 接 GPIO13（注意它是高电平关断）。和 MAX98357A 二选一。</li>
+ <li>屏幕没有背光开关管的话，背光负极直接接 GND，GPIO4 空着即可。</li>
+</ul></div>
+<footer class="band">tomdiynew/esp32-desk-buddy · docs/wiring.html · 2026-12-04</footer>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const LAY={
+ 38:{left:['3V3','EN','36','39','34','35','32','33','25','26','27','14','12','GND','13','SD2','SD3','CMD','5V'],
+     right:['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','SD1','SD0','CLK'],v5:'5V'},
+ 30:{left:['EN','36','39','34','35','32','33','25','26','27','14','12','13','GND','VIN'],
+     right:['23','22','TX','RX','21','19','18','5','17','16','4','2','15','GND','3V3'],v5:'VIN'}
+};
+const GROUP={lcd:{name:'屏幕 GC9306',c:'var(--lcd)'},amp:{name:'功放 MAX98357A',c:'var(--amp)'},mic:{name:'麦克风 INMP441',c:'var(--mic)'},
+ v33:{name:'3.3V',c:'var(--v33)'},v5:{name:'5V',c:'var(--v5)'},gnd:{name:'GND',c:'var(--gnd)'}};
+/* part pins in their real order; [label, board pin, wire group, side for GND] */
+const PARTS=[
+ {id:'mic',side:'L',title:'INMP441 麦克风',pins:[['L/R','GND','gnd'],['WS','32','mic'],['SCK','14','mic'],['SD','35','mic'],['VDD','3V3','v33'],['GND','GND','gnd']]},
+ {id:'amp',side:'L',title:'MAX98357A 功放',pins:[['LRC','27','amp'],['BCLK','26','amp'],['DIN','33','amp'],['GAIN',null,'amp'],['SD','13','amp'],['GND','GND','gnd'],['Vin','5V','v5']]},
+ {id:'lcd',side:'R',title:'1.5" 屏 240×280',pins:[['GND','GND','gnd'],['VCC','3V3','v33'],['SCL','18','lcd'],['SDA','23','lcd'],['RES','17','lcd'],['DC','16','lcd'],['CS','5','lcd'],['BL','4','lcd']]}
+];
+const NOTE={'0':'板载 BOOT 键','2':'板载 LED','TX':'串口日志','RX':'串口日志'};
+const VW=1240,P=31,BX0=486,BX1=754,TOP=60;
+let lay=38,focus=null;
+const svg=document.getElementById('fig');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const txt=(s,a,p)=>{const e=el('text',a,p);e.textContent=s;return e};
+function pinKey(k){return k==='5V'?LAY[lay].v5:k}
+function findPin(k,side){const L=LAY[lay];k=pinKey(k);
+ const order=side==='R'?['right','left']:['left','right'];
+ for(const s of order){const i=L[s].indexOf(k);if(i>=0)return{s,i}}return null}
+function draw(){
+ svg.innerHTML='';const L=LAY[lay],n=L.left.length,py=i=>TOP+70+i*P,bBot=py(n-1)+80,VH=bBot+80;
+ svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+ const defs=el('defs',{});const f=el('filter',{id:'sh',x:'-10%',y:'-10%',width:'120%',height:'130%'},defs);el('feDropShadow',{dx:0,dy:4,stdDeviation:5,'flood-opacity':.22},f);
+ /* board */
+ const g=el('g',{filter:'url(#sh)'});
+ el('rect',{x:BX0,y:TOP,width:BX1-BX0,height:bBot-TOP,rx:12,fill:'var(--pcb)'},g);
+ const mx=BX0+64,mw=BX1-BX0-128;
+ el('rect',{x:mx,y:TOP+8,width:mw,height:250,rx:4,fill:'#0f141c'},g);
+ el('path',{d:`M${mx+14} ${TOP+40} h${mw-28} v-14 h-${mw-40} v-10 h${mw-40}`,stroke:'#c9a04a','stroke-width':3,fill:'none'},g);
+ el('rect',{x:mx+8,y:TOP+62,width:mw-16,height:186,rx:3,fill:'#c3c7ce'},g);
+ el('rect',{x:mx+14,y:TOP+68,width:mw-28,height:174,rx:2,fill:'#d6d9de'},g);
+ txt('ESP32-WROOM-32',{x:(BX0+BX1)/2,y:TOP+150,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#3a3f48'},g);
+ txt('天线朝上',{x:(BX0+BX1)/2,y:TOP+30,'text-anchor':'middle','font-size':11,fill:'#9aa3b2'},g);
+ /* USB + buttons */
+ const ux=(BX0+BX1)/2;
+ el('rect',{x:ux-24,y:bBot-30,width:48,height:38,rx:4,fill:'#b9bdc4'},g);
+ txt('USB',{x:ux,y:bBot-40,'text-anchor':'middle','font-size':11,fill:'#9aa3b2'},g);
+ for(const [bx,lab,hot] of [[ux-66,'EN',0],[ux+66,'BOOT',1]]){
+  el('rect',{x:bx-15,y:bBot-48,width:30,height:30,rx:4,fill:'#c9ccd2'},g);
+  el('circle',{cx:bx,cy:bBot-33,r:9,fill:hot?'#ce6246':'#3a3f48'},g);
+  txt(lab,{x:bx,y:bBot-56,'text-anchor':'middle','font-size':12,'font-weight':700,fill:hot?'#ffb49c':'#9aa3b2'},g);
+ }
+ el('rect',{x:ux-30,y:bBot-82,width:10,height:6,rx:1,fill:'#4ea1ff'},g);
+ txt('LED',{x:ux-14,y:bBot-76,'font-size':10,fill:'#9aa3b2'},g);
+ txt('按键 = BOOT（GPIO0）',{x:ux+66,y:bBot+30,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--ink)'});
+ /* used pins */
+ const use={};
+ for(const p of PARTS)for(const [lab,k,grp] of p.pins){if(!k)continue;const f=findPin(k,p.side);const key=f.s+f.i;(use[key]=use[key]||[]).push({p,lab,grp})}
+ /* headers */
+ for(const s of ['left','right']){const xx=s==='left'?BX0+16:BX1-16;
+  L[s].forEach((name,i)=>{const y=py(i),u=use[s+i];
+   el('rect',{x:xx-9,y:y-9,width:18,height:18,rx:3,fill:'#11161f',stroke:u?'#e9c46a':'#555c6a','stroke-width':1.5});
+   el('circle',{cx:xx,cy:y,r:4.5,fill:u?'#f2d27a':'#8a909c'});
+   const isG=/^\d+$/.test(name);
+   txt(isG?name:name,{x:s==='left'?xx+15:xx-15,y:y+4,'text-anchor':s==='left'?'start':'end','font-size':12,'font-weight':u?700:400,fill:u?'#fff':'#8d96a6'});
+   const note=NOTE[name];
+   if(!u&&note){txt(note,{x:s==='left'?BX0-12:BX1+12,y:y+4,'text-anchor':s==='left'?'end':'start','font-size':12,fill:'var(--mute)'})}
+  });
+ }
+ /* parts */
+ const anchors={};
+ const partTop={mic:TOP+10,amp:TOP+(lay===38?300:250),lcd:TOP+(lay===38?150:110)};
+ const PPITCH=27;
+ for(const p of PARTS){
+  const left=p.side==='L',pw=170,x=left?60:VW-60-pw,y0=partTop[p.id],h=p.pins.length*PPITCH+56;
+  const pg=el('g',{class:'part','data-g':p.id});
+  const col=GROUP[p.id].c;
+  if(p.id==='lcd'){
+   el('rect',{x:x+20,y:y0-120,width:150,height:110,rx:16,fill:'#0f1115'},pg);
+   el('rect',{x:x+28,y:y0-112,width:134,height:94,rx:10,fill:'#18305c'},pg);
+   const cx=x+95,cy=y0-66;
+   el('rect',{x:cx-20,y:cy-8,width:40,height:14,fill:'#ce6246'},pg);el('rect',{x:cx-28,y:cy-2,width:56,height:6,fill:'#ce6246'},pg);
+   for(const dx of [-12,-4,4,12])el('rect',{x:cx+dx-2,y:cy+6,width:4,height:7,fill:'#ce6246'},pg);
+   el('rect',{x:cx-12,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);el('rect',{x:cx+9,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);
+   el('rect',{x:x+80,y:y0-12,width:30,height:14,fill:'#c98a2a'},pg);
+  }
+  if(p.id==='mic'){el('circle',{cx:left?x+40:x+130,cy:y0+h/2,r:30,fill:'#111'},pg);el('rect',{x:(left?x+40:x+130)-9,y:y0+h/2-7,width:18,height:14,rx:2,fill:'#c7c9cc'},pg)}
+  el('rect',{x,y:y0,width:pw,height:h,rx:12,fill:p.id==='amp'?'#5a2a8a':p.id==='mic'?'#1d2a22':'#1f2733',stroke:col,'stroke-width':2},pg);
+  txt(p.title,{x:x+pw/2,y:y0+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pg);
+  p.pins.forEach(([lab,k,grp],j)=>{
+   const yy=y0+46+j*PPITCH,px=left?x+pw:x;
+   el('circle',{cx:px,cy:yy,r:5,fill:'#f2d27a',stroke:'#7a6420'},pg);
+   txt(lab,{x:left?px-12:px+12,y:yy+5,'text-anchor':left?'end':'start','font-size':14,'font-weight':700,fill:'#fff'},pg);
+   anchors[p.id+j]={x:px,y:yy};
+   if(!k)txt('不接',{x:left?px+10:px-10,y:yy+5,'text-anchor':left?'start':'end','font-size':12,fill:'var(--mute)'},pg);
+  });
+  if(p.id==='amp'){ /* speaker on the terminal */
+   const sx=x+pw/2,sy=y0+h+70;
+   el('path',{d:`M${x+40} ${y0+h} C ${x+40} ${sy-40}, ${sx-20} ${sy-50}, ${sx-14} ${sy-40}`,stroke:'#d8342c','stroke-width':2.5,fill:'none'},pg);
+   el('path',{d:`M${x+pw-40} ${y0+h} C ${x+pw-40} ${sy-40}, ${sx+20} ${sy-50}, ${sx+14} ${sy-40}`,stroke:'#222','stroke-width':2.5,fill:'none'},pg);
+   el('circle',{cx:sx,cy:sy,r:38,fill:'#2a2d33'},pg);el('circle',{cx:sx,cy:sy,r:24,fill:'#43474f'},pg);el('circle',{cx:sx,cy:sy,r:8,fill:'#6b6f78'},pg);
+   txt('喇叭 4 Ω 3 W（接 ⊕ ⊖ 端子）',{x:sx,y:sy+58,'text-anchor':'middle','font-size':13,fill:'var(--ink)'},pg);
+  }
+ }
+ /* wires + tags */
+ const tagCount={},tagLayer=[],labLayer=[];
+ let low=0,high=0;
+ for(const p of PARTS){p.pins.forEach(([lab,k,grp],j)=>{
+  if(!k)return;
+  const f=findPin(k,p.side),left=f.s==='left',y=py(f.i),pinX=left?BX0+16:BX1-16;
+  const key=f.s+f.i,tc=tagCount[key]=(tagCount[key]||0);tagCount[key]++;
+  const col=GROUP[grp].c,a=anchors[p.id+j],gid=p.id;
+  const wg=el('g',{});
+  const tx=left?BX0-10:BX1+10,tw=96,tx2=left?tx-tw:tx+tw;
+  let d;
+  const sameSide=(p.side==='L')===left;
+  if(sameSide){const mx=(tx2+a.x)/2;d=`M${pinX} ${y} H${tx2} C ${mx} ${y}, ${mx} ${a.y}, ${a.x} ${a.y}`}
+  else{ /* around the board, below or above */
+   const below=f.i>L[f.s].length/2;const yy=below?bBot+52+(low++)*12:TOP-14-(high++)*12;
+   const ox=left?tx2-14:tx2+14,ex=p.side==='L'?BX0-120:BX1+120;
+   d=`M${pinX} ${y} H${ox} V${yy} H${ex} C ${(ex+a.x)/2} ${yy}, ${(ex+a.x)/2} ${a.y}, ${a.x} ${a.y}`}
+  el('path',{d,class:'w','data-g':gid,stroke:col,'stroke-dasharray':grp==='gnd'?'':'',...(grp==='gnd'?{'stroke-width':2.2}:{})},wg);
+  if(tc===0){
+   const lab2=grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 电源':`${p.id==='lcd'?'屏':p.id==='amp'?'功放':'麦'} ${lab}`;
+   tagLayer.push(()=>{const tg=el('g',{class:'tag','data-g':grp==='gnd'||grp==='v33'||grp==='v5'?'pwr':gid});
+   el('rect',{x:left?tx2:tx,y:y-11,width:tw,height:22,rx:11,fill:col},tg);
+   txt(lab2,{x:(tx+tx2)/2,y:y+5,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'#fff'},tg)});
+  }
+  /* GPIO number at the part end */
+  const nm=/^\d+$/.test(pinKey(k))?'GPIO'+k:pinKey(k);
+  labLayer.push(()=>{const t=txt(nm,{x:p.side==='L'?a.x+10:a.x-10,y:a.y-5,'text-anchor':p.side==='L'?'start':'end','font-size':11,'font-weight':700,fill:col,class:'lab','data-g':gid,'paint-order':'stroke',stroke:'var(--card)','stroke-width':3})});
+ })}
+ tagLayer.forEach(f=>f());labLayer.forEach(f=>f());
+ applyFocus();
+}
+function applyFocus(){
+ svg.classList.toggle('dim',!!focus);
+ svg.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',focus&&(e.dataset.g===focus||(focus!=='pwr'&&e.dataset.g==='pwr'&&false))));
+ document.querySelectorAll('#legend button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===focus));
+}
+/* legend */
+const lg=document.getElementById('legend');
+for(const [g,lab,c] of [['lcd','屏幕','var(--lcd)'],['amp','功放','var(--amp)'],['mic','麦克风','var(--mic)']]){
+ const b=document.createElement('button');b.dataset.g=g;b.innerHTML=`<i style="background:${c}"></i>`;b.append(lab);
+ b.onclick=()=>{focus=focus===g?null:g;applyFocus()};lg.appendChild(b)}
+for(const [lab,c] of [['3.3V','var(--v33)'],['5V','var(--v5)'],['GND','var(--gnd)']]){const s=document.createElement('span');s.className='legend';s.style.cssText='font-size:14px;align-items:center;gap:6px';s.innerHTML=`<i style="width:18px;height:4px;border-radius:2px;background:${c};display:inline-block"></i>`;s.append(lab);lg.appendChild(s)}
+/* cards */
+function cards(){
+ const box=document.getElementById('cards');box.innerHTML='';
+ let saved={};try{saved=JSON.parse(localStorage.getItem('buddy-wiring')||'{}')}catch(e){}
+ for(const p of PARTS){
+  const c=document.createElement('div');c.className='card';
+  const h=document.createElement('h3');h.innerHTML=`<i style="background:${GROUP[p.id].c}"></i>`;h.append(p.title);c.appendChild(h);
+  const note=document.createElement('p');note.textContent=p.id==='amp'?'Vin 接 5V；喇叭接上面的 ⊕ ⊖ 端子。':p.id==='mic'?'只能 3.3V。L/R 接 GND。':'只能 3.3V。没有背光开关管就把 BL 空着。';c.appendChild(note);
+  const t=document.createElement('table');t.innerHTML='<thead><tr><th></th><th>零件引脚</th><th>接到 ESP32</th></tr></thead>';
+  const tb=document.createElement('tbody');
+  p.pins.forEach(([lab,k],j)=>{
+   const id=p.id+'-'+lab,tr=document.createElement('tr');
+   const td0=document.createElement('td');td0.className='c';const cb=document.createElement('input');cb.type='checkbox';cb.id='cb-'+id;cb.checked=!!saved[id];
+   cb.setAttribute('aria-label',p.title+' '+lab);
+   cb.onchange=()=>{saved[id]=cb.checked;tr.classList.toggle('ok',cb.checked);try{localStorage.setItem('buddy-wiring',JSON.stringify(saved))}catch(e){}};
+   td0.appendChild(cb);tr.classList.toggle('ok',cb.checked);
+   const td1=document.createElement('td');td1.className='g';td1.textContent=lab;
+   const td2=document.createElement('td');const key=k?pinKey(k):null;
+   td2.textContent=!k?'不接（悬空 = 9 dB）':/^\d+$/.test(key)?'GPIO'+key:key==='GND'?'GND':key==='3V3'?'3V3（3.3V）':key+'（5V）';
+   tr.append(td0,td1,td2);tb.appendChild(tr)});
+  t.appendChild(tb);c.appendChild(t);box.appendChild(c)}
+}
+function setLay(n){lay=n;document.getElementById('b38').setAttribute('aria-pressed',n===38);document.getElementById('b30').setAttribute('aria-pressed',n===30);
+ try{localStorage.setItem('buddy-lay',n)}catch(e){}draw();cards()}
+document.getElementById('b38').onclick=()=>setLay(38);document.getElementById('b30').onclick=()=>setLay(30);
+let start=38;try{start=+localStorage.getItem('buddy-lay')||38}catch(e){}
+setLay(start===30?30:38);
+}
+</script>
+</body></html>

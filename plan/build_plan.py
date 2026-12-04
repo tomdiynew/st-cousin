@@ -155,7 +155,7 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
 </div>
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
 <div class="band two">
- <div><h2>引脚</h2><table class="stack"><thead><tr><th>用途</th><th>ESP32</th><th>说明</th></tr></thead><tbody>{pins}</tbody></table></div>
+ <div><h2>引脚</h2><p class="sub"><a href="https://claude.ai/artifact/DURoaWR3Yxnio8vNFYh7Kp">看直观的接线图（开发板俯视图）→</a></p><table class="stack"><thead><tr><th>用途</th><th>ESP32</th><th>说明</th></tr></thead><tbody>{pins}</tbody></table></div>
  <div><h2>硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table>
  <p class="sub" style="margin-top:16px">切换模式会重启约 1.5 秒：没有 PSRAM，经典蓝牙、BLE、Wi-Fi 每次只开一个。歌曲放在单独的 flash 分区，换歌不用重新编译。</p></div>
 </div>
