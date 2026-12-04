@@ -27,5 +27,8 @@
 {"id": "p5-ui", "phase": "5 日历", "title": "今日页 + 月历页（长按切换）", "status": "todo", "note": "", "updated": ""},
 {"id": "p6-amp", "phase": "6 收尾", "title": "MAX98357A 到货后切到 I2S 输出", "status": "todo", "note": "硬件待买", "updated": ""},
 {"id": "p6-mic", "phase": "6 收尾", "title": "INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）", "status": "todo", "note": "SCK 14 / WS 32 / SD 35，3.3V；硬件待到货", "updated": ""},
+{"id": "p6-power", "phase": "6 收尾", "title": "电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）", "status": "todo", "note": "开关明天到；电源座和 5V 3A 充电器待买", "updated": ""},
+{"id": "p6-btn", "phase": "6 收尾", "title": "外接按键 GPIO21（和 BOOT 同作用）", "status": "doing", "note": "固件已支持（GPIO21，v0.1.0 已刷）；按键明天到", "updated": "2026-12-04"},
+{"id": "p6-led", "phase": "6 收尾", "title": "WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶", "status": "todo", "note": "圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色", "updated": ""},
 {"id": "p6-docs", "phase": "6 收尾", "title": "更新登记表、README，备份最终固件", "status": "todo", "note": "", "updated": ""}
 ]

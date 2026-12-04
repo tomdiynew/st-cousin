@@ -40,58 +40,288 @@ ol{list-style:none;margin:10px 0 0;padding:0 0 0 46px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
 table{width:100%;border-collapse:collapse;font-size:15px} td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:700} .g{font-weight:700;color:var(--blue);white-space:nowrap}
-.hw{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap} .hw.ok{background:var(--ok);color:#fff} .hw.buy{background:var(--acc);color:#fff}
+.hw{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap} .hw.ok{background:var(--ok);color:#fff} .hw.buy{background:var(--acc);color:#fff} .hw.way{background:var(--blue);color:#fff}
 footer{color:var(--mute);font-size:13px}
 @media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){ol{padding-left:0}.ph header{grid-template-columns:auto minmax(0,1fr) auto}.bar{display:none}.t{grid-template-columns:56px minmax(0,1fr)}.dt{grid-column:2;grid-row:auto}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+/* wiring section: everything scoped under #wiring so it can live inside the plan page */
+#wiring{--w-ink:light-dark(#16181d,#eceae6);--w-mute:light-dark(#62656d,#a4a7ae);--w-line:light-dark(#e2dfda,#2a2d35);--w-card:light-dark(#fff,#171a20);
+--pcb:#1c2433;--lcd:light-dark(#1d5fd0,#5b93ff);--amp:light-dark(#7a35d8,#b48cff);--mic:light-dark(#178a52,#4fd393);--led:light-dark(#d1306f,#ff6fa5);
+--btn:light-dark(#0f8fa5,#47c9de);--v33:#e8820c;--v5:#d8342c;--gnd:light-dark(#4a4e57,#9aa0aa)}
+#wiring *{box-sizing:border-box;min-width:0}
+#wiring .wband{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1280px;margin:0 auto}
+#wiring h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 8px;font-weight:900}
+#wiring h3.wh{font-size:20px;margin:0 0 10px}
+#wiring .wsub{color:var(--w-mute);margin:0 0 14px;max-width:72ch}
+#wiring .wbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+#wiring .seg{display:inline-flex;border:1px solid var(--w-line);border-radius:999px;padding:3px;background:var(--w-card)}
+#wiring .seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--w-ink);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+#wiring .seg button[aria-pressed=true]{background:var(--w-ink);color:light-dark(#fff,#111);font-weight:700}
+#wiring .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#wiring .legend button,#wiring .legend span{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;color:var(--w-ink)}
+#wiring .legend button{border:1px solid var(--w-line);background:var(--w-card);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+#wiring .legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+#wiring .legend button[aria-pressed=true]{outline:2px solid var(--w-ink)}
+#wiring button:focus-visible,#wiring input:focus-visible{outline:3px solid var(--v33);outline-offset:2px}
+#wiring .figwrap{background:var(--w-card);border:1px solid var(--w-line);border-radius:18px;overflow-x:auto}
+#wiring svg.wfig{display:block;width:100%;min-width:860px;height:auto}
+#wiring svg text{font-family:"Noto Sans SC",system-ui,sans-serif}
+#wiring .hint{font-size:14px;color:var(--w-mute);margin-top:8px}
+#wiring .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+#wiring .wcard{background:var(--w-card);border:1px solid var(--w-line);border-radius:16px;padding:16px 18px}
+#wiring .wcard h4{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}#wiring .wcard h4 i{width:14px;height:14px;border-radius:4px}
+#wiring .wcard p{margin:0 0 8px;color:var(--w-mute);font-size:14px}
+#wiring table{width:100%;border-collapse:collapse;font-size:15px}#wiring td,#wiring th{padding:7px 6px;border-bottom:1px solid var(--w-line);text-align:left;vertical-align:top}
+#wiring th{font-size:13px;color:var(--w-mute)}#wiring td.g{font-weight:700;white-space:nowrap}#wiring td.c{width:40px}
+#wiring input[type=checkbox]{width:22px;height:22px;accent-color:var(--mic)}
+#wiring tr.ok td{color:var(--w-mute)}#wiring tr.ok td.g{text-decoration:line-through}
+#wiring .warn li{margin-bottom:6px}
+#wiring .w{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
+#wiring .dim .w:not(.on),#wiring .dim .tag:not(.on),#wiring .dim .part:not(.on),#wiring .dim .lab:not(.on){opacity:.12}
+@media(prefers-reduced-motion:reduce){#wiring .w{transition:none}}
+</style>
+</head><body>
 <div class="band top">
  <div>
   <h1>桌面小伙伴：一块 ESP32，一个按键，四个模式</h1>
   <p class="sub">经典 ESP32 + 240×280 屏 + 功放。短按 BOOT 切换：圣诞跳舞 · 蓝牙音箱 · Claude 状态表情 · 日历天气（里斯本）。</p>
-  <div class="big">24%<small>7 / 29 项完成</small></div>
-  <div class="prog"><i style="width:24%"></i></div>
+  <div class="big">22%<small>7 / 32 项完成</small></div>
+  <div class="prog"><i style="width:22%"></i></div>
   <p class="now">进行中：烧录 + 实机验证（屏幕亮、按键能切）</p>
  </div>
- <div class="card fig" aria-label="接线图"><svg viewBox="0 0 640 400" role="img">
-  <defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".18"/></filter></defs>
-  <g fill="none" stroke-width="3" stroke-linecap="round">
-   <path d="M196 140 C 240 140 240 150 262 150" stroke="#1d5fd0"/><path d="M196 160 C 240 160 240 166 262 166" stroke="#1d5fd0"/>
-   <path d="M196 180 C 240 180 240 182 262 182" stroke="#1d5fd0"/><path d="M196 200 C 240 200 240 198 262 198" stroke="#1d5fd0"/>
-   <path d="M196 220 C 240 220 240 214 262 214" stroke="#1d5fd0"/><path d="M196 240 C 240 240 240 230 262 230" stroke="#e0a020"/>
-   <path d="M378 160 C 420 160 420 150 452 150" stroke="#ce6246"/><path d="M378 176 C 420 176 420 170 452 170" stroke="#ce6246"/>
-   <path d="M378 192 C 420 192 420 190 452 190" stroke="#ce6246"/><path d="M320 300 L 320 336" stroke="#6b6f78"/>
-  </g>
-  <g filter="url(#sh)">
-   <rect x="262" y="70" width="116" height="230" rx="10" fill="#1c2633"/>
-   <rect x="284" y="86" width="72" height="52" rx="4" fill="#c9ccd2"/><rect x="292" y="94" width="56" height="36" rx="2" fill="#9aa0a8"/>
-   <rect x="300" y="262" width="40" height="24" rx="4" fill="#d6d8dc"/>
-   <rect x="52" y="104" width="144" height="168" rx="14" fill="#0f1115"/><rect x="62" y="116" width="124" height="144" rx="6" fill="#18305c"/>
-   <rect x="452" y="128" width="130" height="86" rx="8" fill="#5a2a8a"/>
-   <circle cx="540" cy="292" r="44" fill="#2a2d33"/><circle cx="540" cy="292" r="28" fill="#43474f"/><circle cx="540" cy="292" r="10" fill="#6b6f78"/>
-   <rect x="296" y="336" width="48" height="28" rx="6" fill="#ce6246"/>
-  </g>
-  <path d="M520 214 L 530 250" stroke="#ce6246" stroke-width="3" fill="none"/>
-  <g fill="#ce6246"><rect x="104" y="170" width="40" height="14"/><rect x="96" y="176" width="56" height="6"/><rect x="108" y="184" width="4" height="6"/><rect x="116" y="184" width="4" height="6"/><rect x="128" y="184" width="4" height="6"/><rect x="136" y="184" width="4" height="6"/></g>
-  <g fill="#0f1115"><rect x="112" y="173" width="3" height="6"/><rect x="133" y="173" width="3" height="6"/></g>
-  <g font-family="Noto Sans SC,sans-serif" font-size="15" font-weight="700" fill="currentColor">
-   <text x="124" y="296" text-anchor="middle" fill="var(--ink)">屏幕 GC9306</text>
-   <text x="320" y="60" text-anchor="middle" fill="var(--ink)">ESP32-WROOM-32</text>
-   <text x="517" y="118" text-anchor="middle" fill="var(--ink)">MAX98357A</text>
-   <text x="540" y="356" text-anchor="middle" fill="var(--ink)">4 Ω 3 W</text>
-   <text x="320" y="388" text-anchor="middle" fill="var(--ink)">BOOT 键 GPIO0</text>
-  </g>
-  <g font-family="Noto Sans SC,sans-serif" font-size="12" fill="var(--mute)">
-   <text x="226" y="132" text-anchor="middle">18 23 5 16 17 4</text><text x="415" y="140" text-anchor="middle">26 27 33</text>
-  </g>
- </svg></div>
+ <div class="card" style="padding:14px 16px"><h2 style="font-size:18px;margin:0 0 6px">硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>ESP32-WROOM-32 开发板</td><td><span class='hw ok'>有</span></td><td>a4:cf:12:81:71:04，原固件已备份</td></tr><tr><td>1.5&quot; 240×280 屏（GC9306）</td><td><span class='hw ok'>有</span></td><td>和 C3 眼睛板同款</td></tr><tr><td>HAA8002D 功放 + 4 Ω 3 W 喇叭</td><td><span class='hw ok'>有</span></td><td>备选音频方案</td></tr><tr><td>MAX98357A I2S 功放</td><td><span class='hw buy'>待买</span></td><td>Amazon.es 紫色模块（已选）</td></tr><tr><td>INMP441 I2S 麦克风</td><td><span class='hw buy'>待买</span></td><td>Amazon.es 3 个装（已选），语音输入</td></tr><tr><td>WS2812B 灯带 144 颗/米</td><td><span class='hw way'>在路上</span></td><td>已下单，明天到；剪 30 颗左右</td></tr><tr><td>船型开关（3 脚 SPST）</td><td><span class='hw way'>在路上</span></td><td>已下单，明天到；总电源开关</td></tr><tr><td>6×6 两脚轻触按键</td><td><span class='hw way'>在路上</span></td><td>已下单，明天到；外接模式键 GPIO21</td></tr><tr><td>USB-C 电源座 + 5V 3A 充电器</td><td><span class='hw buy'>待买</span></td><td>给电源开关用；1000 µF 电容、330 Ω 电阻</td></tr></tbody></table></div>
 </div>
-<div class="band"><h2>进度</h2><section class="ph"><header><span class="pn">0</span><h3>准备</h3><span class="pc">3/3</span><span class="bar"><i style="width:100%"></i></span></header><ol><li class="t done"><span class="chip">完成</span><span class="tt">整片备份原固件（esp32-server v1.1）</span><span class="nt">/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">新建私有 repo + README（引脚、分区、模式设计）</span><span class="nt">tomdiynew/esp32-desk-buddy</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">计划页（本页）</span><span class="nt">plan/tasks.json → plan/build_plan.py → plan/plan.html</span><span class="dt">2026-12-04</span></li></ol></section><section class="ph"><header><span class="pn">1</span><h3>骨架</h3><span class="pc">4/5</span><span class="bar"><i style="width:80%"></i></span></header><ol><li class="t done"><span class="chip">完成</span><span class="tt">ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）</span><span class="nt">partitions.csv: factory 2.75 MB + song 576 KB；app 270 KB</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）</span><span class="nt">从 eyes 移植；VSPI 40 MHz</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">单按键：短按切模式、长按、NVS 记住模式、重启切换</span><span class="nt">短按/双击切换、长按动作/取消、1.2 s 后写 NVS 重启</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">四个模式的占位页 + 切换时的大字提示</span><span class="nt">中文标题预渲染 tools/make_zh_texts.py</span><span class="dt">2026-12-04</span></li><li class="t doing"><span class="chip">进行中</span><span class="tt">烧录 + 实机验证（屏幕亮、按键能切）</span><span class="nt">已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线</span><span class="dt">2026-12-04</span></li></ol></section><section class="ph"><header><span class="pn">2</span><h3>圣诞</h3><span class="pc">0/4</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">移植跳舞动画（吉他、Claude 小人、6 种语言问候）</span><span class="nt">来自 esp32-c3-eyes v1.4.3</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">MP3 播放（Helix），歌曲放在独立分区</span><span class="nt">Feliz Navidad 0–2:13 强降噪版</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">双核分工：核 0 画动画，核 1 解码 + 输出</span></li></ol></section><section class="ph"><header><span class="pn">3</span><h3>Claude</h3><span class="pc">0/5</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">BLE 服务（可写特征值，多台电脑同时连）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">Claude Code 钩子 + install.sh（任何一台 Mac 一键装）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变</span><span class="nt">首次需允许 Python 用蓝牙</span></li></ol></section><section class="ph"><header><span class="pn">4</span><h3>蓝牙音箱</h3><span class="pc">0/4</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">A2DP 接收 + 免 PIN 配对 + 自动回连</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">AVRCP：歌名、歌手、手机音量同步</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">屏幕：连接状态、歌名、音量、跳动的音量条</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">发射功率最大 + RSSI 日志（实测距离）</span></li></ol></section><section class="ph"><header><span class="pn">5</span><h3>日历</h3><span class="pc">0/5</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">Wi-Fi + 网络对时（Europe/Lisbon）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">里斯本天气（Open-Meteo）+ 三天预报 + 天气图标</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">农历计算</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">日历用到的约 80 个汉字预渲染</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">今日页 + 月历页（长按切换）</span></li></ol></section><section class="ph"><header><span class="pn">6</span><h3>收尾</h3><span class="pc">0/3</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">MAX98357A 到货后切到 I2S 输出</span><span class="nt">硬件待买</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）</span><span class="nt">SCK 14 / WS 32 / SD 35，3.3V；硬件待到货</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">更新登记表、README，备份最终固件</span></li></ol></section></div>
-<div class="band two">
- <div><h2>引脚</h2><p class="sub"><a href="https://claude.ai/artifact/DURoaWR3Yxnio8vNFYh7Kp">看直观的接线图（开发板俯视图）→</a></p><table class="stack"><thead><tr><th>用途</th><th>ESP32</th><th>说明</th></tr></thead><tbody><tr><td>屏幕 SCL</td><td class='g'>GPIO18</td><td>VSPI 时钟</td></tr><tr><td>屏幕 SDA</td><td class='g'>GPIO23</td><td>VSPI 数据</td></tr><tr><td>屏幕 CS</td><td class='g'>GPIO5</td><td>片选</td></tr><tr><td>屏幕 DC</td><td class='g'>GPIO16</td><td></td></tr><tr><td>屏幕 RES</td><td class='g'>GPIO17</td><td></td></tr><tr><td>背光开关</td><td class='g'>GPIO4</td><td>N-MOSFET 栅极，高 = 亮</td></tr><tr><td>按键（唯一）</td><td class='g'>GPIO0</td><td>板载 BOOT 键</td></tr><tr><td>MAX98357A BCLK</td><td class='g'>GPIO26</td><td>首选功放</td></tr><tr><td>MAX98357A LRC</td><td class='g'>GPIO27</td><td></td></tr><tr><td>MAX98357A DIN</td><td class='g'>GPIO33</td><td></td></tr><tr><td>功放关断 SD</td><td class='g'>GPIO13</td><td>可选</td></tr><tr><td>HAA8002D 输入</td><td class='g'>GPIO25</td><td>备选：内置 DAC → 1 µF → IN</td></tr><tr><td>状态灯</td><td class='g'>GPIO2</td><td>板载 LED</td></tr><tr><td>麦克风 SCK / WS / SD</td><td class='g'>14 / 32 / 35</td><td>INMP441，可选，3.3V 供电</td></tr></tbody></table></div>
- <div><h2>硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>ESP32-WROOM-32 开发板</td><td><span class='hw ok'>有</span></td><td>a4:cf:12:81:71:04，原固件已备份</td></tr><tr><td>1.5&quot; 240×280 屏（GC9306）</td><td><span class='hw ok'>有</span></td><td>和 C3 眼睛板同款</td></tr><tr><td>HAA8002D 功放 + 4 Ω 3 W 喇叭</td><td><span class='hw ok'>有</span></td><td>备选音频方案</td></tr><tr><td>MAX98357A I2S 功放</td><td><span class='hw buy'>待买</span></td><td>Amazon.es 紫色模块（已选）</td></tr><tr><td>INMP441 I2S 麦克风</td><td><span class='hw buy'>待买</span></td><td>Amazon.es 3 个装（已选），可选的语音输入</td></tr></tbody></table>
- <p class="sub" style="margin-top:16px">切换模式会重启约 1.5 秒：没有 PSRAM，经典蓝牙、BLE、Wi-Fi 每次只开一个。歌曲放在单独的 flash 分区，换歌不用重新编译。</p></div>
+<div class="band"><h2>进度</h2><section class="ph"><header><span class="pn">0</span><h3>准备</h3><span class="pc">3/3</span><span class="bar"><i style="width:100%"></i></span></header><ol><li class="t done"><span class="chip">完成</span><span class="tt">整片备份原固件（esp32-server v1.1）</span><span class="nt">/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">新建私有 repo + README（引脚、分区、模式设计）</span><span class="nt">tomdiynew/esp32-desk-buddy</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">计划页（本页）</span><span class="nt">plan/tasks.json → plan/build_plan.py → plan/plan.html</span><span class="dt">2026-12-04</span></li></ol></section><section class="ph"><header><span class="pn">1</span><h3>骨架</h3><span class="pc">4/5</span><span class="bar"><i style="width:80%"></i></span></header><ol><li class="t done"><span class="chip">完成</span><span class="tt">ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）</span><span class="nt">partitions.csv: factory 2.75 MB + song 576 KB；app 270 KB</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）</span><span class="nt">从 eyes 移植；VSPI 40 MHz</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">单按键：短按切模式、长按、NVS 记住模式、重启切换</span><span class="nt">短按/双击切换、长按动作/取消、1.2 s 后写 NVS 重启</span><span class="dt">2026-12-04</span></li><li class="t done"><span class="chip">完成</span><span class="tt">四个模式的占位页 + 切换时的大字提示</span><span class="nt">中文标题预渲染 tools/make_zh_texts.py</span><span class="dt">2026-12-04</span></li><li class="t doing"><span class="chip">进行中</span><span class="tt">烧录 + 实机验证（屏幕亮、按键能切）</span><span class="nt">已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线</span><span class="dt">2026-12-04</span></li></ol></section><section class="ph"><header><span class="pn">2</span><h3>圣诞</h3><span class="pc">0/4</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">移植跳舞动画（吉他、Claude 小人、6 种语言问候）</span><span class="nt">来自 esp32-c3-eyes v1.4.3</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">MP3 播放（Helix），歌曲放在独立分区</span><span class="nt">Feliz Navidad 0–2:13 强降噪版</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">双核分工：核 0 画动画，核 1 解码 + 输出</span></li></ol></section><section class="ph"><header><span class="pn">3</span><h3>Claude</h3><span class="pc">0/5</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">BLE 服务（可写特征值，多台电脑同时连）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">Claude Code 钩子 + install.sh（任何一台 Mac 一键装）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变</span><span class="nt">首次需允许 Python 用蓝牙</span></li></ol></section><section class="ph"><header><span class="pn">4</span><h3>蓝牙音箱</h3><span class="pc">0/4</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">A2DP 接收 + 免 PIN 配对 + 自动回连</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">AVRCP：歌名、歌手、手机音量同步</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">屏幕：连接状态、歌名、音量、跳动的音量条</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">发射功率最大 + RSSI 日志（实测距离）</span></li></ol></section><section class="ph"><header><span class="pn">5</span><h3>日历</h3><span class="pc">0/5</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">Wi-Fi + 网络对时（Europe/Lisbon）</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">里斯本天气（Open-Meteo）+ 三天预报 + 天气图标</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">农历计算</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">日历用到的约 80 个汉字预渲染</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">今日页 + 月历页（长按切换）</span></li></ol></section><section class="ph"><header><span class="pn">6</span><h3>收尾</h3><span class="pc">0/6</span><span class="bar"><i style="width:0%"></i></span></header><ol><li class="t todo"><span class="chip">待做</span><span class="tt">MAX98357A 到货后切到 I2S 输出</span><span class="nt">硬件待买</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）</span><span class="nt">SCK 14 / WS 32 / SD 35，3.3V；硬件待到货</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）</span><span class="nt">开关明天到；电源座和 5V 3A 充电器待买</span></li><li class="t doing"><span class="chip">进行中</span><span class="tt">外接按键 GPIO21（和 BOOT 同作用）</span><span class="nt">固件已支持（GPIO21，v0.1.0 已刷）；按键明天到</span><span class="dt">2026-12-04</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶</span><span class="nt">圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色</span></li><li class="t todo"><span class="chip">待做</span><span class="tt">更新登记表、README，备份最终固件</span></li></ol></section></div>
+
+<section id="wiring">
+<div class="wband">
+ <h2>接线图：ESP32-WROOM-32 俯视图</h2>
+ <p class="wsub">板子正面朝上，天线（金属罩那头）朝上、USB 口朝下。线的颜色对应零件，点零件名只看它的线。先数板子一边有几个针脚：15 个是 30 针板，19 个是 38 针板。</p>
+ <div class="wbar">
+  <div class="seg" role="group" aria-label="开发板"><button id="w-b38" aria-pressed="true">38 针（DevKitC）</button><button id="w-b30" aria-pressed="false">30 针（DOIT V1）</button></div>
+  <div class="legend" id="w-legend"></div>
+ </div>
+ <div class="figwrap"><svg class="wfig" id="w-fig" role="img" aria-label="ESP32 开发板俯视图与各零件接线"></svg></div>
+ <p class="hint">手机上可左右滑动看全图。针脚旁的彩色标签写「接到哪」，零件那头写 ESP32 针脚号。</p>
 </div>
-<footer class="band">repo tomdiynew/esp32-desk-buddy · 更新 2026-12-04 02:11 · 2d80685</footer>
+<div class="wband" style="padding-top:0"><h3 class="wh">逐根接线清单</h3><p class="wsub">接一根勾一根（勾选只保存在这个浏览器里）。</p><div class="wgrid" id="w-cards"></div></div>
+<div class="wband" style="padding-top:0"><h3 class="wh">注意</h3><ul class="warn">
+ <li><b>电源</b>：5 V 充电器（至少 3 A）→ USB-C 电源座 → 船型开关 → 5 V 母线，母线接 ESP32 的 5V/VIN、功放 Vin、灯带 5V。<b>插电脑刷机时把船型开关关掉</b>，免得电脑 USB 和外接电源两路 5V 顶在一起。</li>
+ <li><b>船型开关有 3 个脚</b>：拿万用表通断档找出「开」时导通的两个脚，一个接电源座 +5V，一个接母线；第三个是指示灯脚（灯是 12V/220V 用的，5V 下基本不亮），不接。</li>
+ <li><b>灯带</b>：数据线 GPIO22 串一个 330 Ω 电阻再接 DIN（箭头方向的输入端）；灯带 5V 和 GND 之间并一个 1000 µF 电容。灯带的电源线直接从电源母线来，<b>不要从开发板的针脚取</b>，电流太大。</li>
+ <li><b>灯带电流</b>：每颗全白 60 mA，1 米 144 颗满亮要 8.6 A。建议剪 30 颗左右（约 21 cm），固件里限亮度、总电流估算封顶 1.2 A。</li>
+ <li><b>外接按键</b>（6×6 两脚小按键）：一脚接 GPIO21，一脚接 GND，和板载 BOOT 键功能一样（固件两个都认）。想要复位键就再接一个：一脚 EN，一脚 GND。</li>
+ <li><b>屏幕和麦克风只能接 3.3V</b>，接 5V 会烧。开机时别按着 BOOT，否则进下载模式。</li>
+ <li>GPIO35 只能输入，给麦克风数据线正好。GPIO6–11 接着 flash，GPIO12 影响开机电压，都别碰。麦克风 L/R 接 GND；功放 GAIN 不接（9 dB）。</li>
+ <li>备选功放 HAA8002D：GPIO25（DAC）→ 1 µF → IN，SD 接 GPIO13（高电平关断），和 MAX98357A 二选一。屏幕没有背光开关管就把 BL 空着。</li>
+</ul></div>
+</section>
+
+<footer class="band">repo tomdiynew/esp32-desk-buddy · 更新 2026-12-04 02:37 · 7293770</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const LAY={
+ 38:{left:['3V3','EN','36','39','34','35','32','33','25','26','27','14','12','GND','13','SD2','SD3','CMD','5V'],
+     right:['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','SD1','SD0','CLK'],v5:'5V'},
+ 30:{left:['EN','36','39','34','35','32','33','25','26','27','14','12','13','GND','VIN'],
+     right:['23','22','TX','RX','21','19','18','5','17','16','4','2','15','GND','3V3'],v5:'VIN'}
+};
+const GROUP={lcd:{n:'屏幕',c:'var(--lcd)'},amp:{n:'功放',c:'var(--amp)'},mic:{n:'麦克风',c:'var(--mic)'},led:{n:'灯带',c:'var(--led)'},
+ btn:{n:'外接按键',c:'var(--btn)'},v33:{n:'3.3V',c:'var(--v33)'},v5:{n:'5V',c:'var(--v5)'},gnd:{n:'GND',c:'var(--gnd)'}};
+const SHORT={lcd:'屏',amp:'功放',mic:'麦',led:'灯带',btn:'按键'};
+/* part pins in their real order: [label, target, wire group]; target = board pin, '@P+' / '@PG' = power box, null = not connected */
+const PARTS=[
+ {id:'mic',side:'L',title:'INMP441 麦克风',pins:[['L/R','GND','gnd'],['WS','32','mic'],['SCK','14','mic'],['SD','35','mic'],['VDD','3V3','v33'],['GND','GND','gnd']]},
+ {id:'amp',side:'L',title:'MAX98357A 功放',pins:[['LRC','27','amp'],['BCLK','26','amp'],['DIN','33','amp'],['GAIN',null,'amp'],['SD','13','amp'],['GND','GND','gnd'],['Vin','5V','v5']]},
+ {id:'lcd',side:'R',title:'1.5" 屏 240×280',pins:[['GND','GND','gnd'],['VCC','3V3','v33'],['SCL','18','lcd'],['SDA','23','lcd'],['RES','17','lcd'],['DC','16','lcd'],['CS','5','lcd'],['BL','4','lcd']]},
+ {id:'led',side:'R',title:'WS2812B 灯带',pins:[['DIN','22','led'],['5V','@P+','v5'],['GND','@PG','gnd']]},
+ {id:'btn',side:'R',title:'外接按键 6×6',pins:[['脚 1','21','btn'],['脚 2','GND','gnd']]}
+];
+const NOTE={'0':'板载 BOOT 键','2':'板载 LED','TX':'串口日志','RX':'串口日志'};
+const VW=1240,P=31,BX0=486,BX1=754,TOP=60,PPITCH=27,PW=170;
+let lay=38,focus=null;
+const svg=document.getElementById('w-fig');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const txt=(s,a,p)=>{const e=el('text',a,p);e.textContent=s;return e};
+const pinKey=k=>k==='5V'?LAY[lay].v5:k;
+function findPin(k,side){const L=LAY[lay];k=pinKey(k);
+ for(const s of side==='R'?['right','left']:['left','right']){const i=L[s].indexOf(k);if(i>=0)return{s,i}}return null}
+function draw(){
+ svg.innerHTML='';
+ const L=LAY[lay],n=L.left.length,py=i=>TOP+70+i*P,bBot=py(n-1)+80;
+ const partTop={mic:TOP+10,amp:TOP+(lay===38?300:250),lcd:TOP+130,led:TOP+455,btn:TOP+620};
+ const PY=Math.max(bBot,TOP+740)+70,VH=PY+150;
+ svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+ const defs=el('defs',{});const f=el('filter',{id:'w-sh',x:'-10%',y:'-10%',width:'120%',height:'130%'},defs);el('feDropShadow',{dx:0,dy:4,stdDeviation:5,'flood-opacity':.22},f);
+ /* board */
+ const g=el('g',{filter:'url(#w-sh)'});
+ el('rect',{x:BX0,y:TOP,width:BX1-BX0,height:bBot-TOP,rx:12,fill:'var(--pcb)'},g);
+ const mx=BX0+64,mw=BX1-BX0-128;
+ el('rect',{x:mx,y:TOP+8,width:mw,height:250,rx:4,fill:'#0f141c'},g);
+ el('path',{d:`M${mx+14} ${TOP+40} h${mw-28} v-14 h-${mw-40} v-10 h${mw-40}`,stroke:'#c9a04a','stroke-width':3,fill:'none'},g);
+ el('rect',{x:mx+8,y:TOP+62,width:mw-16,height:186,rx:3,fill:'#c3c7ce'},g);
+ el('rect',{x:mx+14,y:TOP+68,width:mw-28,height:174,rx:2,fill:'#d6d9de'},g);
+ txt('ESP32-WROOM-32',{x:(BX0+BX1)/2,y:TOP+150,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#3a3f48'},g);
+ txt('天线朝上',{x:(BX0+BX1)/2,y:TOP+30,'text-anchor':'middle','font-size':11,fill:'#9aa3b2'},g);
+ const ux=(BX0+BX1)/2;
+ el('rect',{x:ux-24,y:bBot-30,width:48,height:38,rx:4,fill:'#b9bdc4'},g);
+ txt('USB',{x:ux,y:bBot-40,'text-anchor':'middle','font-size':11,fill:'#9aa3b2'},g);
+ for(const [bx,lab,hot] of [[ux-66,'EN',0],[ux+66,'BOOT',1]]){
+  el('rect',{x:bx-15,y:bBot-48,width:30,height:30,rx:4,fill:'#c9ccd2'},g);
+  el('circle',{cx:bx,cy:bBot-33,r:9,fill:hot?'#ce6246':'#3a3f48'},g);
+  txt(lab,{x:bx,y:bBot-56,'text-anchor':'middle','font-size':12,'font-weight':700,fill:hot?'#ffb49c':'#9aa3b2'},g);
+ }
+ el('rect',{x:ux-30,y:bBot-82,width:10,height:6,rx:1,fill:'#4ea1ff'},g);
+ txt('LED',{x:ux-14,y:bBot-76,'font-size':10,fill:'#9aa3b2'},g);
+ txt('按键 = BOOT（GPIO0）或外接按键（GPIO21）',{x:ux,y:bBot+26,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'var(--w-ink)'});
+ /* used pins */
+ const use={};
+ const tgt=k=>k&&k[0]!=='@';
+ for(const p of PARTS)for(const [,k] of p.pins){if(!tgt(k))continue;const f=findPin(k,p.side);use[f.s+f.i]=1}
+ for(const s of ['left','right']){const xx=s==='left'?BX0+16:BX1-16;
+  L[s].forEach((name,i)=>{const y=py(i),u=use[s+i];
+   el('rect',{x:xx-9,y:y-9,width:18,height:18,rx:3,fill:'#11161f',stroke:u?'#e9c46a':'#555c6a','stroke-width':1.5});
+   el('circle',{cx:xx,cy:y,r:4.5,fill:u?'#f2d27a':'#8a909c'});
+   txt(name,{x:s==='left'?xx+15:xx-15,y:y+4,'text-anchor':s==='left'?'start':'end','font-size':12,'font-weight':u?700:400,fill:u?'#fff':'#8d96a6'});
+   if(!u&&NOTE[name])txt(NOTE[name],{x:s==='left'?BX0-12:BX1+12,y:y+4,'text-anchor':s==='left'?'end':'start','font-size':12,fill:'var(--w-mute)'});
+  });
+ }
+ /* parts */
+ const anchors={};
+ for(const p of PARTS){
+  const left=p.side==='L',x=left?60:VW-60-PW,y0=partTop[p.id],h=p.pins.length*PPITCH+56;
+  const pg=el('g',{class:'part','data-g':p.id}),col=GROUP[p.id].c;
+  if(p.id==='lcd'){
+   el('rect',{x:x+20,y:y0-120,width:150,height:110,rx:16,fill:'#0f1115'},pg);
+   el('rect',{x:x+28,y:y0-112,width:134,height:94,rx:10,fill:'#18305c'},pg);
+   const cx=x+95,cy=y0-66;
+   el('rect',{x:cx-20,y:cy-8,width:40,height:14,fill:'#ce6246'},pg);el('rect',{x:cx-28,y:cy-2,width:56,height:6,fill:'#ce6246'},pg);
+   for(const dx of [-12,-4,4,12])el('rect',{x:cx+dx-2,y:cy+6,width:4,height:7,fill:'#ce6246'},pg);
+   el('rect',{x:cx-12,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);el('rect',{x:cx+9,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);
+   el('rect',{x:x+80,y:y0-12,width:30,height:14,fill:'#c98a2a'},pg);
+  }
+  if(p.id==='mic'){el('circle',{cx:x+40,cy:y0+h/2+14,r:28,fill:'#111'},pg);el('rect',{x:x+31,y:y0+h/2+7,width:18,height:14,rx:2,fill:'#c7c9cc'},pg)}
+  const fill={amp:'#5a2a8a',mic:'#1d2a22',led:'#2a1c24',btn:'#17282c'}[p.id]||'#1f2733';
+  el('rect',{x,y:y0,width:PW,height:h,rx:12,fill,stroke:col,'stroke-width':2},pg);
+  txt(p.title,{x:x+PW/2,y:y0+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pg);
+  if(p.id==='led'){ /* a few pixels of strip */
+   const sx=x+PW-62,sy=y0+36;el('rect',{x:sx,y:sy,width:50,height:h-44,rx:6,fill:'#111'},pg);
+   ['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0'].forEach((c2,i)=>{el('rect',{x:sx+15,y:sy+6+i*22,width:20,height:16,rx:2,fill:'#eee'},pg);el('circle',{cx:sx+25,cy:sy+14+i*22,r:4.5,fill:c2},pg)});
+  }
+  if(p.id==='btn'){el('rect',{x:x+PW-54,y:y0+38,width:34,height:34,rx:4,fill:'#2b2f36'},pg);el('circle',{cx:x+PW-37,cy:y0+55,r:10,fill:'#111'},pg)}
+  p.pins.forEach(([lab,k],j)=>{
+   const yy=y0+46+j*PPITCH,px=left?x+PW:x;
+   el('circle',{cx:px,cy:yy,r:5,fill:'#f2d27a',stroke:'#7a6420'},pg);
+   txt(lab,{x:left?px-12:px+12,y:yy+5,'text-anchor':left?'end':'start','font-size':14,'font-weight':700,fill:'#fff'},pg);
+   anchors[p.id+j]={x:px,y:yy};
+   if(!k)txt('不接',{x:left?px+10:px-10,y:yy+5,'text-anchor':left?'start':'end','font-size':12,fill:'var(--w-mute)'},pg);
+  });
+  if(p.id==='amp'){
+   const sx=x+PW/2,sy=y0+h+70;
+   el('path',{d:`M${x+40} ${y0+h} C ${x+40} ${sy-40}, ${sx-20} ${sy-50}, ${sx-14} ${sy-40}`,stroke:'#d8342c','stroke-width':2.5,fill:'none'},pg);
+   el('path',{d:`M${x+PW-40} ${y0+h} C ${x+PW-40} ${sy-40}, ${sx+20} ${sy-50}, ${sx+14} ${sy-40}`,stroke:'#222','stroke-width':2.5,fill:'none'},pg);
+   el('circle',{cx:sx,cy:sy,r:38,fill:'#2a2d33'},pg);el('circle',{cx:sx,cy:sy,r:24,fill:'#43474f'},pg);el('circle',{cx:sx,cy:sy,r:8,fill:'#6b6f78'},pg);
+   txt('喇叭 4 Ω 3 W（接 ⊕ ⊖ 端子）',{x:sx,y:sy+58,'text-anchor':'middle','font-size':13,fill:'var(--w-ink)'},pg);
+  }
+ }
+ /* power box under the board: USB-C 5V in -> rocker switch -> 5V / GND rails */
+ const pwx=ux-230,pww=460;
+ const pb=el('g',{class:'part','data-g':'pwr'});
+ el('rect',{x:pwx,y:PY,width:pww,height:110,rx:14,fill:'#2a1a1a',stroke:'var(--v5)','stroke-width':2},pb);
+ txt('电源：USB-C 5V → 船型开关 → 5V 母线',{x:ux,y:PY+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pb);
+ el('rect',{x:pwx+22,y:PY+44,width:58,height:30,rx:12,fill:'#b9bdc4'},pb);el('rect',{x:pwx+34,y:PY+54,width:34,height:10,rx:5,fill:'#555'},pb);
+ txt('USB-C 座',{x:pwx+51,y:PY+96,'text-anchor':'middle','font-size':12,fill:'#ddd'},pb);
+ el('path',{d:`M${pwx+80} ${PY+59} H${pwx+150}`,stroke:'var(--v5)','stroke-width':3},pb);
+ el('rect',{x:pwx+150,y:PY+40,width:70,height:40,rx:6,fill:'#111'},pb);el('rect',{x:pwx+158,y:PY+46,width:54,height:28,rx:4,fill:'#c62828'},pb);
+ txt('I',{x:pwx+172,y:PY+66,'text-anchor':'middle','font-size':14,'font-weight':900,fill:'#fff'},pb);txt('O',{x:pwx+198,y:PY+66,'text-anchor':'middle','font-size':12,fill:'#fff'},pb);
+ txt('船型开关',{x:pwx+185,y:PY+96,'text-anchor':'middle','font-size':12,fill:'#ddd'},pb);
+ el('path',{d:`M${pwx+220} ${PY+59} H${pwx+300}`,stroke:'var(--v5)','stroke-width':3},pb);
+ el('path',{d:`M${pwx+80} ${PY+70} C ${pwx+120} ${PY+100}, ${pwx+300} ${PY+100}, ${pwx+380} ${PY+80}`,stroke:'var(--gnd)','stroke-width':3,fill:'none'},pb);
+ txt('+5V',{x:pwx+312,y:PY+64,'font-size':13,'font-weight':700,fill:'#ff8a80'},pb);txt('GND',{x:pwx+392,y:PY+85,'font-size':13,'font-weight':700,fill:'#ccc'},pb);
+ anchors['P+']={x:pwx+300,y:PY+59};anchors['PG']={x:pwx+380,y:PY+80};
+ /* wires + tags */
+ const tagCount={},tagLayer=[],labLayer=[];
+ let low=0,high=0;
+ const tw=96,tagL=BX0-10-tw;
+ const addTag=(key,left,y,lab2,col,grp)=>{if(tagCount[key])return;tagCount[key]=1;
+  tagLayer.push(()=>{const tx=left?BX0-10:BX1+10,tx2=left?tx-tw:tx+tw,tg=el('g',{class:'tag','data-g':grp});
+   el('rect',{x:left?tx2:tx,y:y-11,width:tw,height:22,rx:11,fill:col},tg);
+   txt(lab2,{x:(tx+tx2)/2,y:y+5,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'#fff'},tg)})};
+ const label=(s,x,y,anchor,col,gid)=>labLayer.push(()=>txt(s,{x,y,'text-anchor':anchor,'font-size':11,'font-weight':700,fill:col,class:'lab','data-g':gid,'paint-order':'stroke',stroke:'var(--w-card)','stroke-width':3}));
+ for(const p of PARTS){p.pins.forEach(([lab,k,grp],j)=>{
+  if(!k)return;
+  const col=GROUP[grp].c,a=anchors[p.id+j],gid=p.id;
+  if(k[0]==='@'){ /* straight to the power box, down the channel left of the right-hand parts */
+   const b=anchors[k==='@P+'?'P+':'PG'],cx=VW-60-PW-(k==='@P+'?40:26);
+   el('path',{d:`M${a.x} ${a.y} H${cx} V${PY-30+(k==='@P+'?0:12)} H${b.x} V${b.y}`,class:'w','data-g':gid,stroke:col});
+   label(k==='@P+'?'电源 +5V':'电源 GND',a.x-10,a.y-5,'end',col,gid);
+   return}
+  const f=findPin(k,p.side),left=f.s==='left',y=py(f.i),pinX=left?BX0+16:BX1-16;
+  const tx=left?BX0-10:BX1+10,tx2=left?tx-tw:tx+tw;
+  let d;
+  if((p.side==='L')===left){const m=(tx2+a.x)/2;d=`M${pinX} ${y} H${tx2} C ${m} ${y}, ${m} ${a.y}, ${a.x} ${a.y}`}
+  else{const below=f.i>L[f.s].length/2,yy=below?bBot+44+(low++)*12:TOP-14-(high++)*12;
+   const ox=left?tx2-14:tx2+14,ex=p.side==='L'?BX0-120:BX1+120;
+   d=`M${pinX} ${y} H${ox} V${yy} H${ex} C ${(ex+a.x)/2} ${yy}, ${(ex+a.x)/2} ${a.y}, ${a.x} ${a.y}`}
+  el('path',{d,class:'w','data-g':gid,stroke:col});
+  const pw=grp==='gnd'||grp==='v33'||grp==='v5';
+  addTag(f.s+f.i,left,y,grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 母线':`${SHORT[p.id]} ${lab}${p.id==='led'?' 330Ω':''}`,col,pw?'pwr':gid);
+  label(/^\d+$/.test(pinKey(k))?'GPIO'+k:pinKey(k),p.side==='L'?a.x+10:a.x-10,a.y-5,p.side==='L'?'start':'end',col,gid);
+ })}
+ /* power box -> board 5V and GND (left side), up a channel left of the tags */
+ for(const [ak,k,grp,cx,dy] of [['P+','5V','v5',tagL-34,-26],['PG','GND','gnd',tagL-20,-14]]){
+  const f=findPin(k,'L'),y=py(f.i),b=anchors[ak];
+  el('path',{d:`M${b.x} ${b.y} V${PY+dy} H${cx} V${y} H${tagL}`,class:'w','data-g':'pwr',stroke:GROUP[grp].c});
+  addTag(f.s+f.i,true,y,grp==='v5'?'5V 母线':'GND（地）',GROUP[grp].c,'pwr');
+ }
+ for(const b of [anchors['P+'],anchors['PG']])el('circle',{cx:b.x,cy:b.y,r:6,fill:'#f2d27a',stroke:'#7a6420'});
+ tagLayer.forEach(f=>f());labLayer.forEach(f=>f());
+ applyFocus();
+}
+function applyFocus(){
+ svg.classList.toggle('dim',!!focus);
+ svg.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',!!focus&&e.dataset.g===focus));
+ document.querySelectorAll('#w-legend button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===focus));
+}
+const lg=document.getElementById('w-legend');
+for(const g of ['lcd','amp','mic','led','btn','pwr']){
+ const b=document.createElement('button');b.dataset.g=g;const c=g==='pwr'?'var(--v5)':GROUP[g].c;
+ b.innerHTML=`<i style="background:${c}"></i>`;b.append(g==='pwr'?'电源':GROUP[g].n);
+ b.onclick=()=>{focus=focus===g?null:g;applyFocus()};lg.appendChild(b)}
+for(const g of ['v33','v5','gnd']){const s=document.createElement('span');s.innerHTML=`<i style="background:${GROUP[g].c}"></i>`;s.append(GROUP[g].n);lg.appendChild(s)}
+const NOTES={amp:'Vin 接 5V 母线；喇叭接 ⊕ ⊖ 端子。',mic:'只能 3.3V。L/R 接 GND。',lcd:'只能 3.3V。没有背光开关管就把 BL 空着。',
+ led:'DIN 串 330 Ω 电阻，接箭头输入端；5V/GND 直接接电源母线，并 1000 µF 电容。先剪 30 颗左右。',btn:'两脚不分方向，和 BOOT 键作用一样。'};
+const PWR=[['USB-C 座 +5V（VBUS）','船型开关 一脚'],['船型开关 另一脚','5V 母线：ESP32 5V/VIN、功放 Vin、灯带 5V'],['USB-C 座 GND','GND 母线：ESP32 GND、灯带 GND'],['船型开关 第三脚（灯）','不接']];
+function row(tb,saved,id,a,b){const tr=document.createElement('tr');
+ const td0=document.createElement('td');td0.className='c';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!saved[id];cb.setAttribute('aria-label',a);
+ cb.onchange=()=>{saved[id]=cb.checked;tr.classList.toggle('ok',cb.checked);try{localStorage.setItem('buddy-wiring',JSON.stringify(saved))}catch(e){}};
+ td0.appendChild(cb);tr.classList.toggle('ok',cb.checked);
+ const t1=document.createElement('td');t1.className='g';t1.textContent=a;const t2=document.createElement('td');t2.textContent=b;
+ tr.append(td0,t1,t2);tb.appendChild(tr)}
+function card(box,title,col,note,rows,saved,pre){
+ const c=document.createElement('div');c.className='wcard';
+ const h=document.createElement('h4');h.innerHTML=`<i style="background:${col}"></i>`;h.append(title);c.appendChild(h);
+ const p=document.createElement('p');p.textContent=note;c.appendChild(p);
+ const t=document.createElement('table');t.innerHTML='<thead><tr><th></th><th>引脚</th><th>接到</th></tr></thead>';const tb=document.createElement('tbody');
+ rows.forEach(([a,b])=>row(tb,saved,pre+a,a,b));t.appendChild(tb);c.appendChild(t);box.appendChild(c)}
+function cards(){
+ const box=document.getElementById('w-cards');box.innerHTML='';
+ let saved={};try{saved=JSON.parse(localStorage.getItem('buddy-wiring')||'{}')}catch(e){}
+ card(box,'电源 + 船型开关','var(--v5)','充电器至少 5V 3A。刷机插电脑时关掉开关。',PWR,saved,'pwr-');
+ for(const p of PARTS)card(box,p.title,GROUP[p.id].c,NOTES[p.id],p.pins.map(([lab,k])=>{const key=k&&k[0]!=='@'?pinKey(k):k;
+  return [lab,!k?'不接（悬空 = 9 dB）':k==='@P+'?'电源 5V 母线':k==='@PG'?'电源 GND 母线':/^\d+$/.test(key)?'GPIO'+key+(p.id==='led'?'（串 330 Ω）':''):key==='3V3'?'3V3（3.3V）':key==='GND'?'GND':key+'（5V 母线）']}),saved,p.id+'-');
+}
+function setLay(nn){lay=nn;document.getElementById('w-b38').setAttribute('aria-pressed',nn===38);document.getElementById('w-b30').setAttribute('aria-pressed',nn===30);
+ try{localStorage.setItem('buddy-lay',nn)}catch(e){}draw();cards()}
+document.getElementById('w-b38').onclick=()=>setLay(38);document.getElementById('w-b30').onclick=()=>setLay(30);
+let start=38;try{start=+localStorage.getItem('buddy-lay')||38}catch(e){}
+setLay(start===30?30:38);
+}
+</script>
+
 </body></html>

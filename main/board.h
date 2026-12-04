@@ -28,7 +28,15 @@
 #define BOARD_BTN              GPIO_NUM_0
 #define BOARD_BTN_ACTIVE_LEVEL 0
 
+/* Optional external key (6x6 tact switch to GND), same function as BOOT; -1 if not fitted */
+#define BOARD_BTN2             GPIO_NUM_21
+
 #define BOARD_LED        GPIO_NUM_2
+
+/* WS2812B strip: DIN through 330 ohm; power from the 5 V rail, not the board pins (README "灯带") */
+#define BOARD_LED_STRIP      GPIO_NUM_22
+#define BOARD_LED_STRIP_N    30    // pixels fitted
+#define BOARD_LED_STRIP_MA   1200  // firmware current cap (estimate, 60 mA per white pixel)
 
 /* Audio (phase 2): AUDIO_OUT_I2S = MAX98357A, else built-in DAC GPIO25 -> HAA8002D */
 #define BOARD_I2S_BCLK   GPIO_NUM_26

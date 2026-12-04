@@ -40,7 +40,11 @@ static void button_task(void* arg)
             s_flush_req = false;  // last: button_flush() returns once this is seen
         }
 
-        const bool raw = gpio_get_level(BOARD_BTN) == BOARD_BTN_ACTIVE_LEVEL;
+        const bool raw = gpio_get_level(BOARD_BTN) == BOARD_BTN_ACTIVE_LEVEL
+#if BOARD_BTN2 >= 0
+                         || gpio_get_level(BOARD_BTN2) == 0
+#endif
+            ;
         stable         = raw != pressed ? stable + 1 : 0;
         if (stable >= DEBOUNCE_SAMPLES) {
             pressed = raw;
@@ -82,7 +86,11 @@ static void button_task(void* arg)
 void button_init(void)
 {
     const gpio_config_t conf = {
-        .pin_bit_mask = 1ULL << BOARD_BTN,
+        .pin_bit_mask = 1ULL << BOARD_BTN
+#if BOARD_BTN2 >= 0
+                        | 1ULL << BOARD_BTN2
+#endif
+        ,
         .mode         = GPIO_MODE_INPUT,
         .pull_up_en   = GPIO_PULLUP_ENABLE,
     };

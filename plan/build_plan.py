@@ -43,24 +43,23 @@ def phase_block(ph):
             f'</header><ol>{rows}</ol></section>')
 
 
-PINS = [
-    ("屏幕 SCL", "GPIO18", "VSPI 时钟"), ("屏幕 SDA", "GPIO23", "VSPI 数据"), ("屏幕 CS", "GPIO5", "片选"),
-    ("屏幕 DC", "GPIO16", ""), ("屏幕 RES", "GPIO17", ""), ("背光开关", "GPIO4", "N-MOSFET 栅极，高 = 亮"),
-    ("按键（唯一）", "GPIO0", "板载 BOOT 键"), ("MAX98357A BCLK", "GPIO26", "首选功放"),
-    ("MAX98357A LRC", "GPIO27", ""), ("MAX98357A DIN", "GPIO33", ""), ("功放关断 SD", "GPIO13", "可选"),
-    ("HAA8002D 输入", "GPIO25", "备选：内置 DAC → 1 µF → IN"), ("状态灯", "GPIO2", "板载 LED"),
-    ("麦克风 SCK / WS / SD", "14 / 32 / 35", "INMP441，可选，3.3V 供电"),
-]
-pins = "".join(f"<tr><td>{e(a)}</td><td class='g'>{e(b)}</td><td>{e(c)}</td></tr>" for a, b, c in PINS)
 
 HW = [("ESP32-WROOM-32 开发板", "有", "a4:cf:12:81:71:04，原固件已备份"),
       ("1.5\" 240×280 屏（GC9306）", "有", "和 C3 眼睛板同款"),
       ("HAA8002D 功放 + 4 Ω 3 W 喇叭", "有", "备选音频方案"),
       ("MAX98357A I2S 功放", "待买", "Amazon.es 紫色模块（已选）"),
-      ("INMP441 I2S 麦克风", "待买", "Amazon.es 3 个装（已选），可选的语音输入")]
-hw = "".join(f"<tr><td>{e(a)}</td><td><span class='hw {'ok' if b == '有' else 'buy'}'>{e(b)}</span></td>"
+      ("INMP441 I2S 麦克风", "待买", "Amazon.es 3 个装（已选），语音输入"),
+      ("WS2812B 灯带 144 颗/米", "在路上", "已下单，明天到；剪 30 颗左右"),
+      ("船型开关（3 脚 SPST）", "在路上", "已下单，明天到；总电源开关"),
+      ("6×6 两脚轻触按键", "在路上", "已下单，明天到；外接模式键 GPIO21"),
+      ("USB-C 电源座 + 5V 3A 充电器", "待买", "给电源开关用；1000 µF 电容、330 Ω 电阻")]
+hw = "".join(f"<tr><td>{e(a)}</td><td><span class='hw {'ok' if b == '有' else ('way' if b == '在路上' else 'buy')}'>{e(b)}</span></td>"
              f"<td>{e(c)}</td></tr>" for a, b, c in HW)
 
+W = (HERE.parent / "docs" / "wiring.html").read_text()
+def part(name):
+    return W.split(f"<!--WIRING-{name}-START-->")[1].split(f"<!--WIRING-{name}-END-->")[0]
+wiring_css, wiring_html, wiring_js = part("CSS"), part("HTML"), part("JS")
 now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 cur = (f"进行中：{e(doing[0]['title'])}" if doing else (f"下一步：{e(nxt['title'])}" if nxt else "全部完成"))
 
@@ -106,12 +105,12 @@ ol{{list-style:none;margin:10px 0 0;padding:0 0 0 46px}}
 .two{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} td,th{{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
 th{{font-size:13px;color:var(--mute);font-weight:700}} .g{{font-weight:700;color:var(--blue);white-space:nowrap}}
-.hw{{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}} .hw.ok{{background:var(--ok);color:#fff}} .hw.buy{{background:var(--acc);color:#fff}}
+.hw{{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}} .hw.ok{{background:var(--ok);color:#fff}} .hw.buy{{background:var(--acc);color:#fff}} .hw.way{{background:var(--blue);color:#fff}}
 footer{{color:var(--mute);font-size:13px}}
 @media(max-width:820px){{.top,.two{{grid-template-columns:minmax(0,1fr)}}}}
 @media(max-width:600px){{ol{{padding-left:0}}.ph header{{grid-template-columns:auto minmax(0,1fr) auto}}.bar{{display:none}}.t{{grid-template-columns:56px minmax(0,1fr)}}.dt{{grid-column:2;grid-row:auto}}
 table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}}.stack td:empty{{display:none}}}}
-</style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script></head><body>
+</style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>{wiring_css}</head><body>
 <div class="band top">
  <div>
   <h1>桌面小伙伴：一块 ESP32，一个按键，四个模式</h1>
@@ -120,46 +119,12 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
   <div class="prog"><i style="width:{pct}%"></i></div>
   <p class="now">{cur}</p>
  </div>
- <div class="card fig" aria-label="接线图"><svg viewBox="0 0 640 400" role="img">
-  <defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".18"/></filter></defs>
-  <g fill="none" stroke-width="3" stroke-linecap="round">
-   <path d="M196 140 C 240 140 240 150 262 150" stroke="#1d5fd0"/><path d="M196 160 C 240 160 240 166 262 166" stroke="#1d5fd0"/>
-   <path d="M196 180 C 240 180 240 182 262 182" stroke="#1d5fd0"/><path d="M196 200 C 240 200 240 198 262 198" stroke="#1d5fd0"/>
-   <path d="M196 220 C 240 220 240 214 262 214" stroke="#1d5fd0"/><path d="M196 240 C 240 240 240 230 262 230" stroke="#e0a020"/>
-   <path d="M378 160 C 420 160 420 150 452 150" stroke="#ce6246"/><path d="M378 176 C 420 176 420 170 452 170" stroke="#ce6246"/>
-   <path d="M378 192 C 420 192 420 190 452 190" stroke="#ce6246"/><path d="M320 300 L 320 336" stroke="#6b6f78"/>
-  </g>
-  <g filter="url(#sh)">
-   <rect x="262" y="70" width="116" height="230" rx="10" fill="#1c2633"/>
-   <rect x="284" y="86" width="72" height="52" rx="4" fill="#c9ccd2"/><rect x="292" y="94" width="56" height="36" rx="2" fill="#9aa0a8"/>
-   <rect x="300" y="262" width="40" height="24" rx="4" fill="#d6d8dc"/>
-   <rect x="52" y="104" width="144" height="168" rx="14" fill="#0f1115"/><rect x="62" y="116" width="124" height="144" rx="6" fill="#18305c"/>
-   <rect x="452" y="128" width="130" height="86" rx="8" fill="#5a2a8a"/>
-   <circle cx="540" cy="292" r="44" fill="#2a2d33"/><circle cx="540" cy="292" r="28" fill="#43474f"/><circle cx="540" cy="292" r="10" fill="#6b6f78"/>
-   <rect x="296" y="336" width="48" height="28" rx="6" fill="#ce6246"/>
-  </g>
-  <path d="M520 214 L 530 250" stroke="#ce6246" stroke-width="3" fill="none"/>
-  <g fill="#ce6246"><rect x="104" y="170" width="40" height="14"/><rect x="96" y="176" width="56" height="6"/><rect x="108" y="184" width="4" height="6"/><rect x="116" y="184" width="4" height="6"/><rect x="128" y="184" width="4" height="6"/><rect x="136" y="184" width="4" height="6"/></g>
-  <g fill="#0f1115"><rect x="112" y="173" width="3" height="6"/><rect x="133" y="173" width="3" height="6"/></g>
-  <g font-family="Noto Sans SC,sans-serif" font-size="15" font-weight="700" fill="currentColor">
-   <text x="124" y="296" text-anchor="middle" fill="var(--ink)">屏幕 GC9306</text>
-   <text x="320" y="60" text-anchor="middle" fill="var(--ink)">ESP32-WROOM-32</text>
-   <text x="517" y="118" text-anchor="middle" fill="var(--ink)">MAX98357A</text>
-   <text x="540" y="356" text-anchor="middle" fill="var(--ink)">4 Ω 3 W</text>
-   <text x="320" y="388" text-anchor="middle" fill="var(--ink)">BOOT 键 GPIO0</text>
-  </g>
-  <g font-family="Noto Sans SC,sans-serif" font-size="12" fill="var(--mute)">
-   <text x="226" y="132" text-anchor="middle">18 23 5 16 17 4</text><text x="415" y="140" text-anchor="middle">26 27 33</text>
-  </g>
- </svg></div>
+ <div class="card" style="padding:14px 16px"><h2 style="font-size:18px;margin:0 0 6px">硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table></div>
 </div>
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
-<div class="band two">
- <div><h2>引脚</h2><p class="sub"><a href="https://claude.ai/artifact/DURoaWR3Yxnio8vNFYh7Kp">看直观的接线图（开发板俯视图）→</a></p><table class="stack"><thead><tr><th>用途</th><th>ESP32</th><th>说明</th></tr></thead><tbody>{pins}</tbody></table></div>
- <div><h2>硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table>
- <p class="sub" style="margin-top:16px">切换模式会重启约 1.5 秒：没有 PSRAM，经典蓝牙、BLE、Wi-Fi 每次只开一个。歌曲放在单独的 flash 分区，换歌不用重新编译。</p></div>
-</div>
+{wiring_html}
 <footer class="band">repo tomdiynew/esp32-desk-buddy · 更新 {now} · {e(commit)}</footer>
+{wiring_js}
 </body></html>
 """
 (HERE / "plan.html").write_text(page)
