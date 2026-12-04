@@ -26,5 +26,6 @@
 {"id": "p5-glyphs", "phase": "5 日历", "title": "日历用到的约 80 个汉字预渲染", "status": "todo", "note": "", "updated": ""},
 {"id": "p5-ui", "phase": "5 日历", "title": "今日页 + 月历页（长按切换）", "status": "todo", "note": "", "updated": ""},
 {"id": "p6-amp", "phase": "6 收尾", "title": "MAX98357A 到货后切到 I2S 输出", "status": "todo", "note": "硬件待买", "updated": ""},
+{"id": "p6-mic", "phase": "6 收尾", "title": "INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）", "status": "todo", "note": "SCK 14 / WS 32 / SD 35，3.3V；硬件待到货", "updated": ""},
 {"id": "p6-docs", "phase": "6 收尾", "title": "更新登记表、README，备份最终固件", "status": "todo", "note": "", "updated": ""}
 ]

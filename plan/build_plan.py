@@ -49,13 +49,15 @@ PINS = [
     ("按键（唯一）", "GPIO0", "板载 BOOT 键"), ("MAX98357A BCLK", "GPIO26", "首选功放"),
     ("MAX98357A LRC", "GPIO27", ""), ("MAX98357A DIN", "GPIO33", ""), ("功放关断 SD", "GPIO13", "可选"),
     ("HAA8002D 输入", "GPIO25", "备选：内置 DAC → 1 µF → IN"), ("状态灯", "GPIO2", "板载 LED"),
+    ("麦克风 SCK / WS / SD", "14 / 32 / 35", "INMP441，可选，3.3V 供电"),
 ]
 pins = "".join(f"<tr><td>{e(a)}</td><td class='g'>{e(b)}</td><td>{e(c)}</td></tr>" for a, b, c in PINS)
 
 HW = [("ESP32-WROOM-32 开发板", "有", "a4:cf:12:81:71:04，原固件已备份"),
       ("1.5\" 240×280 屏（GC9306）", "有", "和 C3 眼睛板同款"),
       ("HAA8002D 功放 + 4 Ω 3 W 喇叭", "有", "备选音频方案"),
-      ("MAX98357A I2S 功放", "待买", "lojapm.pt / Mauser / Amazon.es / Botland")]
+      ("MAX98357A I2S 功放", "待买", "Amazon.es 紫色模块（已选）"),
+      ("INMP441 I2S 麦克风", "待买", "Amazon.es 3 个装（已选），可选的语音输入")]
 hw = "".join(f"<tr><td>{e(a)}</td><td><span class='hw {'ok' if b == '有' else 'buy'}'>{e(b)}</span></td>"
              f"<td>{e(c)}</td></tr>" for a, b, c in HW)
 

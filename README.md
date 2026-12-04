@@ -166,3 +166,18 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 
 - 动画、屏幕驱动、MP3 播放：`~/ai_claude/esp32-c3-eyes`（v1.4.3）
 - 板子登记：`~/ai_claude/boards`（这块板原来跑 esp32-server v1.1，烧之前先整片备份到 `/Volumes/SSD1G/download/esp32-backup/`）
+
+### 麦克风（可选）：INMP441 I2S（用户 2026-12-04 选定，Amazon.es 3 个装）
+
+| INMP441 | ESP32 | 说明 |
+|---|---|---|
+| SCK | GPIO14 | I2S1 位时钟 |
+| WS | GPIO32 | I2S1 字时钟 |
+| SD | GPIO35 | 数据输入（35 是只输入脚，正合适） |
+| L/R | GND | 左声道 |
+| VDD | **3.3V** | 不要接 5V |
+| GND | GND | |
+
+- 用第二个 I2S 外设（I2S1），和 MAX98357A（I2S0）互不占用，可以同时工作。
+- 用途：按住说话 → 16 kHz 录音 → Wi-Fi 发给 mini1 上的 Whisper 转文字（语音命令，例如「切到日历」，或发给 Claude）。
+- 只在 Wi-Fi 模式里开（蓝牙音箱模式内存太紧）。按住说话和长按键冲突，具体交互等硬件到了再定。
