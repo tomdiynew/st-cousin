@@ -94,7 +94,7 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 | nvs | 0x9000 | 24 KB | 当前模式、配对信息、Wi-Fi |
 | phy_init | 0xF000 | 4 KB | |
 | factory | 0x10000 | 2.75 MB | 程序（蓝牙经典 + BLE + Wi-Fi + 屏 + MP3 解码，预计 2–2.4 MB） |
-| song | 0x2D0000 | 576 KB | MP3 原样写入（单独烧，换歌不用重新编译） |
+| song | 0x2D0000 | 576 KB | MP3 原样写入（`tools/flash_song.sh x.mp3`，先整区擦除；换歌不用重新编译；已写入 Feliz Navidad 532 KB） |
 | roms | 0x360000 | 640 KB | 模式 5 的 NES ROM（`tools/flash_rom.sh 游戏.nes`，ROM 不进 git） |
 
 经典蓝牙协议栈很大，两个 OTA 分区放不下，所以只留一个程序分区，靠 USB 烧录。

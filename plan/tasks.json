@@ -1,282 +1,37 @@
 [
- {
-  "id": "p0-backup",
-  "phase": "0 准备",
-  "title": "整片备份原固件（esp32-server v1.1）",
-  "status": "done",
-  "note": "/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p0-repo",
-  "phase": "0 准备",
-  "title": "新建私有 repo + README（引脚、分区、模式设计）",
-  "status": "done",
-  "note": "tomdiynew/esp32-desk-buddy",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p0-plan",
-  "phase": "0 准备",
-  "title": "计划页（本页）",
-  "status": "done",
-  "note": "plan/tasks.json → plan/build_plan.py → plan/plan.html",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-project",
-  "phase": "1 骨架",
-  "title": "ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）",
-  "status": "done",
-  "note": "partitions.csv: factory 2.75 MB + song 576 KB；app 270 KB",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-lcd",
-  "phase": "1 骨架",
-  "title": "移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）",
-  "status": "done",
-  "note": "从 eyes 移植；VSPI 40 MHz",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-button",
-  "phase": "1 骨架",
-  "title": "单按键：短按切模式、长按、NVS 记住模式、重启切换",
-  "status": "done",
-  "note": "短按/双击切换、长按动作/取消、1.2 s 后写 NVS 重启",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-pages",
-  "phase": "1 骨架",
-  "title": "四个模式的占位页 + 切换时的大字提示",
-  "status": "done",
-  "note": "中文标题预渲染 tools/make_zh_texts.py",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-flash",
-  "phase": "1 骨架",
-  "title": "烧录 + 实机验证（屏幕亮、按键能切）",
-  "status": "doing",
-  "note": "已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p2-dance",
-  "phase": "2 圣诞",
-  "title": "移植跳舞动画（吉他、Claude 小人、6 种语言问候）",
-  "status": "todo",
-  "note": "来自 esp32-c3-eyes v1.4.3",
-  "updated": ""
- },
- {
-  "id": "p2-mp3",
-  "phase": "2 圣诞",
-  "title": "MP3 播放（Helix），歌曲放在独立分区",
-  "status": "todo",
-  "note": "Feliz Navidad 0–2:13 强降噪版",
-  "updated": ""
- },
- {
-  "id": "p2-audio",
-  "phase": "2 圣诞",
-  "title": "音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p2-dual",
-  "phase": "2 圣诞",
-  "title": "双核分工：核 0 画动画，核 1 解码 + 输出",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-ble",
-  "phase": "3 Claude",
-  "title": "BLE 服务（可写特征值，多台电脑同时连）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-face",
-  "phase": "3 Claude",
-  "title": "状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-daemon",
-  "phase": "3 Claude",
-  "title": "Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-hooks",
-  "phase": "3 Claude",
-  "title": "Claude Code 钩子 + install.sh（任何一台 Mac 一键装）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-test",
-  "phase": "3 Claude",
-  "title": "实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变",
-  "status": "todo",
-  "note": "首次需允许 Python 用蓝牙",
-  "updated": ""
- },
- {
-  "id": "p4-a2dp",
-  "phase": "4 蓝牙音箱",
-  "title": "A2DP 接收 + 免 PIN 配对 + 自动回连",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p4-avrcp",
-  "phase": "4 蓝牙音箱",
-  "title": "AVRCP：歌名、歌手、手机音量同步",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p4-ui",
-  "phase": "4 蓝牙音箱",
-  "title": "屏幕：连接状态、歌名、音量、跳动的音量条",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p4-range",
-  "phase": "4 蓝牙音箱",
-  "title": "发射功率最大 + RSSI 日志（实测距离）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p5-wifi",
-  "phase": "5 日历",
-  "title": "Wi-Fi + 网络对时（Europe/Lisbon）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p5-weather",
-  "phase": "5 日历",
-  "title": "里斯本天气（Open-Meteo）+ 三天预报 + 天气图标",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p5-lunar",
-  "phase": "5 日历",
-  "title": "农历计算",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p5-glyphs",
-  "phase": "5 日历",
-  "title": "日历用到的约 80 个汉字预渲染",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p5-ui",
-  "phase": "5 日历",
-  "title": "今日页 + 月历页（长按切换）",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p6-amp",
-  "phase": "6 收尾",
-  "title": "MAX98357A 到货后切到 I2S 输出",
-  "status": "todo",
-  "note": "硬件待买",
-  "updated": ""
- },
- {
-  "id": "p6-mic",
-  "phase": "6 收尾",
-  "title": "INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）",
-  "status": "todo",
-  "note": "SCK 14 / WS 32 / SD 35，3.3V；硬件待到货",
-  "updated": ""
- },
- {
-  "id": "p6-power",
-  "phase": "6 收尾",
-  "title": "电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）",
-  "status": "todo",
-  "note": "开关明天到；电源座和 5V 3A 充电器待买",
-  "updated": ""
- },
- {
-  "id": "p6-btn",
-  "phase": "6 收尾",
-  "title": "外接按键 GPIO21（和 BOOT 同作用）",
-  "status": "doing",
-  "note": "固件已支持（GPIO21，v0.1.0 已刷）；按键明天到",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p6-led",
-  "phase": "6 收尾",
-  "title": "WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶",
-  "status": "todo",
-  "note": "圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色",
-  "updated": ""
- },
- {
-  "id": "p6-docs",
-  "phase": "6 收尾",
-  "title": "更新登记表、README，备份最终固件",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p7-game",
-  "phase": "7 游戏机",
-  "title": "模式 5：NES 模拟器（nofrendo）+ 自己的 ROM",
-  "status": "done",
-  "note": "已烧录：模拟器 60 帧/秒，屏 30 fps，可从模式切换进入；ROM 在 roms 分区（不进 git）",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p7-pad",
-  "phase": "7 游戏机",
-  "title": "手柄按键（方向 + A/B + START/SELECT）",
-  "status": "todo",
-  "note": "等你决定接法（PCF8574 + 轻触键 或 其他）；现在长按 = START",
-  "updated": ""
- },
- {
-  "id": "p7-sound",
-  "phase": "7 游戏机",
-  "title": "游戏声音（APU → MAX98357A）",
-  "status": "todo",
-  "note": "等功放到货",
-  "updated": ""
- }
+{"id": "p0-backup", "phase": "0 准备", "title": "整片备份原固件（esp32-server v1.1）", "status": "done", "note": "/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…", "updated": "2026-12-04"},
+{"id": "p0-repo", "phase": "0 准备", "title": "新建私有 repo + README（引脚、分区、模式设计）", "status": "done", "note": "tomdiynew/esp32-desk-buddy", "updated": "2026-12-04"},
+{"id": "p0-plan", "phase": "0 准备", "title": "计划页（本页）", "status": "done", "note": "plan/tasks.json → plan/build_plan.py → plan/plan.html", "updated": "2026-12-04"},
+{"id": "p1-project", "phase": "1 骨架", "title": "ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）", "status": "done", "note": "partitions.csv: factory 2.75 MB + song 576 KB；app 270 KB", "updated": "2026-12-04"},
+{"id": "p1-lcd", "phase": "1 骨架", "title": "移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）", "status": "done", "note": "从 eyes 移植；VSPI 40 MHz", "updated": "2026-12-04"},
+{"id": "p1-button", "phase": "1 骨架", "title": "单按键：短按切模式、长按、NVS 记住模式、重启切换", "status": "done", "note": "短按/双击切换、长按动作/取消、1.2 s 后写 NVS 重启", "updated": "2026-12-04"},
+{"id": "p1-pages", "phase": "1 骨架", "title": "四个模式的占位页 + 切换时的大字提示", "status": "done", "note": "中文标题预渲染 tools/make_zh_texts.py", "updated": "2026-12-04"},
+{"id": "p1-flash", "phase": "1 骨架", "title": "烧录 + 实机验证（屏幕亮、按键能切）", "status": "doing", "note": "已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线", "updated": "2026-12-04"},
+{"id": "p2-dance", "phase": "2 圣诞", "title": "移植跳舞动画（吉他、Claude 小人、6 种语言问候）", "status": "todo", "note": "来自 esp32-c3-eyes v1.4.3", "updated": ""},
+{"id": "p2-mp3", "phase": "2 圣诞", "title": "MP3 播放（Helix），歌曲放在独立分区", "status": "doing", "note": "song 分区已写入 Feliz Navidad（532 KB，tools/flash_song.sh）；播放代码待做", "updated": "2026-12-06"},
+{"id": "p2-audio", "phase": "2 圣诞", "title": "音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项", "status": "todo", "note": "", "updated": ""},
+{"id": "p2-dual", "phase": "2 圣诞", "title": "双核分工：核 0 画动画，核 1 解码 + 输出", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-ble", "phase": "3 Claude", "title": "BLE 服务（可写特征值，多台电脑同时连）", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-face", "phase": "3 Claude", "title": "状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-daemon", "phase": "3 Claude", "title": "Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-hooks", "phase": "3 Claude", "title": "Claude Code 钩子 + install.sh（任何一台 Mac 一键装）", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-test", "phase": "3 Claude", "title": "实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变", "status": "todo", "note": "首次需允许 Python 用蓝牙", "updated": ""},
+{"id": "p4-a2dp", "phase": "4 蓝牙音箱", "title": "A2DP 接收 + 免 PIN 配对 + 自动回连", "status": "todo", "note": "", "updated": ""},
+{"id": "p4-avrcp", "phase": "4 蓝牙音箱", "title": "AVRCP：歌名、歌手、手机音量同步", "status": "todo", "note": "", "updated": ""},
+{"id": "p4-ui", "phase": "4 蓝牙音箱", "title": "屏幕：连接状态、歌名、音量、跳动的音量条", "status": "todo", "note": "", "updated": ""},
+{"id": "p4-range", "phase": "4 蓝牙音箱", "title": "发射功率最大 + RSSI 日志（实测距离）", "status": "todo", "note": "", "updated": ""},
+{"id": "p5-wifi", "phase": "5 日历", "title": "Wi-Fi + 网络对时（Europe/Lisbon）", "status": "todo", "note": "", "updated": ""},
+{"id": "p5-weather", "phase": "5 日历", "title": "里斯本天气（Open-Meteo）+ 三天预报 + 天气图标", "status": "todo", "note": "", "updated": ""},
+{"id": "p5-lunar", "phase": "5 日历", "title": "农历计算", "status": "todo", "note": "", "updated": ""},
+{"id": "p5-glyphs", "phase": "5 日历", "title": "日历用到的约 80 个汉字预渲染", "status": "todo", "note": "", "updated": ""},
+{"id": "p5-ui", "phase": "5 日历", "title": "今日页 + 月历页（长按切换）", "status": "todo", "note": "", "updated": ""},
+{"id": "p6-amp", "phase": "6 收尾", "title": "MAX98357A 到货后切到 I2S 输出", "status": "todo", "note": "硬件待买", "updated": ""},
+{"id": "p6-mic", "phase": "6 收尾", "title": "INMP441 麦克风：录音 → mini1 Whisper 转文字（语音命令）", "status": "todo", "note": "SCK 14 / WS 32 / SD 35，3.3V；硬件待到货", "updated": ""},
+{"id": "p6-power", "phase": "6 收尾", "title": "电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）", "status": "todo", "note": "开关明天到；电源座和 5V 3A 充电器待买", "updated": ""},
+{"id": "p6-btn", "phase": "6 收尾", "title": "外接按键 GPIO21（和 BOOT 同作用）", "status": "doing", "note": "固件已支持（GPIO21，v0.1.0 已刷）；按键明天到", "updated": "2026-12-04"},
+{"id": "p6-led", "phase": "6 收尾", "title": "WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶", "status": "todo", "note": "圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色", "updated": ""},
+{"id": "p6-docs", "phase": "6 收尾", "title": "更新登记表、README，备份最终固件", "status": "todo", "note": "", "updated": ""},
+{"id": "p7-game", "phase": "7 游戏机", "title": "模式 5：NES 模拟器（nofrendo）+ 自己的 ROM", "status": "done", "note": "已烧录：模拟器 60 帧/秒，屏 30 fps，可从模式切换进入；ROM 在 roms 分区（不进 git）", "updated": "2026-12-04"},
+{"id": "p7-pad", "phase": "7 游戏机", "title": "手柄按键（方向 + A/B + START/SELECT）", "status": "todo", "note": "等你决定接法（PCF8574 + 轻触键 或 其他）；现在长按 = START", "updated": ""},
+{"id": "p7-sound", "phase": "7 游戏机", "title": "游戏声音（APU → MAX98357A）", "status": "todo", "note": "等功放到货", "updated": ""}
 ]

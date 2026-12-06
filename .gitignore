@@ -10,3 +10,4 @@ dependencies.lock
 # user ROMs (never commit)
 *.nes
 .cache/
+*.mp3
