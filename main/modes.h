@@ -6,7 +6,7 @@ typedef enum { MODE_XMAS, MODE_SPEAKER, MODE_CLAUDE, MODE_CAL, MODE_GAME, MODE_C
 
 typedef struct {
     const char* name;                                       // ASCII, for the log
-    int         zh_title;                                   // zh_id_t
+    const char* title;                                      // shown on screen (English)
     uint16_t    accent;                                     // panel-order RGB565
     void (*start)(void);                                    // once after boot (may be NULL)
     void (*render)(int64_t now_ms, uint16_t* strip, int y0, int y1);

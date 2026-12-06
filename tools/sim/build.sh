@@ -11,6 +11,6 @@ for f in $NOF; do
   [ "$o" -nt "$f" ] || cc -std=gnu11 -w -O2 "-Dasm(x)=abort()" -I$N -I$N/cpu -I$N/libsnss -I$N/nes -I$N/sndhrdw -c "$f" -o "$o"
 done
 cc -std=gnu11 -O2 -Wno-incompatible-pointer-types -Itools/sim/stub -Imain -I$N -I$N/cpu -I$N/libsnss -I$N/nes -I$N/sndhrdw \
-  tools/sim/sim.c main/main.c main/modes.c main/game.c main/gfx.c main/ui.c main/zh.c build/sim/nof_*.o \
+  tools/sim/sim.c main/main.c main/modes.c main/game.c main/gfx.c main/ui.c build/sim/nof_*.o \
   -lpthread -lm -o build/sim/sim
 echo build/sim/sim

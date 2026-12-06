@@ -1,5 +1,5 @@
 /*
- * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), four modes (README).
+ * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), five modes (README).
  *
  *  - Boot: the mode saved in NVS (first boot: 1 Christmas) starts.
  *  - Short press: overlay with the next mode; more presses within SWITCH_MS go further. SWITCH_MS after the last
@@ -30,7 +30,6 @@
 #include "modes.h"
 #include "screen.h"
 #include "ui.h"
-#include "zh.h"
 
 static const char* TAG = "buddy";
 
@@ -80,7 +79,7 @@ static void save_mode(int m)
     }
 }
 
-/* Mode-switch overlay: big name of the target mode, four dots, a bar running out until the switch */
+/* Mode-switch overlay: big name of the target mode, one dot per mode, a bar running out until the switch */
 static void overlay_render(int64_t now, uint16_t* strip, int y0, int y1)
 {
     const mode_def_t* d = &g_modes[s_target];
@@ -90,7 +89,7 @@ static void overlay_render(int64_t now, uint16_t* strip, int y0, int y1)
     char num[12];
     snprintf(num, sizeof num, "%d", s_target + 1);
     ui_text_center(&ui_font_xl, num, W / 2, 82, d->accent, strip, y0, y1);
-    zh_draw_center(d->zh_title, W / 2, 124, UI_RGB(255, 255, 255), strip, y0, y1);
+    ui_text_center(&ui_font_l, d->title, W / 2, 124, UI_RGB(255, 255, 255), strip, y0, y1);
     for (int i = 0; i < MODE_COUNT; i++) {
         const int cx = W / 2 + (i * 2 - (MODE_COUNT - 1)) * 12;
         ui_rrect(cx - 5, 150, 10, 10, 5, i == s_target ? d->accent : UI_RGB(70, 74, 84), strip, y0, y1);
@@ -99,8 +98,8 @@ static void overlay_render(int64_t now, uint16_t* strip, int y0, int y1)
     const int bw   = (W - 80) * (left > 0 ? left : 0) / SWITCH_MS;
     gfx_rect(40, 172, W - 80, 3, UI_RGB(50, 54, 64), strip, y0, y1);
     gfx_rect(40, 172, bw, 3, d->accent, strip, y0, y1);
-    zh_draw_center(s_target == s_mode ? ZH_HINT_SHORT : ZH_RELEASE, W / 2, 186, UI_RGB(150, 154, 162), strip, y0,
-                   y1);
+    ui_text_center(&ui_font_s, s_target == s_mode ? "Short press: next mode" : "Release: switching in 1 s", W / 2, 186,
+                   UI_RGB(150, 154, 162), strip, y0, y1);
 }
 
 static void draw_frame(uint16_t* bufs[2], int64_t now)

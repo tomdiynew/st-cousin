@@ -1,5 +1,5 @@
 /*
- * Desk-buddy simulator: runs the real firmware (main/main.c, modes.c, game.c, the nofrendo emulator, ui/gfx/zh)
+ * Desk-buddy simulator: runs the real firmware (main/main.c, modes.c, game.c, the nofrendo emulator, ui/gfx)
  * on the Mac. Only the ESP-IDF layer is replaced (tools/sim/stub): the LCD writes into a 280x240 picture, the key
  * comes from a script, NVS mode comes from the environment and esp_restart() starts this program again in the
  * chosen mode (as the board does).

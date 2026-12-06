@@ -8,7 +8,6 @@
 #include "gfx.h"
 #include "screen.h"
 #include "ui.h"
-#include "zh.h"
 
 static const char* TAG = "modes";
 static int64_t     s_long_at = -100000;  // when the last long press came (placeholder feedback)
@@ -28,14 +27,14 @@ static void placeholder(int m, int64_t now, uint16_t* strip, int y0, int y1)
     snprintf(num, sizeof num, "%d", m + 1);
     ui_rrect(SCR_W / 2 - 30, 24, 60, 60, 30, d->accent, strip, y0, y1);
     ui_text_center(&ui_font_xl, num, SCR_W / 2, 54, UI_RGB(255, 255, 255), strip, y0, y1);
-    zh_draw_center(d->zh_title, SCR_W / 2, 116, txt, strip, y0, y1);
-    zh_draw_center(ZH_SOON, SCR_W / 2, 152, dim, strip, y0, y1);
+    ui_text_center(&ui_font_l, d->title, SCR_W / 2, 116, txt, strip, y0, y1);
+    ui_text_center(&ui_font_m, "Coming soon", SCR_W / 2, 152, dim, strip, y0, y1);
     if (now - s_long_at < 800) {
         ui_rrect(SCR_W / 2 - 70, 170, 140, 26, 13, d->accent, strip, y0, y1);
         ui_text_center(&ui_font_m, "long press", SCR_W / 2, 183, UI_RGB(255, 255, 255), strip, y0, y1);
     }
-    zh_draw_center(ZH_HINT_SHORT, SCR_W / 2, 206, dim, strip, y0, y1);
-    zh_draw_center(ZH_HINT_LONG, SCR_W / 2, 226, dim, strip, y0, y1);
+    ui_text_center(&ui_font_s, "Short press: next mode", SCR_W / 2, 206, dim, strip, y0, y1);
+    ui_text_center(&ui_font_s, "Long press: mode action", SCR_W / 2, 226, dim, strip, y0, y1);
 }
 
 static void ph_long(void)
@@ -52,9 +51,9 @@ PH(2)
 PH(3)
 
 const mode_def_t g_modes[MODE_COUNT] = {
-    [MODE_XMAS]    = {"xmas", ZH_MODE_XMAS, UI_RGB(206, 52, 52), NULL, ph_render_0, ph_long},
-    [MODE_SPEAKER] = {"speaker", ZH_MODE_SPEAKER, UI_RGB(40, 110, 230), NULL, ph_render_1, ph_long},
-    [MODE_CLAUDE]  = {"claude", ZH_MODE_CLAUDE, UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
-    [MODE_CAL]     = {"calendar", ZH_MODE_CAL, UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
-    [MODE_GAME]    = {"game", ZH_MODE_GAME, UI_RGB(230, 160, 20), game_start, game_render, game_press_start},
+    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), NULL, ph_render_0, ph_long},
+    [MODE_SPEAKER] = {"speaker", "BT Speaker", UI_RGB(40, 110, 230), NULL, ph_render_1, ph_long},
+    [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
+    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
+    [MODE_GAME]    = {"game", "NES Games", UI_RGB(230, 160, 20), game_start, game_render, game_press_start},
 };
