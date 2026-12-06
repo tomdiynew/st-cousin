@@ -159,11 +159,22 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 
 ## 模式 5 游戏机（NES）
 
-- 模拟器：nofrendo（GPL-2.0，Matthew Conte），取自 espressif/esp32-nesemu 693e378，放在 `components/nofrendo/`。改了三处（都标了 `desk-buddy`）：帧缓冲按 240 行 + 8 像素边距分配（原移植没分配，会写坏内存）、两帧之间让出 CPU（看门狗）。OS 层在 `main/game.c`。
+- 模拟器：nofrendo（GPL-2.0，Matthew Conte），取自 espressif/esp32-nesemu 693e378，放在 `components/nofrendo/`。改了四处（都标了 `desk-buddy`）：帧缓冲按 240 行 + 8 像素边距分配（原移植没分配，会写坏内存）、两帧之间让出 CPU（看门狗）、bitmap.c 指针对齐用 uintptr_t（板子上不变，模拟器在 64 位 Mac 上才不崩）。OS 层在 `main/game.c`。
 - 模拟器在核 1 跑满 60 帧/秒；屏幕照常 30 fps 从帧缓冲取图（256×224 居中，左右各 12 像素黑边），所以切换模式的浮层照样能用。
 - ROM：只用你自己的卡带文件，写到 `roms` 分区：`tools/flash_rom.sh /Volumes/SSD1G/relax/game/roms/nes/超级玛莉.nes`（≤ 640 KB，mapper 0/1/2/3/4 等常见的都行）。`*.nes` 在 .gitignore 里。
-- 按键：还没接手柄。现在长按 = 按一下 START（开始 / 暂停）。方向键 + A/B 等决定用 PCF8574 扩展的轻触键或别的方案后再加（`osd_getinput()`）。
+- 按键：还没接手柄。现在长按 = 按一下 START（开始 / 暂停）。注意：SMB 自带的演示（标题画面停十几秒后马里奥自己跑）正在放时按 START 只会回到标题画面，要在标题画面再长按一次才开局。方向键 + A/B 等决定用 PCF8574 扩展的轻触键或别的方案后再加（`osd_getinput()`）。
 - 声音：暂无（等功放）。nofrendo 的 APU 输出 22 kHz 16 位，以后接到 MAX98357A。
+
+## 模拟器（Mac 上看效果）
+
+`tools/sim/` 在 Mac 上跑**真实固件代码**（main.c、modes.c、game.c、nofrendo、ui/gfx/zh 原样编译），只把 ESP-IDF 换成替身（`tools/sim/stub/`）：屏幕写到 280×240 图片，按键来自脚本，`esp_restart()` 会按 NVS 里存的模式重新启动程序，和板子一样。
+
+- `tools/sim/build.sh` → `build/sim/sim`
+- `SIM_ROM=game.nes build/sim/sim 输出目录 起始模式 "3000:short,11000:long" 结束毫秒 [fps]` → 每帧一个 ppm
+- `tools/sim/run_demo.sh /Volumes/SSD1G/relax/game/roms/nes/超级玛莉.nes` 录一段完整流程 → `art/sim-demo.mp4`、`art/sim-demo.gif`（关键帧 `art/sim-sheet.png`）：开机模式 1 → 短按 4 次切到 5 → 重启 → 标题画面长按开局 → 暂停 / 继续 → 短按出切换框 → 长按取消。
+- 模拟器里 NES 同样是 60 帧/秒，屏幕约 28 fps（板子实测 30）。
+
+![模拟器](art/sim-demo.gif)
 
 ## 计划
 

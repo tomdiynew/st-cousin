@@ -33,5 +33,6 @@
 {"id": "p6-docs", "phase": "6 收尾", "title": "更新登记表、README，备份最终固件", "status": "todo", "note": "", "updated": ""},
 {"id": "p7-game", "phase": "7 游戏机", "title": "模式 5：NES 模拟器（nofrendo）+ 自己的 ROM", "status": "done", "note": "已烧录：模拟器 60 帧/秒，屏 30 fps，可从模式切换进入；ROM 在 roms 分区（不进 git）", "updated": "2026-12-04"},
 {"id": "p7-pad", "phase": "7 游戏机", "title": "手柄按键（方向 + A/B + START/SELECT）", "status": "todo", "note": "等你决定接法（PCF8574 + 轻触键 或 其他）；现在长按 = START", "updated": ""},
-{"id": "p7-sound", "phase": "7 游戏机", "title": "游戏声音（APU → MAX98357A）", "status": "todo", "note": "等功放到货", "updated": ""}
+{"id": "p7-sound", "phase": "7 游戏机", "title": "游戏声音（APU → MAX98357A）", "status": "todo", "note": "等功放到货", "updated": ""},
+{"id": "p7-sim", "phase": "7 游戏机", "title": "Mac 模拟器：跑真实固件代码，录运行效果", "status": "done", "note": "tools/sim（ESP-IDF 替身）；art/sim-demo.gif；标题画面长按=START 开局已验证", "updated": "2026-12-06"}
 ]

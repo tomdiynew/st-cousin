@@ -1,0 +1,314 @@
+/*
+ * Desk-buddy simulator: runs the real firmware (main/main.c, modes.c, game.c, the nofrendo emulator, ui/gfx/zh)
+ * on the Mac. Only the ESP-IDF layer is replaced (tools/sim/stub): the LCD writes into a 280x240 picture, the key
+ * comes from a script, NVS mode comes from the environment and esp_restart() starts this program again in the
+ * chosen mode (as the board does).
+ *
+ *   tools/sim/build.sh                       # -> build/sim/sim
+ *   SIM_ROM=game.nes build/sim/sim OUTDIR MODE SCRIPT END_MS [FPS]
+ *     MODE    first mode, 1..5
+ *     SCRIPT  key presses on one timeline over all restarts, e.g. "3000:short,3400:short,20000:long"
+ *             (short / double / long)
+ *     END_MS  stop at this time; frames OUTDIR/f_00000.ppm ... at FPS (default 15)
+ * A restart shows a black screen for SIM_RESTART_MS (default 900 ms, as measured on the board).
+ */
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "button.h"
+#include "lcd.h"
+#include "screen.h"
+#include "sim_stub.h"
+
+extern void app_main(void);
+
+static const char* s_outdir;
+static char**      s_argv;
+static int         s_mode;           // 0-based, from argv
+static int         s_saved = -1;     // mode saved by save_mode()
+static int64_t     s_t0;             // timeline time of this boot (ms)
+static int64_t     s_end;
+static int         s_fps = 15;
+static int         s_frame;          // next frame file number
+static int64_t     s_next_cap;       // timeline ms of the next frame to write
+static int64_t     s_boot_us;        // wall clock at boot
+static uint16_t    s_fb[SCR_W * SCR_H];
+static bool        s_backlight;
+
+/* ------------------------------------------------------------------ time ----------------------------------- */
+
+static int64_t wall_us(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+}
+/* the firmware's clock starts at 0 at every boot, like esp_timer */
+int64_t esp_timer_get_time(void) { return wall_us() - s_boot_us; }
+static int64_t timeline_ms(void) { return s_t0 + esp_timer_get_time() / 1000; }
+
+uint32_t esp_get_free_heap_size(void) { return 0; }
+
+void vTaskDelay(TickType_t ticks) { usleep(ticks * 1000); }
+void vTaskDelete(TaskHandle_t t) { pthread_exit(NULL); }
+
+typedef struct {
+    void (*fn)(void*);
+    void* arg;
+} start_t;
+static void* thread_main(void* p)
+{
+    start_t s = *(start_t*)p;
+    free(p);
+    s.fn(s.arg);
+    return NULL;
+}
+BaseType_t xTaskCreatePinnedToCore(void (*fn)(void*), const char* name, uint32_t stack, void* arg, int prio,
+                                   TaskHandle_t* out, int core)
+{
+    start_t* s = malloc(sizeof *s);
+    s->fn      = fn;
+    s->arg     = arg;
+    pthread_t      t;
+    pthread_attr_t a;
+    pthread_attr_init(&a);
+    pthread_attr_setstacksize(&a, 1 << 20);
+    pthread_create(&t, &a, thread_main, s);
+    return pdPASS;
+}
+
+struct sim_sem {
+    volatile int n;
+};
+SemaphoreHandle_t xSemaphoreCreateBinary(void) { return calloc(1, sizeof(struct sim_sem)); }
+BaseType_t        xSemaphoreTake(SemaphoreHandle_t s, TickType_t t)
+{
+    while (!s->n) {
+        usleep(100);
+    }
+    s->n = 0;
+    return pdTRUE;
+}
+BaseType_t xSemaphoreGiveFromISR(SemaphoreHandle_t s, BaseType_t* woken)
+{
+    s->n = 1;
+    return pdTRUE;
+}
+
+struct sim_timer {
+    esp_timer_create_args_t a;
+    uint64_t                period;
+};
+static void* timer_main(void* p)
+{
+    struct sim_timer* t    = p;
+    int64_t           next = wall_us();
+    for (;;) {
+        next += (int64_t)t->period;
+        const int64_t d = next - wall_us();
+        if (d > 0) {
+            usleep((useconds_t)d);
+        }
+        t->a.callback(t->a.arg);
+    }
+    return NULL;
+}
+esp_err_t esp_timer_create(const esp_timer_create_args_t* a, esp_timer_handle_t* out)
+{
+    *out      = calloc(1, sizeof **out);
+    (*out)->a = *a;
+    return ESP_OK;
+}
+esp_err_t esp_timer_start_periodic(esp_timer_handle_t t, uint64_t period_us)
+{
+    t->period = period_us;
+    pthread_t th;
+    pthread_create(&th, NULL, timer_main, t);
+    return ESP_OK;
+}
+
+/* ------------------------------------------------------------------ flash ---------------------------------- */
+
+const esp_partition_t* esp_partition_find_first(int type, int subtype, const char* label)
+{
+    static esp_partition_t roms = {0x360000, 0xA0000, "roms"};
+    return strcmp(label, "roms") == 0 ? &roms : NULL;
+}
+esp_err_t esp_partition_mmap(const esp_partition_t* p, size_t off, size_t size, int memory, const void** out,
+                             esp_partition_mmap_handle_t* h)
+{
+    uint8_t* buf = malloc(size);
+    memset(buf, 0xFF, size);  // erased flash
+    const char* path = getenv("SIM_ROM");
+    FILE*       f    = path ? fopen(path, "rb") : NULL;
+    if (f) {
+        fread(buf, 1, size, f);
+        fclose(f);
+    }
+    *out = buf;
+    return ESP_OK;
+}
+
+esp_err_t nvs_flash_init(void) { return ESP_OK; }
+esp_err_t nvs_flash_erase(void) { return ESP_OK; }
+esp_err_t nvs_open(const char* ns, int mode, nvs_handle_t* h) { return ESP_OK; }
+esp_err_t nvs_get_u8(nvs_handle_t h, const char* key, uint8_t* v)
+{
+    *v = (uint8_t)s_mode;
+    return ESP_OK;
+}
+esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v)
+{
+    s_saved = v;
+    return ESP_OK;
+}
+esp_err_t nvs_commit(nvs_handle_t h) { return ESP_OK; }
+void      nvs_close(nvs_handle_t h) {}
+
+/* ------------------------------------------------------------------ screen --------------------------------- */
+
+static void write_frame(const uint16_t* fb)
+{
+    char path[512];
+    snprintf(path, sizeof path, "%s/f_%05d.ppm", s_outdir, s_frame++);
+    FILE* f = fopen(path, "wb");
+    fprintf(f, "P6\n%d %d\n255\n", SCR_W, SCR_H);
+    for (int i = 0; i < SCR_W * SCR_H; i++) {
+        const uint16_t v = fb ? (uint16_t)((fb[i] >> 8) | (fb[i] << 8)) : 0;  // panel byte order -> RGB565
+        const unsigned char p[3] = {(unsigned char)(((v >> 11) & 0x1F) * 255 / 31),
+                                    (unsigned char)(((v >> 5) & 0x3F) * 255 / 63),
+                                    (unsigned char)((v & 0x1F) * 255 / 31)};
+        fwrite(p, 1, 3, f);
+    }
+    fclose(f);
+}
+
+/* write every frame due up to timeline time t (fb NULL = black) */
+static void capture_until(int64_t t, const uint16_t* fb)
+{
+    while (s_next_cap <= t && s_next_cap < s_end) {
+        write_frame(fb);
+        s_next_cap = (int64_t)(s_frame) * 1000 / s_fps;
+    }
+    if (t >= s_end) {
+        fprintf(stderr, "sim: end at %lld ms, %d frames\n", (long long)t, s_frame);
+        exit(0);
+    }
+}
+
+struct sim_panel {
+    int dummy;
+};
+static struct sim_panel    s_panel;
+static esp_lcd_panel_io_callbacks_t s_cbs;
+
+esp_err_t lcd_init(esp_lcd_panel_handle_t* ret_panel, esp_lcd_panel_io_handle_t* ret_io, size_t max_transfer_bytes)
+{
+    *ret_panel = &s_panel;
+    *ret_io    = (esp_lcd_panel_io_handle_t)&s_panel;
+    return ESP_OK;
+}
+void lcd_backlight(bool on) { s_backlight = on; }
+
+esp_err_t esp_lcd_panel_io_register_event_callbacks(esp_lcd_panel_io_handle_t io, const esp_lcd_panel_io_callbacks_t* c,
+                                                    void* ctx)
+{
+    s_cbs = *c;
+    return ESP_OK;
+}
+
+esp_err_t esp_lcd_panel_draw_bitmap(esp_lcd_panel_handle_t p, int x0, int y0, int x1, int y1, const void* data)
+{
+    const uint16_t* src = data;
+    for (int y = y0; y < y1; y++) {
+        memcpy(s_fb + y * SCR_W + x0, src + (y - y0) * (x1 - x0), (size_t)(x1 - x0) * 2);
+    }
+    if (y1 == SCR_H) {
+        capture_until(timeline_ms(), s_backlight ? s_fb : NULL);
+    }
+    s_cbs.on_color_trans_done(NULL, NULL, NULL);
+    return ESP_OK;
+}
+
+void esp_restart(void)
+{
+    const int64_t t   = timeline_ms();
+    const int     gap = getenv("SIM_RESTART_MS") ? atoi(getenv("SIM_RESTART_MS")) : 900;
+    capture_until(t + gap, NULL);  // black while the chip reboots
+    char mode[8], t0[24], frame[16];
+    snprintf(mode, sizeof mode, "%d", (s_saved >= 0 ? s_saved : s_mode) + 1);
+    snprintf(t0, sizeof t0, "%lld", (long long)(t + gap));
+    snprintf(frame, sizeof frame, "%d", s_frame);
+    setenv("SIM_T0", t0, 1);
+    setenv("SIM_FRAME", frame, 1);
+    s_argv[2] = mode;
+    fprintf(stderr, "sim: restart into mode %s at %s ms\n", mode, t0);
+    execv(s_argv[0], s_argv);
+    perror("execv");
+    exit(1);
+}
+
+/* ------------------------------------------------------------------ key ------------------------------------ */
+
+typedef struct {
+    int64_t        t;
+    button_event_t ev;
+} key_t_;
+static key_t_ s_keys[64];
+static int    s_nkeys, s_key_i;
+
+void           button_init(void) {}
+void           button_flush(void) {}
+uint32_t       button_held_ms(void) { return 0; }
+button_event_t button_get(TickType_t timeout)
+{
+    const int64_t t = timeline_ms();
+    while (s_key_i < s_nkeys && s_keys[s_key_i].t < s_t0) {
+        s_key_i++;  // pressed before this boot
+    }
+    if (s_key_i < s_nkeys && s_keys[s_key_i].t <= t) {
+        fprintf(stderr, "sim: key %d at %lld ms\n", s_keys[s_key_i].ev, (long long)t);
+        return s_keys[s_key_i++].ev;
+    }
+    return BUTTON_NONE;
+}
+
+static void parse_script(const char* s)
+{
+    char* buf = strdup(s);
+    for (char* tok = strtok(buf, ","); tok && s_nkeys < 64; tok = strtok(NULL, ",")) {
+        char* c = strchr(tok, ':');
+        if (!c) {
+            continue;
+        }
+        s_keys[s_nkeys].t  = atoll(tok);
+        s_keys[s_nkeys].ev = strcmp(c + 1, "long") == 0     ? BUTTON_LONG
+                             : strcmp(c + 1, "double") == 0 ? BUTTON_DOUBLE
+                                                            : BUTTON_SHORT;
+        s_nkeys++;
+    }
+}
+
+int main(int argc, char** argv)
+{
+    if (argc < 5) {
+        fprintf(stderr, "usage: SIM_ROM=game.nes %s OUTDIR MODE(1-5) SCRIPT END_MS [FPS]\n", argv[0]);
+        return 1;
+    }
+    s_argv   = argv;
+    s_outdir = argv[1];
+    s_mode   = atoi(argv[2]) - 1;
+    parse_script(argv[3]);
+    s_end      = atoll(argv[4]);
+    s_fps      = argc > 5 ? atoi(argv[5]) : 15;
+    s_t0       = getenv("SIM_T0") ? atoll(getenv("SIM_T0")) : 0;
+    s_frame    = getenv("SIM_FRAME") ? atoi(getenv("SIM_FRAME")) : 0;
+    s_next_cap = (int64_t)s_frame * 1000 / s_fps;
+    s_boot_us  = wall_us();
+    app_main();
+    return 0;
+}

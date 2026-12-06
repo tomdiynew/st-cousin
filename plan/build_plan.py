@@ -121,6 +121,7 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
  </div>
  <div class="card" style="padding:14px 16px"><h2 style="font-size:18px;margin:0 0 6px">硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table></div>
 </div>
+<div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim）。流程：开机模式 1 → 短按 4 次切到 5 游戏机 → 重启 → 标题画面长按 = START 开局 → 长按暂停 / 继续 → 短按出切换框 → 长按取消。NES 60 帧/秒，屏幕约 30 fps。</p><p class="sub">注意：SMB 自带演示播放时按 START 只回到标题画面，要在标题画面再长按一次才开局。模式 1–4 目前还是占位页。</p></div></div></div>
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
 {wiring_html}
 <footer class="band">repo tomdiynew/esp32-desk-buddy · 更新 {now} · {e(commit)}</footer>
