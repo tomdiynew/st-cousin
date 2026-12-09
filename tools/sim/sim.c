@@ -389,3 +389,4 @@ void sim_alarm_hook(void)
         alarm_test();
     }
 }
+void logbuf_init(void) {}

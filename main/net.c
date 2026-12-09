@@ -25,6 +25,7 @@
 #include "cal_data.h"
 #include "cal_net.h"
 #include "claude.h"
+#include "logbuf.h"
 #include "todo.h"
 #include "settings.h"
 #include "wifi.h"
@@ -400,6 +401,7 @@ void net_start(int mode)
     alarm_register_http(srv);
     todo_register_http(srv);
     claude_register_http(srv);
+    logbuf_register_http(srv);
     cal_net_start();  // clock + weather (and time zone) in every mode: alarms need the time
 
     esp_ota_img_states_t st;
