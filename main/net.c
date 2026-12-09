@@ -1,7 +1,9 @@
 /* See net.h. Wi-Fi networks, password and the update token are in secrets.h (not in git). */
 #include "net.h"
 
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "esp_app_desc.h"
@@ -16,7 +18,11 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "modes.h"
+#include "mdns.h"
 #include "secrets.h"
+#include "settings.h"
+#include "song.h"
 
 static const char* TAG = "net";
 
@@ -28,6 +34,7 @@ static const char* const SSIDS[] = WIFI_SSIDS;
 static esp_netif_t* s_netif;
 static int          s_ssid;  // index into SSIDS being tried / used
 static int          s_mode;
+static char         s_ip[16];  // "" until connected
 
 /* ------------------------------------------------------------------ Wi-Fi --------------------------------- */
 
@@ -44,13 +51,15 @@ static void on_wifi(void* arg, esp_event_base_t base, int32_t id, void* data)
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        s_ssid = (s_ssid + 1) % N_SSIDS;  // try the next network
+        s_ip[0] = 0;
+        s_ssid  = (s_ssid + 1) % N_SSIDS;  // try the next network
         use_ssid(s_ssid);
         vTaskDelay(pdMS_TO_TICKS(1000));
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t* e = data;
-        ESP_LOGI(TAG, "online: %s, " IPSTR, SSIDS[s_ssid], IP2STR(&e->ip_info.ip));
+        snprintf(s_ip, sizeof s_ip, IPSTR, IP2STR(&e->ip_info.ip));
+        ESP_LOGI(TAG, "online: %s, %s, http://" HOSTNAME ".local", SSIDS[s_ssid], s_ip);
     }
 }
 
@@ -69,7 +78,14 @@ static void wifi_start(void)
     use_ssid(0);
     esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
     ESP_ERROR_CHECK(esp_wifi_start());
+    if (mdns_init() == ESP_OK) {  // http://desk-buddy.local
+        mdns_hostname_set(HOSTNAME);
+        mdns_instance_name_set("Desk Buddy");
+        mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
+    }
 }
+
+const char* net_ip(void) { return s_ip[0] ? s_ip : NULL; }
 
 /* ------------------------------------------------------------------ HTTP ---------------------------------- */
 
@@ -211,6 +227,144 @@ static esp_err_t info_get(httpd_req_t* req)
     return httpd_resp_sendstr(req, m);
 }
 
+/* ------------------------------------------------------------------ settings page ------------------------- */
+
+extern const char index_html_start[] asm("_binary_index_html_start");
+extern const char index_html_end[] asm("_binary_index_html_end");
+
+static esp_err_t page_get(httpd_req_t* req)
+{
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    return httpd_resp_send(req, index_html_start, index_html_end - index_html_start);
+}
+
+static void json_str(char* out, size_t n, const char* s)  // minimal JSON string escaping
+{
+    size_t o = 0;
+    for (; *s && o + 3 < n; s++) {
+        if (*s == '"' || *s == '\\') {
+            out[o++] = '\\';
+        }
+        out[o++] = (unsigned char)*s < 32 ? ' ' : *s;
+    }
+    out[o] = 0;
+}
+
+static esp_err_t settings_get(httpd_req_t* req)
+{
+    const esp_app_desc_t* app = esp_app_get_description();
+    char                  name[70], m[512];
+    json_str(name, sizeof name, g_set.bt_name);
+    snprintf(m, sizeof m,
+             "{\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"bt_name\":\"%s\",\"bt_vol\":%d,"
+             "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
+             "\"free_heap\":%u,\"uptime_s\":%lld}",
+             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, name,
+             g_set.bt_vol, s_mode, app->version, app->date, app->time, GIT_COMMIT, s_ip,
+             (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, m);
+}
+
+static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+/* URL-decode in place ("+" = space, %XX) */
+static void url_decode(char* s)
+{
+    char* o = s;
+    for (; *s; s++) {
+        if (*s == '+') {
+            *o++ = ' ';
+        } else if (*s == '%' && s[1] && s[2]) {
+            char hex[3] = {s[1], s[2], 0};
+            *o++        = (char)strtol(hex, NULL, 16);
+            s += 2;
+        } else {
+            *o++ = *s;
+        }
+    }
+    *o = 0;
+}
+
+/* POST /api/settings, body "key=value&..." (any subset of the GET fields), saved to NVS at once */
+static esp_err_t settings_post(httpd_req_t* req)
+{
+    char body[256];
+    const int n = req->content_len < (int)sizeof body - 1 ? req->content_len : (int)sizeof body - 1;
+    int got = 0;
+    while (got < n) {
+        const int r = httpd_req_recv(req, body + got, n - got);
+        if (r <= 0) {
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "no body");
+        }
+        got += r;
+    }
+    body[got] = 0;
+    char v[96];
+    if (httpd_query_key_value(body, "boot", v, sizeof v) == ESP_OK) {
+        const int b = atoi(v);
+        g_set.boot  = b >= 0 && b < MODE_COUNT ? (uint8_t)b : SET_BOOT_MENU;
+    }
+    if (httpd_query_key_value(body, "xmas_vol", v, sizeof v) == ESP_OK) {
+        g_set.xmas_vol = (uint8_t)clampi(atoi(v), 0, 100);
+    }
+    if (httpd_query_key_value(body, "xmas_loop", v, sizeof v) == ESP_OK) {
+        g_set.xmas_loop = atoi(v) ? 1 : 0;
+    }
+    if (httpd_query_key_value(body, "xmas_gap", v, sizeof v) == ESP_OK) {
+        g_set.xmas_gap = (uint8_t)clampi(atoi(v), 0, 60);
+    }
+    if (httpd_query_key_value(body, "bt_vol", v, sizeof v) == ESP_OK) {
+        g_set.bt_vol = (uint8_t)clampi(atoi(v), 0, 127);
+    }
+    if (httpd_query_key_value(body, "bt_name", v, sizeof v) == ESP_OK) {
+        url_decode(v);
+        if (v[0]) {
+            v[sizeof g_set.bt_name - 1] = 0;
+            memcpy(g_set.bt_name, v, sizeof g_set.bt_name);
+        }
+    }
+    const esp_err_t err = settings_save();
+    ESP_LOGI(TAG, "settings saved: boot %d, xmas vol %d loop %d gap %d, bt \"%s\" vol %d", g_set.boot, g_set.xmas_vol,
+             g_set.xmas_loop, g_set.xmas_gap, g_set.bt_name, g_set.bt_vol);
+    if (err != ESP_OK) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, esp_err_to_name(err));
+    }
+    return settings_get(req);
+}
+
+static void switch_task(void* arg)
+{
+    vTaskDelay(pdMS_TO_TICKS(500));  // let the reply go out first
+    buddy_restart_into((int)(intptr_t)arg);
+}
+
+/* POST /api/action?do=mode&m=N | replay | restart */
+static esp_err_t action_post(httpd_req_t* req)
+{
+    char q[64], what[16] = "", m[8] = "";
+    httpd_req_get_url_query_str(req, q, sizeof q);
+    httpd_query_key_value(q, "do", what, sizeof what);
+    httpd_resp_set_type(req, "application/json");
+    if (!strcmp(what, "mode") && httpd_query_key_value(q, "m", m, sizeof m) == ESP_OK && atoi(m) >= 0 &&
+        atoi(m) < MODE_COUNT) {
+        httpd_resp_sendstr(req, "{\"ok\":true}");
+        xTaskCreate(switch_task, "switch", 3072, (void*)(intptr_t)atoi(m), 5, NULL);
+        return ESP_OK;
+    }
+    if (!strcmp(what, "replay") && s_mode == MODE_XMAS) {
+        song_replay();
+        return httpd_resp_sendstr(req, "{\"ok\":true}");
+    }
+    if (!strcmp(what, "restart")) {
+        httpd_resp_sendstr(req, "{\"ok\":true}");
+        xTaskCreate(restart_soon, "restart", 2048, NULL, 5, NULL);
+        return ESP_OK;
+    }
+    return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "unknown action");
+}
+
 /* A freshly flashed image starts "pending verify". It counts as good once it has been on Wi-Fi for 15 s; if that
  * never happens within 3 minutes, roll back to the previous image (a bad update cannot strand the board offline). */
 static void verify_task(void* arg)
@@ -255,7 +409,11 @@ void net_start(int mode)
         return;
     }
     const httpd_uri_t uris[] = {
+        {.uri = "/", .method = HTTP_GET, .handler = page_get},
         {.uri = "/api/info", .method = HTTP_GET, .handler = info_get},
+        {.uri = "/api/settings", .method = HTTP_GET, .handler = settings_get},
+        {.uri = "/api/settings", .method = HTTP_POST, .handler = settings_post},
+        {.uri = "/api/action", .method = HTTP_POST, .handler = action_post},
         {.uri = "/api/ota", .method = HTTP_POST, .handler = ota_post},
         {.uri = "/api/part/*", .method = HTTP_POST, .handler = part_post},
     };

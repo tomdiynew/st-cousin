@@ -19,21 +19,18 @@
 #include "freertos/ringbuf.h"
 #include "freertos/task.h"
 #include "gfx.h"
-#include "nvs.h"
+#include "settings.h"
 #include "screen.h"
 #include "ui.h"
 
 static const char* TAG = "speaker";
 
-#define DEV_NAME   "st-cousin"
 #define RB_BYTES   (16 * 1024)  // ~90 ms of 44.1 kHz stereo
 #define PREFILL    (8 * 1024)   // wait for this much after a start, so the first packets do not underrun
-#define VOL_DEF    80           // AVRCP 0..127 before the phone says otherwise
 
 typedef enum { ST_OFF, ST_WAIT, ST_CONNECTING, ST_CONNECTED, ST_PLAYING } spk_state_t;
 
 static volatile spk_state_t s_state = ST_OFF;
-static volatile int         s_vol   = VOL_DEF;  // 0..127
 static volatile int         s_rate  = 44100;
 static volatile int         s_level;            // peak of the last block, 0..32767 (meter)
 static volatile bool        s_rate_changed;
@@ -58,16 +55,6 @@ static void copy_text(char* dst, size_t n, const uint8_t* src, int len)
     dst[len] = 0;
 }
 
-static void save_vol(int v)
-{
-    nvs_handle_t h;
-    if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
-        nvs_set_u8(h, "btvol", (uint8_t)v);
-        nvs_commit(h);
-        nvs_close(h);
-    }
-}
-
 /* ---- audio path ---- */
 
 static void a2d_data_cb(const uint8_t* data, uint32_t len)
@@ -81,6 +68,7 @@ static void out_task(void* arg)
 {
     static int16_t mono[512];
     bool           primed = false;
+    int            idle   = 0;
     while (1) {
         if (s_rate_changed) {
             s_rate_changed = false;
@@ -91,14 +79,19 @@ static void out_task(void* arg)
             vRingbufferGetInfo(s_rb, NULL, NULL, NULL, NULL, &waiting);
             if (waiting < PREFILL) {
                 vTaskDelay(pdMS_TO_TICKS(10));
-                if (s_state != ST_PLAYING) {  // keep the amplifier fed with silence: no clicks
+                if (s_state != ST_PLAYING) {  // keep I2S fed with silence; after 1 s switch the amplifier off (no hiss)
                     memset(mono, 0, sizeof mono);
                     audio_out_write(mono, 128);
                     s_level = 0;
+                    if (++idle > 100) {
+                        audio_out_amp(false);
+                    }
                 }
                 continue;
             }
             primed = true;
+            idle   = 0;
+            audio_out_amp(true);
         }
         size_t   got;
         int16_t* st = xRingbufferReceiveUpTo(s_rb, &got, pdMS_TO_TICKS(50), sizeof mono * 2);
@@ -107,7 +100,7 @@ static void out_task(void* arg)
             continue;
         }
         const int n    = (int)(got / 4);  // stereo frames
-        const int vol  = s_vol;
+        const int vol  = g_set.bt_vol;
         int       peak = 0;
         // AVRCP volume is linear 0..127; a squared curve sounds closer to an even loudness step
         const int gain = vol * vol;       // 0..16129
@@ -246,14 +239,14 @@ static void rc_tg_cb(esp_avrc_tg_cb_event_t ev, esp_avrc_tg_cb_param_t* p)
 {
     switch (ev) {
     case ESP_AVRC_TG_SET_ABSOLUTE_VOLUME_CMD_EVT:
-        s_vol          = p->set_abs_vol.volume & 0x7F;
+        g_set.bt_vol   = p->set_abs_vol.volume & 0x7F;
         s_vol_shown_at = s_now;
-        save_vol(s_vol);
-        ESP_LOGI(TAG, "volume %d%%", s_vol * 100 / 127);
+        settings_save();
+        ESP_LOGI(TAG, "volume %d%%", g_set.bt_vol * 100 / 127);
         break;
     case ESP_AVRC_TG_REGISTER_NOTIFICATION_EVT:
         if (p->reg_ntf.event_id == ESP_AVRC_RN_VOLUME_CHANGE) {
-            esp_avrc_rn_param_t rn  = {.volume = (uint8_t)s_vol};
+            esp_avrc_rn_param_t rn  = {.volume = g_set.bt_vol};
             esp_avrc_tg_send_rn_rsp(ESP_AVRC_RN_VOLUME_CHANGE, ESP_AVRC_RN_RSP_INTERIM, &rn);
         }
         break;
@@ -281,15 +274,6 @@ static void reconnect_last(void)
 
 void speaker_start(void)
 {
-    nvs_handle_t h;
-    uint8_t      v;
-    if (nvs_open("buddy", NVS_READONLY, &h) == ESP_OK) {
-        if (nvs_get_u8(h, "btvol", &v) == ESP_OK) {
-            s_vol = v & 0x7F;
-        }
-        nvs_close(h);
-    }
-
     s_rb = xRingbufferCreate(RB_BYTES, RINGBUF_TYPE_BYTEBUF);
     if (!s_rb || audio_out_start(s_rate) != ESP_OK) {
         ESP_LOGE(TAG, "audio output init failed");
@@ -314,7 +298,7 @@ void speaker_start(void)
         return;
     }
 
-    esp_bt_gap_set_device_name(DEV_NAME);
+    esp_bt_gap_set_device_name(g_set.bt_name);
     esp_bt_gap_register_callback(gap_cb);
     esp_bt_io_cap_t iocap = ESP_BT_IO_CAP_NONE;  // Secure Simple Pairing, "just works": no PIN
     esp_bt_gap_set_security_param(ESP_BT_SP_IOCAP_MODE, &iocap, sizeof iocap);
@@ -336,8 +320,8 @@ void speaker_start(void)
     esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE, ESP_BT_GENERAL_DISCOVERABLE);
     s_state = ST_WAIT;
     const uint8_t* a = esp_bt_dev_get_address();
-    ESP_LOGI(TAG, "\"%s\" %02x:%02x:%02x:%02x:%02x:%02x discoverable, volume %d%%", DEV_NAME, a[0], a[1], a[2], a[3],
-             a[4], a[5], s_vol * 100 / 127);
+    ESP_LOGI(TAG, "\"%s\" %02x:%02x:%02x:%02x:%02x:%02x discoverable, volume %d%%", g_set.bt_name, a[0], a[1], a[2], a[3],
+             a[4], a[5], g_set.bt_vol * 100 / 127);
     reconnect_last();
 }
 
@@ -389,7 +373,7 @@ void speaker_render(int64_t now, uint16_t* strip, int y0, int y1)
     char              buf[72];
     switch (st) {
     case ST_OFF: line = "Bluetooth failed"; break;
-    case ST_WAIT: line = "Pair with \"" DEV_NAME "\""; break;
+    case ST_WAIT: snprintf(buf, sizeof buf, "Pair with \"%s\"", g_set.bt_name); line = buf; break;
     case ST_CONNECTING: line = "Connecting..."; break;
     case ST_CONNECTED: line = s_peer[0] ? s_peer : "Connected"; break;
     default: snprintf(buf, sizeof buf, "%s", s_peer[0] ? s_peer : "Playing"); line = buf; break;
@@ -433,7 +417,7 @@ void speaker_render(int64_t now, uint16_t* strip, int y0, int y1)
     /* volume bar at the bottom; bright for 2 s after the phone changed it */
     const int vw = SCR_W - 60, vx = 30, vy = SCR_H - 22;
     ui_rrect(vx, vy, vw, 8, 4, off, strip, y0, y1);
-    ui_rrect(vx, vy, 8 + (vw - 8) * s_vol / 127, 8, 4, now - s_vol_shown_at < 2000 ? txt : dim, strip, y0, y1);
-    snprintf(buf, sizeof buf, "%d%%", s_vol * 100 / 127);
+    ui_rrect(vx, vy, 8 + (vw - 8) * g_set.bt_vol / 127, 8, 4, now - s_vol_shown_at < 2000 ? txt : dim, strip, y0, y1);
+    snprintf(buf, sizeof buf, "%d%%", g_set.bt_vol * 100 / 127);
     ui_text_center(&ui_font_s, buf, SCR_W / 2, vy - 14, dim, strip, y0, y1);
 }

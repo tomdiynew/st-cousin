@@ -38,6 +38,7 @@ case "${1:-}" in
   info) curl -sS -m 5 "http://$(find_board)/api/info"; echo ;;
   fw)
     . ~/esp/esp-idf/export.sh >/dev/null 2>&1
+    touch main/CMakeLists.txt  # re-read the git commit for the settings page footer
     idf.py build 2>&1 | grep -E "error:|binary size"
     post build/esp32_desk_buddy.bin /api/ota
     echo "restarting into the new firmware; it confirms itself after 15 s on Wi-Fi (else it rolls back)" ;;

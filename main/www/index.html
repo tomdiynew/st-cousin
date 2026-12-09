@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14161c">
+<title>桌面小伙伴</title>
+<style>
+:root{--bg:#0e1016;--card:#1a1d26;--line:#2a2e3a;--txt:#eceef2;--dim:#8d93a0;--acc:#e0453a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:18px 16px 6px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1}
+#dot{width:10px;height:10px;border-radius:50%;background:#555}
+#dot.on{background:#3ecf6e}
+nav{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;background:var(--card);color:var(--dim);font-size:15px}
+nav button.sel{background:var(--acc);color:#fff}
+section{display:none;padding:14px 12px}
+section.sel{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15px;color:var(--dim);font-weight:500;margin:0 0 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1}
+.hint{font-size:13px;color:var(--dim);margin:6px 0 0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text]{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:16px;width:60%}
+select{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px;font-size:16px}
+.sw{position:relative;width:50px;height:30px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#3a3f4c;border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:#3ecf6e}
+.sw input:checked+span:before{transform:translateX(20px)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:16px;background:var(--acc);color:#fff;margin-top:10px}
+.btn.gray{background:#2d313d}
+.val{min-width:3em;text-align:right;color:var(--dim)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{border:0;border-radius:12px;padding:14px 8px;background:#2d313d;color:var(--txt);font-size:15px}
+.modes button.now{outline:2px solid var(--acc)}
+table{width:100%;font-size:14px;border-collapse:collapse}
+td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2d313d;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header><span id="dot"></span><h1>桌面小伙伴</h1><span id="now" class="hint"></span></header>
+<nav id="tabs">
+  <button data-t="xmas" class="sel">🎄 圣诞</button>
+  <button data-t="bt">🔊 蓝牙音箱</button>
+  <button data-t="claude">🤖 Claude</button>
+  <button data-t="cal">📅 日历</button>
+  <button data-t="sys">⚙️ 系统</button>
+</nav>
+
+<section id="xmas" class="sel">
+  <div class="card"><h2>音乐</h2>
+    <div class="row"><label>音量</label><span class="val" id="xmas_vol_v"></span></div>
+    <input type="range" id="xmas_vol" min="0" max="100" step="5">
+    <div class="row"><label>循环播放</label><label class="sw"><input type="checkbox" id="xmas_loop"><span></span></label></div>
+    <div class="row"><label>每遍之间停顿</label><select id="xmas_gap"><option value="0">不停</option><option value="1">1 秒</option><option value="3">3 秒</option><option value="10">10 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option></select></div>
+    <p class="hint">音量马上生效。关掉循环后放完一遍就停，按「再放一遍」或长按板子上的键再放。</p>
+    <button class="btn" id="replay">▶ 再放一遍</button>
+  </div>
+  <div class="card"><h2>开机</h2>
+    <div class="row"><label>开机直接进入圣诞（放歌）</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
+    <p class="hint">关 = 开机先打开菜单，不放歌。其他模式在「系统」里选。</p>
+  </div>
+  <button class="btn gray" data-go="0">切换到圣诞模式</button>
+</section>
+
+<section id="bt">
+  <div class="card"><h2>蓝牙</h2>
+    <div class="row"><label>蓝牙名称</label><input type="text" id="bt_name" maxlength="30"></div>
+    <div class="row"><label>音量</label><span class="val" id="bt_vol_v"></span></div>
+    <input type="range" id="bt_vol" min="0" max="127">
+    <p class="hint">手机连上以后，手机的音量键也会改这个音量。名称下次进入蓝牙模式时生效（已配对的手机可能要「忽略此设备」后重新配对才显示新名字）。</p>
+  </div>
+  <div class="card"><h2>注意</h2>
+    <p class="hint" style="margin:0">蓝牙模式下 Wi-Fi 是关的，这个页面会连不上。想回来：拔电再插（开机回到菜单），或在板子上短按打开菜单选别的模式。</p>
+  </div>
+  <button class="btn" data-go="1">切换到蓝牙音箱模式</button>
+</section>
+
+<section id="claude">
+  <div class="card"><h2>Claude 状态</h2><p class="hint" style="margin:0">还没做（计划：电脑上的 Claude Code 通过低功耗蓝牙把状态发给板子，屏幕显示表情）。</p></div>
+  <button class="btn gray" data-go="2">切换到 Claude 模式</button>
+</section>
+
+<section id="cal">
+  <div class="card"><h2>日历</h2><p class="hint" style="margin:0">还没做（计划：日期、农历、天气）。</p></div>
+  <button class="btn gray" data-go="3">切换到日历模式</button>
+</section>
+
+<section id="sys">
+  <div class="card"><h2>开机进入</h2>
+    <select id="boot" style="width:100%"><option value="-1">主菜单（不放歌）</option><option value="0">圣诞</option><option value="1">蓝牙音箱</option><option value="2">Claude</option><option value="3">日历</option></select>
+    <p class="hint">注意：选「蓝牙音箱」后开机 Wi-Fi 是关的，要改回来得先在板子上换模式。</p>
+  </div>
+  <div class="card"><h2>切换模式（板子会重启约 2 秒）</h2>
+    <div class="modes" id="modes"><button data-go="0">🎄 圣诞</button><button data-go="1">🔊 蓝牙音箱</button><button data-go="2">🤖 Claude</button><button data-go="3">📅 日历</button></div>
+  </div>
+  <div class="card"><h2>状态</h2><table id="info"></table></div>
+  <button class="btn gray" id="restart">重启板子</button>
+</section>
+
+<div id="toast"></div>
+<footer id="foot"></footer>
+<script>
+const $=id=>document.getElementById(id);
+const MODES=['圣诞','蓝牙音箱','Claude','日历'];
+let S={};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');$(b.dataset.t).classList.add('sel');location.hash=b.dataset.t});
+if(location.hash){const b=document.querySelector('nav button[data-t="'+location.hash.slice(1)+'"]');b&&b.click()}
+
+function show(s){
+  S=s;$('dot').classList.add('on');
+  $('now').textContent='当前：'+(MODES[s.mode]||'?');
+  $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
+  $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
+  $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;
+  if(document.activeElement!==$('bt_name'))$('bt_name').value=s.bt_name;
+  $('bt_vol').value=s.bt_vol;$('bt_vol_v').textContent=Math.round(s.bt_vol*100/127)+'%';
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
+  const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
+  $('info').innerHTML=[['固件','v'+s.version],['IP',s.ip],['运行',h+' 小时 '+m+' 分'],['空闲内存',Math.round(s.free_heap/1024)+' KB']]
+    .map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+  $('foot').textContent='v'+s.version+' · '+s.built+' · '+s.commit;
+}
+async function load(){try{const r=await fetch('/api/settings');show(await r.json())}catch(e){$('dot').classList.remove('on')}}
+async function save(kv){
+  try{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)});
+    if(!r.ok)throw 0;show(await r.json());toast('已保存')}catch(e){toast('保存失败')}}
+async function act(q,msg){try{const r=await fetch('/api/action?'+q,{method:'POST'});if(!r.ok)throw 0;toast(msg)}catch(e){toast('失败')}}
+
+$('xmas_vol').oninput=e=>$('xmas_vol_v').textContent=e.target.value+'%';
+$('xmas_vol').onchange=e=>save({xmas_vol:e.target.value});
+$('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
+$('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
+$('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
+$('boot').onchange=e=>save({boot:e.target.value});
+$('bt_name').onchange=e=>{const v=e.target.value.trim();if(v)save({bt_name:v})};
+$('bt_vol').oninput=e=>$('bt_vol_v').textContent=Math.round(e.target.value*100/127)+'%';
+$('bt_vol').onchange=e=>save({bt_vol:e.target.value});
+$('replay').onclick=()=>S.mode==0?act('do=replay','再放一遍'):toast('先切换到圣诞模式');
+$('restart').onclick=()=>{if(confirm('重启板子？'))act('do=restart','正在重启…')};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const m=+b.dataset.go;
+  if(m==S.mode){toast('已经是'+MODES[m]);return}
+  if(m==1&&!confirm('蓝牙模式下 Wi-Fi 关闭，这个页面会断开。继续？'))return;
+  act('do=mode&m='+m,'正在切换到'+MODES[m]+'…');setTimeout(load,6000)});
+load();setInterval(load,10000);
+</script>
+</body>
+</html>

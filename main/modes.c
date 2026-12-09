@@ -65,7 +65,7 @@ PH(2)
 PH(3)
 
 const mode_def_t g_modes[MODE_COUNT] = {
-    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, NULL},
+    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay},
     [MODE_SPEAKER] = {"speaker", "BT Speaker", UI_RGB(40, 110, 230), speaker_start, speaker_render, speaker_long},
     [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
     [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},

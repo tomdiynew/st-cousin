@@ -138,14 +138,21 @@ esp_err_t nvs_flash_erase(void) { return ESP_OK; }
 esp_err_t nvs_open(const char* ns, int mode, nvs_handle_t* h) { return ESP_OK; }
 esp_err_t nvs_get_u8(nvs_handle_t h, const char* key, uint8_t* v)
 {
+    if (strcmp(key, "once")) {
+        return ESP_ERR_NOT_FOUND;  // settings: defaults
+    }
     *v = (uint8_t)s_mode;
     return ESP_OK;
 }
 esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v)
 {
-    s_saved = v;
+    if (!strcmp(key, "once")) {
+        s_saved = v;
+    }
     return ESP_OK;
 }
+esp_err_t nvs_get_str(nvs_handle_t h, const char* key, char* v, size_t* n) { return ESP_ERR_NOT_FOUND; }
+esp_err_t nvs_set_str(nvs_handle_t h, const char* key, const char* v) { return ESP_OK; }
 esp_err_t nvs_erase_key(nvs_handle_t h, const char* key) { return ESP_OK; }
 esp_err_t nvs_commit(nvs_handle_t h) { return ESP_OK; }
 void      nvs_close(nvs_handle_t h) {}
@@ -244,6 +251,7 @@ static int    s_nkeys, s_key_i;
 
 void           net_start(int mode) {}  // no network and no sound in the simulator
 void           song_start(void) {}
+void           song_replay(void) {}
 void           net_confirm_firmware(void) {}
 void           speaker_start(void) {}
 void           speaker_long(void) {}

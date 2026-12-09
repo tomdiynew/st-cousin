@@ -14,3 +14,6 @@ typedef struct {
 } mode_def_t;
 
 extern const mode_def_t g_modes[MODE_COUNT];
+
+/* Restart into mode m (main.c): written to NVS key "once", used by the next boot only */
+void buddy_restart_into(int m);

@@ -17,11 +17,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mp3dec.h"
+#include "settings.h"
 
 static const char* TAG = "song";
 
-#define VOLUME 60  // percent (MAX98357A at 9 dB is loud on a 4 ohm speaker)
-#define GAP_MS 500 // silence between repeats
+/* Volume, repeat and the gap come from g_set (web page), read live */
+static volatile bool s_replay;  // play once more (loop off): long press or the web page
 
 static int16_t        s_pcm[MAX_NSAMP * MAX_NCHAN * MAX_NGRAN];
 static const uint8_t* s_mp3;
@@ -61,12 +62,13 @@ static void song_task(void* arg)
                 }
                 ESP_LOGI(TAG, "%s: MP3 %d Hz, %d ch, %d kbps, %d KB, volume %d%%",
                          BOARD_AUDIO_I2S ? "I2S to MAX98357A (BCLK 26, LRC 27, DIN 33, SD 13 high)" : "DAC GPIO25",
-                         fi.samprate, fi.nChans, fi.bitrate / 1000, s_len / 1024, VOLUME);
+                         fi.samprate, fi.nChans, fi.bitrate / 1000, s_len / 1024, g_set.xmas_vol);
             }
-            const int n = fi.outputSamps / fi.nChans;  // samples per channel
+            const int n   = fi.outputSamps / fi.nChans;  // samples per channel
+            const int vol = g_set.xmas_vol > 100 ? 100 : g_set.xmas_vol;
             for (int i = 0; i < n; i++) {
                 const int32_t v = fi.nChans == 2 ? ((int32_t)s_pcm[2 * i] + s_pcm[2 * i + 1]) / 2 : s_pcm[i];
-                s_pcm[i]        = (int16_t)(v * VOLUME / 100);
+                s_pcm[i]        = (int16_t)(v * vol / 100);
             }
             audio_out_write(s_pcm, n);
         }
@@ -75,11 +77,23 @@ static void song_task(void* arg)
             vTaskDelete(NULL);
         }
         ESP_LOGI(TAG, "song played %d times", ++loops);
-        for (int k = rate * GAP_MS / 1000; k > 0; k -= MAX_NSAMP) {  // silence, not a stop: no "pop"
+        s_replay = false;
+        // silence, not a stop (no "pop"): the gap, then on and on while repeating is off
+        for (int k = rate * g_set.xmas_gap; k > 0 || (!g_set.xmas_loop && !s_replay); k -= MAX_NSAMP) {
             memset(s_pcm, 0, sizeof s_pcm);
-            audio_out_write(s_pcm, k < MAX_NSAMP ? k : MAX_NSAMP);
+            audio_out_write(s_pcm, MAX_NSAMP);
+            if (k < -rate) {
+                audio_out_amp(false);  // silent for over a second: amplifier off (no hiss)
+            }
         }
+        audio_out_amp(true);
     }
+}
+
+void song_replay(void)
+{
+    s_replay = true;
+    ESP_LOGI(TAG, "play again");
 }
 
 void song_start(void)

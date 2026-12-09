@@ -31,6 +31,7 @@
 #include "modes.h"
 #include "esp_bt.h"
 #include "net.h"
+#include "settings.h"
 #include "screen.h"
 #include "ui.h"
 
@@ -61,7 +62,7 @@ static bool on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_d
 }
 
 /* Mode for this boot: the one picked in the menu before the restart (key "once", used up here),
- * else -1 = power-on: the menu opens over a silent Christmas scene */
+ * else the power-on setting (web page): a mode, or -1 = the menu over a silent Christmas scene */
 static int boot_mode(void)
 {
     nvs_handle_t h;
@@ -73,10 +74,13 @@ static int boot_mode(void)
         }
         nvs_close(h);
     }
-    return m < MODE_COUNT ? m : -1;
+    if (m < MODE_COUNT) {
+        return m;
+    }
+    return g_set.boot < MODE_COUNT ? g_set.boot : -1;
 }
 
-static void restart_into(int m)
+void buddy_restart_into(int m)
 {
     nvs_handle_t h;
     if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
@@ -160,7 +164,7 @@ static void handle_key(button_event_t ev)
             }
             s_started = true;
         } else {
-            restart_into(s_menu);
+            buddy_restart_into(s_menu);
         }
     }
 }
@@ -173,6 +177,7 @@ void app_main(void)
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
+    settings_load();
     s_mode = boot_mode();
     const bool power_on = s_mode < 0;
     if (power_on) {
@@ -184,6 +189,9 @@ void app_main(void)
     }
     ESP_LOGI(TAG, "mode %d %s (reset reason %d)", s_mode + 1, g_modes[s_mode].name, esp_reset_reason());
 
+    gpio_reset_pin(BOARD_AMP_SD);  // amplifier off until a mode plays something (no hiss in the menu)
+    gpio_set_direction(BOARD_AMP_SD, GPIO_MODE_OUTPUT);
+    gpio_set_level(BOARD_AMP_SD, BOARD_AUDIO_I2S ? 0 : 1);
     gpio_reset_pin(BOARD_LED);
     gpio_set_direction(BOARD_LED, GPIO_MODE_OUTPUT);
     gpio_set_level(BOARD_LED, 1);

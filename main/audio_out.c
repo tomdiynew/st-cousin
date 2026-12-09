@@ -14,11 +14,22 @@ static dac_continuous_handle_t s_dac;
 static int                     s_rate;
 #endif
 
+static bool s_amp_on;
+
+void audio_out_amp(bool on)
+{
+    if (on != s_amp_on) {
+        s_amp_on = on;
+        gpio_set_level(BOARD_AMP_SD, BOARD_AUDIO_I2S ? on : !on);  // MAX98357A: high = on; HAA8002D: low = on
+    }
+}
+
 static void amp_enable(void)
 {
     gpio_reset_pin(BOARD_AMP_SD);
     gpio_set_direction(BOARD_AMP_SD, GPIO_MODE_OUTPUT);
-    gpio_set_level(BOARD_AMP_SD, BOARD_AUDIO_I2S ? 1 : 0);  // MAX98357A: high = on; HAA8002D: low = on
+    s_amp_on = false;
+    audio_out_amp(true);
 }
 
 esp_err_t audio_out_start(int rate)
