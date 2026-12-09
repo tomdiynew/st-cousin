@@ -42,6 +42,9 @@ case "${1:-}" in
     idf.py build 2>&1 | grep -E "error:|binary size"
     post build/esp32_desk_buddy.bin /api/ota
     echo "restarting into the new firmware; it confirms itself after 15 s on Wi-Fi (else it rolls back)" ;;
+  manual)  # the user manual pack (manual/ -> build/manual.bin) into the "roms" partition
+    python3 tools/make_manual.py | tail -1
+    post build/manual.bin /api/part/roms ;;
   song)
     [ -f "${2:-}" ] || { echo "usage: $0 song file.mp3"; exit 1; }
     post "$2" /api/part/song ;;

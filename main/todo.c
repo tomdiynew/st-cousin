@@ -98,8 +98,8 @@ void todo_render(int64_t now, uint16_t* s, int y0, int y1, uint16_t accent)
             y0, y1);
     if (!s_n) {
         ui_text_center(&ui_font_m, "Nothing to do", SCR_W / 2, 110, dim, s, y0, y1);
-        ui_text_center(&ui_font_s, "Add items on the settings page", SCR_W / 2, 140, dim, s, y0, y1);
-        ui_text_center(&ui_font_s, "desk-buddy.local", SCR_W / 2, 158, dim, s, y0, y1);
+        ui_text_center(&ui_font_s, "Add items in the To-do tab", SCR_W / 2, 140, dim, s, y0, y1);
+        ui_text_center(&ui_font_s, "of the settings page", SCR_W / 2, 158, dim, s, y0, y1);
         return;
     }
     for (int r = 0; r < ROWS; r++) {

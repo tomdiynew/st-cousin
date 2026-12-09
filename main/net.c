@@ -26,6 +26,7 @@
 #include "cal_net.h"
 #include "claude.h"
 #include "logbuf.h"
+#include "manual.h"
 #include "todo.h"
 #include "settings.h"
 #include "wifi.h"
@@ -151,11 +152,11 @@ static esp_err_t part_post(httpd_req_t* req)
     }
     const char*            label = req->uri + strlen("/api/part/");
     const esp_partition_t* p     = NULL;
-    if (!strcmp(label, "song")) {
+    if (!strcmp(label, "song") || !strcmp(label, "roms")) {  // roms = the manual pack
         p = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, label);
     }
     if (!p) {
-        return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such partition (song)");
+        return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such partition (song, roms)");
     }
     if (req->content_len <= 0 || req->content_len > p->size) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "empty or larger than the partition");
@@ -206,9 +207,9 @@ static esp_err_t settings_get(httpd_req_t* req)
     char                  m[800];
     int                   n = snprintf(m, sizeof m,
              "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
-             "\"cal_hol\":%d,\"cal_cn\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
+             "\"cal_hol\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
              g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week,
-             g_set.cal_hol, g_set.cal_cn, g_set.cal_rot, (long)g_set.tz_off);
+             g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off);
     snprintf(m + n, sizeof m - n,
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
@@ -299,7 +300,7 @@ static esp_err_t settings_post(httpd_req_t* req)
         int         max;
     } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
-               {"cal_cn", &g_set.cal_cn, 1},     {"cal_rot", &g_set.cal_rot, 120}};
+               {"cal_rot", &g_set.cal_rot, 120}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);
@@ -402,6 +403,7 @@ void net_start(int mode)
     todo_register_http(srv);
     claude_register_http(srv);
     logbuf_register_http(srv);
+    manual_register_http(srv);
     cal_net_start();  // clock + weather (and time zone) in every mode: alarms need the time
 
     esp_ota_img_states_t st;

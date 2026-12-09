@@ -1,10 +1,8 @@
 /* See cal_data.h */
 #include "cal_data.h"
 
-#include <math.h>
 #include <stddef.h>
 
-#include "lunar_data.h"
 
 /* ------------------------------------------------------------------ Gregorian ----------------------------- */
 
@@ -52,95 +50,6 @@ int cal_iso_week(int y, int m, int d)
     int        ty, tm, td;
     cal_from_day_number(thursday, &ty, &tm, &td);
     return (int)((thursday - cal_day_number(ty, 1, 1)) / 7 + 1);
-}
-
-/* ------------------------------------------------------------------ lunar --------------------------------- */
-
-static int lunar_months(uint32_t w) { return (w >> 13 & 0xF) ? 13 : 12; }
-
-bool lunar_from_solar(int y, int m, int d, lunar_t* out)
-{
-    const long n = cal_day_number(y, m, d);
-    int        ly = y;
-    for (int k = 0; k < 2; k++, ly--) {  // this lunar year, or the one that began last Gregorian year
-        if (ly < LUNAR_FIRST || ly > LUNAR_LAST) {
-            return false;
-        }
-        const uint32_t w     = lunar_years[ly - LUNAR_FIRST];
-        long           day   = n - (cal_day_number(ly, 1, 1) + (long)(w >> 17 & 0x7F));
-        if (day < 0) {
-            continue;
-        }
-        const int leap = (int)(w >> 13 & 0xF);
-        for (int i = 0; i < lunar_months(w); i++) {
-            const int len = (w >> i & 1) ? 30 : 29;
-            if (day < len) {
-                out->year  = ly;
-                out->day   = (int)day + 1;
-                out->leap  = leap && i == leap;
-                out->month = leap && i >= leap ? i : i + 1;
-                return true;
-            }
-            day -= len;
-        }
-        return false;  // past this lunar year: cannot happen for k = 0 if the table is complete
-    }
-    return false;
-}
-
-const char* lunar_animal(int ly)
-{
-    static const char* const a[] = {"Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake",
-                                    "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"};
-    return a[((ly - 4) % 12 + 12) % 12];
-}
-
-/* ------------------------------------------------------------------ solar terms --------------------------- */
-
-/* Apparent ecliptic longitude of the Sun in degrees (Meeus, ch. 25, low precision: ~0.01 degree) */
-static double sun_longitude(double jd)
-{
-    const double T  = (jd - 2451545.0) / 36525.0;
-    const double r  = M_PI / 180.0;
-    const double L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
-    const double M  = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * r;
-    const double C  = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sin(M) + (0.019993 - 0.000101 * T) * sin(2 * M) +
-                     0.000289 * sin(3 * M);
-    const double om = (125.04 - 1934.136 * T) * r;
-    double       l  = fmod(L0 + C - 0.00569 - 0.00478 * sin(om), 360.0);
-    return l < 0 ? l + 360.0 : l;
-}
-
-/* Julian day at 00:00 China time (UTC+8) of a date */
-static double jd_cst(long day_number) { return 2440587.5 + (double)day_number - 8.0 / 24.0; }
-
-int solar_term(int y, int m, int d, int* days_ago)
-{
-    const long n = cal_day_number(y, m, d);
-    for (int back = 0; back < 20; back++) {
-        const int a = (int)(sun_longitude(jd_cst(n - back)) / 15.0);
-        const int b = (int)(sun_longitude(jd_cst(n - back + 1)) / 15.0);
-        if (a != b) {  // a term began during that day
-            if (days_ago) {
-                *days_ago = back;
-            }
-            return b % 24;
-        }
-    }
-    if (days_ago) {
-        *days_ago = -1;
-    }
-    return (int)(sun_longitude(jd_cst(n)) / 15.0) % 24;
-}
-
-const char* solar_term_name(int i)
-{
-    static const char* const t[24] = {
-        "Spring Equinox", "Clear and Bright", "Grain Rain",   "Start of Summer", "Grain Buds",      "Grain in Ear",
-        "Summer Solstice", "Minor Heat",      "Major Heat",   "Start of Autumn", "End of Heat",     "White Dew",
-        "Autumn Equinox", "Cold Dew",         "Frost",        "Start of Winter", "Minor Snow",      "Major Snow",
-        "Winter Solstice", "Minor Cold",      "Major Cold",   "Start of Spring", "Rain Water",      "Insects Awaken"};
-    return t[((i % 24) + 24) % 24];
 }
 
 /* ------------------------------------------------------------------ holidays ------------------------------ */
@@ -226,7 +135,7 @@ static bool rule_hits(const hol_rule_t* r, int y, int m, int d, long n)
     return false;
 }
 
-const char* cal_holiday(int y, int m, int d, int country, bool chinese, bool* is_public)
+const char* cal_holiday(int y, int m, int d, int country, bool* is_public)
 {
     if (is_public) {
         *is_public = false;
@@ -240,37 +149,16 @@ const char* cal_holiday(int y, int m, int d, int country, bool chinese, bool* is
             return r->name;
         }
     }
-    if (chinese) {
-        lunar_t l;
-        if (lunar_from_solar(y, m, d, &l) && !l.leap) {
-            if (l.month == 1 && l.day == 1) {
-                return "Chinese New Year";
-            }
-            if (l.month == 1 && l.day == 15) {
-                return "Lantern Festival";
-            }
-            if (l.month == 5 && l.day == 5) {
-                return "Dragon Boat";
-            }
-            if (l.month == 8 && l.day == 15) {
-                return "Mid-Autumn";
-            }
-        }
-        int ago;
-        if (solar_term(y, m, d, &ago) == 1 && ago == 0) {
-            return "Qingming";
-        }
-    }
     return NULL;
 }
 
-const char* cal_next_holiday(int y, int m, int d, int country, bool chinese, int* days)
+const char* cal_next_holiday(int y, int m, int d, int country, int* days)
 {
     const long n = cal_day_number(y, m, d);
     for (int k = 0; k < 400; k++) {
         int yy, mm, dd;
         cal_from_day_number(n + k, &yy, &mm, &dd);
-        const char* h = cal_holiday(yy, mm, dd, country, chinese, NULL);
+        const char* h = cal_holiday(yy, mm, dd, country, NULL);
         if (h) {
             *days = k;
             return h;

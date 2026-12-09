@@ -81,14 +81,14 @@ static void recompute(void)
         S.y = y, S.m = m, S.d = d;
         S.wd       = cal_weekday(y, m, d);
         S.week     = cal_iso_week(y, m, d);
-        S.next_hol = cal_next_holiday(y, m, d, g_set.cal_hol, g_set.cal_cn, &S.next_days);
+        S.next_hol = cal_next_holiday(y, m, d, g_set.cal_hol, &S.next_days);
         S.ndays    = cal_days_in_month(y, m);
         S.prev_ndays = cal_days_in_month(m == 1 ? y - 1 : y, m == 1 ? 12 : m - 1);
         const int wd1 = cal_weekday(y, m, 1);
         S.first_col   = g_set.cal_week ? (wd1 + 1) % 7 : wd1;
         S.rows        = (S.first_col + S.ndays + 6) / 7;
         for (int i = 1; i <= S.ndays; i++) {
-            S.hol[i] = cal_holiday(y, m, i, g_set.cal_hol, g_set.cal_cn, NULL) != NULL;
+            S.hol[i] = cal_holiday(y, m, i, g_set.cal_hol, NULL) != NULL;
         }
     }
     if (S.w_ok) {

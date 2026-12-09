@@ -24,6 +24,7 @@ section.sel{display:block}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .row label{flex:1}
+.row label.sw{flex:0 0 auto}
 .hint{font-size:13px;color:var(--dim);margin:6px 0 0}
 input[type=range]{width:100%;accent-color:var(--acc)}
 input[type=text]{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:16px;width:60%}
@@ -51,6 +52,7 @@ select{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:v
 .al{border-top:1px solid var(--line);padding:10px 0}
 .al:first-child{border-top:0}
 .al input[type=time]{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:22px}
+.man figure{margin:10px 0;text-align:center}.man figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.man figure.shot img{width:280px}.man figure.page img{width:340px}.man figcaption{font-size:12px;color:var(--dim);margin-top:4px}.man table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.man th,.man td{border-top:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top;color:#c8ccd4}.man th{color:var(--txt)}.man .card{margin-bottom:12px}
 .man h3{font-size:16px;margin:14px 0 4px;color:var(--txt)}.man h3:first-child{margin-top:0}.man p,.man li{font-size:14px;color:#c8ccd4;margin:4px 0}.man ul{padding-left:20px;margin:4px 0}.man kbd{background:#2d313d;border-radius:5px;padding:1px 6px;font:13px ui-monospace,monospace;color:var(--txt)}.man code{font:13px ui-monospace,monospace;color:#9fd3ff;word-break:break-all}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;color:#fff}
 table{width:100%;font-size:14px;border-collapse:collapse}
@@ -139,11 +141,10 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <div class="row"><label>24-hour clock</label><label class="sw"><input type="checkbox" id="cal_24h"><span></span></label></div>
     <div class="row"><label>Week starts on</label><select id="cal_week"><option value="0">Monday</option><option value="1">Sunday</option></select></div>
     <div class="row"><label>Change view by itself</label><select id="cal_rot"><option value="0">Off</option><option value="10">Every 10 s</option><option value="30">Every 30 s</option><option value="60">Every minute</option></select></div>
-    <p class="hint">Three views: Today, Month, 5-day weather. Long-press the button on the board for the next one.</p>
+    <p class="hint">Four views: Today, Month, 5-day weather, To-do. Long-press the button on the board for the next one.</p>
   </div>
   <div class="card"><h2>Holidays</h2>
     <div class="row"><label>Country</label><select id="cal_hol"><option value="1">Italy</option><option value="2">Portugal</option><option value="3">Spain</option><option value="4">France</option><option value="5">Germany</option><option value="6">UK</option><option value="7">US</option><option value="0">None</option></select></div>
-    <div class="row"><label>Chinese festivals</label><label class="sw"><input type="checkbox" id="cal_cn"><span></span></label></div>
     <p class="hint">Holidays get a red dot in the month view; the next one is counted down at the bottom.</p>
   </div>
   <button class="btn gray" data-go="2">Switch to Calendar</button>
@@ -180,252 +181,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="help">
   <div class="langs" style="display:flex;gap:6px;margin-bottom:12px"><button class="ib" style="padding:0 14px" data-l="en">English</button><button class="ib" style="padding:0 14px" data-l="zh">中文</button><button class="ib" style="padding:0 14px" data-l="uk">Українська</button></div>
-  <div class="ml" lang="en" data-l="en">
-  <div class="card man"><h2>Desk Buddy · user manual</h2>
-    <p>A small desk screen with one button and a speaker. It shows four modes, rings alarms in any mode, and is set up from this page (open it on a phone or computer on the same Wi-Fi).</p>
-  </div>
-
-  <div class="card man"><h2>The button</h2>
-    <ul>
-      <li><kbd>Short press</kbd> opens the <b>menu</b>. In the menu: short press = next item, long press = open it.</li>
-      <li><kbd>Long press</kbd> (about 1 s) inside a mode = that mode's action (see each mode below).</li>
-      <li><kbd>Hold 8 s</kbd> = open the Wi-Fi setup hotspot <b>st-cousin</b>.</li>
-      <li>While an <b>alarm</b> rings: short press = stop, long press = snooze 5 min.</li>
-    </ul>
-    <p>Opening another mode restarts the board (about 2 s). At power on it shows the menu (change this under ⚙️ System).</p>
-  </div>
-
-  <div class="card man"><h2>The four modes</h2>
-    <h3>1 · 🎄 Christmas</h3>
-    <p>Dancing Santa with the song. Long press = play the song again. Volume, repeat and pause between plays: 🎄 tab.</p>
-    <h3>2 · 🤖 Claude status</h3>
-    <p>Shows what Claude Code is doing on your computer, as a face:</p>
-    <ul>
-      <li><b>Working</b>: eyes look around; the project and the tool it is using.</li>
-      <li><b>Needs you!</b>: surprised eyes, flashing orange frame, chime. Claude is waiting for your permission.</li>
-      <li><b>Done</b>: happy face, chime. It finished and waits for your next message.</li>
-      <li><b>Sleeping</b>: no activity for 10 minutes, or no session.</li>
-    </ul>
-    <p>Up to 4 sessions; it shows the most urgent one ("+N" top right = more). Long press = show the next session. The computer needs a one-time setup (below).</p>
-    <h3>3 · 📅 Calendar</h3>
-    <p>Four views; long press = next view (or let them change by themselves, 📅 tab):</p>
-    <ul>
-      <li><b>Today</b>: clock, date, week number, today's weather, countdown to the next holiday.</li>
-      <li><b>Month</b>: today in green, Sundays in red, holidays with a red dot.</li>
-      <li><b>Weather</b>: 5-day forecast (Open-Meteo, updated every 30 min).</li>
-      <li><b>To-do</b>: your to-do list.</li>
-    </ul>
-    <p>City, °C/°F, 24-hour clock, first day of the week and the holiday country (default Italy, Chinese festivals optional): 📅 tab. The time zone follows the city by itself, summer time included.</p>
-    <h3>4 · ✅ To-do</h3>
-    <p>Your list, up to 20 items. Add, tick, move up and delete them in the ✅ tab. More than 7 items: long press = next page. English letters only (the screen has no Chinese font).</p>
-  </div>
-
-  <div class="card man"><h2>⏰ Alarms</h2>
-    <ul>
-      <li>Up to 6, in the ⏰ tab: time, days of the week, label, on/off. No day picked = rings once, then switches itself off.</li>
-      <li>They ring in every mode: a big bell on screen and beeps that get louder over 30 s, for up to 3 minutes.</li>
-      <li>Short press = stop, long press = snooze 5 min. "Ring now" in the tab tests the sound.</li>
-      <li>The board takes the time from the internet, so alarms need Wi-Fi. After a power cut it is right again within seconds of joining Wi-Fi.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>🌐 Wi-Fi</h2>
-    <ul>
-      <li>The board remembers up to 5 networks and joins whichever is in range.</li>
-      <li><b>First setup, or a new place:</b> if no saved network works for 1 minute (or you hold the button 8 s), the board opens its own hotspot <b>st-cousin</b> (no password) and shows a QR code. Join it with your phone; this page opens by itself (else go to <code>192.168.4.1</code>). In the 🌐 tab pick your Wi-Fi and type its password.</li>
-      <li>A new network is kept only if the board really connects; otherwise it goes back to the old one.</li>
-      <li>Later, open this page by the board's address on your Wi-Fi (shown in 🌐 and ⚙️ tabs), or <code>desk-buddy.local</code> where your network allows it.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>Setting up Claude Code on a computer</h2>
-    <p>Once per computer (Mac or Linux with Python 3), in the esp32-desk-buddy folder:</p>
-    <p><code>DESK_BUDDY=&lt;board address&gt; tools/claude/install.sh</code></p>
-    <p>This adds small hooks to Claude Code (<code>~/.claude/settings.json</code>, a backup is kept). Each step Claude takes is sent to the board over Wi-Fi; it never slows Claude down. The computer must be on the same network as the board. To remove: <code>tools/claude/install.sh --remove</code>. If the board gets a new address, run the install line again with it.</p>
-  </div>
-
-  <div class="card man"><h2>Sound</h2>
-    <ul>
-      <li>Christmas volume: 🎄 tab (default 30 %). Alarm volume: ⏰ tab (default 60 %). Claude chimes: half the alarm volume, can be switched off in the 🤖 tab.</li>
-      <li>The amplifier switches off when nothing plays, so there is no hiss when quiet.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>If something is wrong</h2>
-    <ul>
-      <li><b>Clock shows --:--</b>: no internet yet. Check Wi-Fi (🌐 tab).</li>
-      <li><b>"Waiting for the weather"</b>: no internet, or the city is not set (📅 tab).</li>
-      <li><b>Claude face stays asleep</b>: the computer is on another network, or the board's address changed (run the install line again), or Claude Code was started before the setup (start a new session).</li>
-      <li><b>Page does not open</b>: the board is on another Wi-Fi or offline. Hold the button 8 s and use the st-cousin hotspot.</li>
-      <li><b>It restarted by itself</b>: open <code>/api/log</code> on the board (e.g. <code>http://&lt;address&gt;/api/log</code>) for the reason and the last log lines, and send them to whoever looks after it.</li>
-      <li>"Restart the board" is in the ⚙️ tab. Updates come over Wi-Fi; no cable needed.</li>
-    </ul>
-  </div>
-  </div>
-  <div class="ml" lang="zh-CN" data-l="zh" hidden>
-  <div class="card man"><h2>桌面小伙伴 · 使用说明</h2>
-    <p>一块带一个按键和喇叭的桌面小屏。有四个模式，闹钟在任何模式下都会响；所有设置都在这个网页里完成（手机或电脑连同一个 Wi-Fi 打开）。屏幕和设置页的文字是英文。</p>
-  </div>
-
-  <div class="card man"><h2>按键</h2>
-    <ul>
-      <li><kbd>短按</kbd>打开<b>菜单</b>。菜单里：短按 = 下一项，长按 = 打开。</li>
-      <li>在模式里<kbd>长按</kbd>（约 1 秒）= 这个模式的功能（见下面各模式）。</li>
-      <li><kbd>按住 8 秒</kbd> = 打开 Wi-Fi 设置热点 <b>st-cousin</b>。</li>
-      <li><b>闹钟</b>响的时候：短按 = 关掉，长按 = 5 分钟后再响。</li>
-    </ul>
-    <p>换到另一个模式时板子会重启（约 2 秒）。开机先显示菜单（可在 ⚙️ System 里改）。</p>
-  </div>
-
-  <div class="card man"><h2>四个模式</h2>
-    <h3>1 · 🎄 圣诞（Christmas）</h3>
-    <p>跳舞的圣诞老人 + 圣诞歌。长按 = 再放一遍。音量、循环、每遍之间的停顿：🎄 标签页。</p>
-    <h3>2 · 🤖 Claude 状态</h3>
-    <p>用表情显示电脑上 Claude Code 正在做什么：</p>
-    <ul>
-      <li><b>Working</b>（工作中）：眼睛四处看，下面是项目名和正在用的工具。</li>
-      <li><b>Needs you!</b>（需要你）：惊讶的眼睛、橙色边框闪、提示音。Claude 在等你批准。</li>
-      <li><b>Done</b>（完成）：开心的表情、提示音。做完了，等你的下一条消息。</li>
-      <li><b>Sleeping</b>（睡觉）：10 分钟没有动静，或没有会话。</li>
-    </ul>
-    <p>最多同时 4 个会话，显示最急的那个（右上角 "+N" = 还有几个）。长按 = 看下一个会话。电脑需要先装一次（见下文）。</p>
-    <h3>3 · 📅 日历（Calendar）</h3>
-    <p>四个画面，长按 = 下一个（也可以在 📅 标签页设成自动轮换）：</p>
-    <ul>
-      <li><b>Today</b>：时钟、日期、第几周、今天天气、下一个节日倒数。</li>
-      <li><b>Month</b>：当月日历，今天绿色，周日红色，节日有红点。</li>
-      <li><b>Weather</b>：5 天天气预报（Open-Meteo，每 30 分钟更新）。</li>
-      <li><b>To-do</b>：你的待办清单。</li>
-    </ul>
-    <p>城市、°C/°F、24 小时制、每周从哪天开始、节日国家（默认意大利，可加中国节日）：📅 标签页。时区跟着城市自动变，包括夏令时。</p>
-    <h3>4 · ✅ 待办（To-do）</h3>
-    <p>你的清单，最多 20 条。在 ✅ 标签页添加、打勾、上移、删除。超过 7 条时长按 = 翻页。只能用英文字母（屏幕没有中文字库）。</p>
-  </div>
-
-  <div class="card man"><h2>⏰ 闹钟</h2>
-    <ul>
-      <li>最多 6 个，在 ⏰ 标签页设置：时间、星期几、标签、开关。不选星期 = 只响一次，响完自动关闭。</li>
-      <li>任何模式下都会响：屏幕显示大铃铛，嘀嘀声在 30 秒内逐渐变大，最多响 3 分钟。</li>
-      <li>短按 = 关掉，长按 = 5 分钟后再响。标签页里的 "Ring now" 可以试听。</li>
-      <li>板子从网上取时间，所以闹钟需要 Wi-Fi。断电后重新连上 Wi-Fi，几秒内时间就对了。</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>🌐 Wi-Fi</h2>
-    <ul>
-      <li>板子能记住 5 个网络，哪个在附近就连哪个。</li>
-      <li><b>第一次设置，或换了地方：</b>保存的网络 1 分钟都连不上（或按住按键 8 秒），板子会打开自己的热点 <b>st-cousin</b>（没有密码），屏幕上显示二维码。手机连上它，这个页面会自己弹出（没弹出就打开 <code>192.168.4.1</code>）。在 🌐 标签页选你的 Wi-Fi，输入密码。</li>
-      <li>新网络只有真的连上了才会保存，连不上会回到原来的网络。</li>
-      <li>以后用板子在你 Wi-Fi 里的地址打开这个页面（🌐 和 ⚙️ 标签页里能看到），网络支持的话也可以用 <code>desk-buddy.local</code>。</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>在电脑上设置 Claude Code</h2>
-    <p>每台电脑做一次（Mac 或 Linux，需要 Python 3），在 esp32-desk-buddy 文件夹里运行：</p>
-    <p><code>DESK_BUDDY=&lt;板子地址&gt; tools/claude/install.sh</code></p>
-    <p>它会给 Claude Code 加几个小钩子（<code>~/.claude/settings.json</code>，会留备份）。Claude 的每一步都通过 Wi-Fi 发给板子，不会拖慢 Claude。电脑必须和板子在同一个网络。卸载：<code>tools/claude/install.sh --remove</code>。板子换了地址，就用新地址再运行一次安装命令。</p>
-  </div>
-
-  <div class="card man"><h2>声音</h2>
-    <ul>
-      <li>圣诞歌音量：🎄 标签页（默认 30 %）。闹钟音量：⏰ 标签页（默认 60 %）。Claude 提示音：闹钟音量的一半，可在 🤖 标签页关掉。</li>
-      <li>没有声音时功放会自动关闭，安静时不会有沙沙声。</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>出问题时</h2>
-    <ul>
-      <li><b>时钟显示 --:--</b>：还没连上网。检查 Wi-Fi（🌐 标签页）。</li>
-      <li><b>显示 "Waiting for the weather"</b>：没有网络，或没设城市（📅 标签页）。</li>
-      <li><b>Claude 的脸一直在睡</b>：电脑在别的网络；或板子地址变了（重新运行安装命令）；或 Claude Code 是在安装之前启动的（开一个新会话）。</li>
-      <li><b>页面打不开</b>：板子在别的 Wi-Fi 上或没联网。按住按键 8 秒，用 st-cousin 热点。</li>
-      <li><b>自己重启了</b>：在板子上打开 <code>/api/log</code>（例如 <code>http://&lt;地址&gt;/api/log</code>），能看到重启原因和最后几行日志，发给维护它的人。</li>
-      <li>"Restart the board"（重启）在 ⚙️ 标签页。更新通过 Wi-Fi，不用插线。</li>
-    </ul>
-  </div>
-  </div>
-  <div class="ml" lang="uk" data-l="uk" hidden>
-  <div class="card man"><h2>Desk Buddy · інструкція користувача</h2>
-    <p>Невеликий настільний екран з однією кнопкою та динаміком. Має чотири режими, будильник дзвонить у будь-якому режимі, а все налаштовується на цій сторінці (відкрийте її на телефоні чи комп'ютері в тій самій мережі Wi-Fi). Текст на екрані та на сторінці налаштувань — англійською.</p>
-  </div>
-
-  <div class="card man"><h2>Кнопка</h2>
-    <ul>
-      <li><kbd>Коротке натискання</kbd> відкриває <b>меню</b>. У меню: коротке натискання = наступний пункт, довге = відкрити.</li>
-      <li><kbd>Довге натискання</kbd> (близько 1 с) усередині режиму = дія цього режиму (див. нижче).</li>
-      <li><kbd>Утримувати 8 с</kbd> = відкрити точку доступу для налаштування Wi-Fi <b>st-cousin</b>.</li>
-      <li>Коли дзвонить <b>будильник</b>: коротке натискання = вимкнути, довге = відкласти на 5 хв.</li>
-    </ul>
-    <p>Перехід в інший режим перезапускає пристрій (близько 2 с). Після ввімкнення показується меню (це можна змінити у вкладці ⚙️ System).</p>
-  </div>
-
-  <div class="card man"><h2>Чотири режими</h2>
-    <h3>1 · 🎄 Різдво (Christmas)</h3>
-    <p>Танцюючий Санта з піснею. Довге натискання = заграти пісню ще раз. Гучність, повтор і пауза між повтореннями: вкладка 🎄.</p>
-    <h3>2 · 🤖 Стан Claude</h3>
-    <p>Показує обличчям, що Claude Code робить на вашому комп'ютері:</p>
-    <ul>
-      <li><b>Working</b> (працює): очі озираються; назва проєкту та інструмент, яким він користується.</li>
-      <li><b>Needs you!</b> (потрібні ви): здивовані очі, блимає помаранчева рамка, звуковий сигнал. Claude чекає вашого дозволу.</li>
-      <li><b>Done</b> (готово): радісне обличчя, сигнал. Завершив і чекає вашого наступного повідомлення.</li>
-      <li><b>Sleeping</b> (спить): 10 хвилин без активності або немає сеансу.</li>
-    </ul>
-    <p>До 4 сеансів; показується найтерміновіший ("+N" угорі праворуч = скільки ще). Довге натискання = наступний сеанс. Комп'ютер потрібно один раз налаштувати (див. нижче).</p>
-    <h3>3 · 📅 Календар (Calendar)</h3>
-    <p>Чотири екрани; довге натискання = наступний (або нехай змінюються самі, вкладка 📅):</p>
-    <ul>
-      <li><b>Today</b>: годинник, дата, номер тижня, погода на сьогодні, відлік до наступного свята.</li>
-      <li><b>Month</b>: сьогодні — зеленим, неділі — червоним, свята позначені червоною крапкою.</li>
-      <li><b>Weather</b>: прогноз на 5 днів (Open-Meteo, оновлюється кожні 30 хв).</li>
-      <li><b>To-do</b>: ваш список справ.</li>
-    </ul>
-    <p>Місто, °C/°F, 24-годинний формат, перший день тижня та країна свят (типово Італія, китайські свята за бажанням): вкладка 📅. Часовий пояс змінюється разом із містом сам, включно з літнім часом.</p>
-    <h3>4 · ✅ Справи (To-do)</h3>
-    <p>Ваш список, до 20 пунктів. Додавайте, позначайте, переміщуйте вгору та видаляйте їх у вкладці ✅. Якщо пунктів більше 7: довге натискання = наступна сторінка. Лише латинські літери (на екрані немає кириличного шрифту).</p>
-  </div>
-
-  <div class="card man"><h2>⏰ Будильники</h2>
-    <ul>
-      <li>До 6, у вкладці ⏰: час, дні тижня, підпис, увімк./вимк. Якщо дні не вибрано — дзвонить один раз, а потім вимикається сам.</li>
-      <li>Дзвонять у будь-якому режимі: великий дзвоник на екрані й сигнали, що стають гучнішими протягом 30 с, до 3 хвилин.</li>
-      <li>Коротке натискання = вимкнути, довге = відкласти на 5 хв. Кнопка "Ring now" у вкладці дає перевірити звук.</li>
-      <li>Пристрій бере час з інтернету, тож будильникам потрібен Wi-Fi. Після вимкнення живлення час знову правильний за кілька секунд після підключення до Wi-Fi.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>🌐 Wi-Fi</h2>
-    <ul>
-      <li>Пристрій пам'ятає до 5 мереж і підключається до тієї, що поруч.</li>
-      <li><b>Перше налаштування або нове місце:</b> якщо жодна збережена мережа не працює 1 хвилину (або ви утримуєте кнопку 8 с), пристрій відкриває власну точку доступу <b>st-cousin</b> (без пароля) і показує QR-код. Підключіться до неї телефоном; ця сторінка відкриється сама (інакше перейдіть на <code>192.168.4.1</code>). У вкладці 🌐 виберіть свій Wi-Fi і введіть пароль.</li>
-      <li>Нова мережа зберігається лише тоді, коли пристрій справді підключився; інакше він повертається до попередньої.</li>
-      <li>Надалі відкривайте цю сторінку за адресою пристрою у вашій мережі (видно у вкладках 🌐 і ⚙️) або <code>desk-buddy.local</code>, якщо мережа це підтримує.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>Налаштування Claude Code на комп'ютері</h2>
-    <p>Один раз на кожному комп'ютері (Mac або Linux з Python 3), у папці esp32-desk-buddy:</p>
-    <p><code>DESK_BUDDY=&lt;адреса пристрою&gt; tools/claude/install.sh</code></p>
-    <p>Це додає до Claude Code невеликі хуки (<code>~/.claude/settings.json</code>, резервна копія зберігається). Кожен крок Claude надсилається на пристрій через Wi-Fi і не сповільнює Claude. Комп'ютер має бути в тій самій мережі, що й пристрій. Видалити: <code>tools/claude/install.sh --remove</code>. Якщо адреса пристрою змінилася, запустіть команду встановлення ще раз із новою адресою.</p>
-  </div>
-
-  <div class="card man"><h2>Звук</h2>
-    <ul>
-      <li>Гучність різдвяної пісні: вкладка 🎄 (типово 30 %). Гучність будильника: вкладка ⏰ (типово 60 %). Сигнали Claude: половина гучності будильника, їх можна вимкнути у вкладці 🤖.</li>
-      <li>Коли нічого не грає, підсилювач вимикається, тож у тиші немає шипіння.</li>
-    </ul>
-  </div>
-
-  <div class="card man"><h2>Якщо щось не так</h2>
-    <ul>
-      <li><b>Годинник показує --:--</b>: ще немає інтернету. Перевірте Wi-Fi (вкладка 🌐).</li>
-      <li><b>"Waiting for the weather"</b>: немає інтернету або не вибрано місто (вкладка 📅).</li>
-      <li><b>Обличчя Claude весь час спить</b>: комп'ютер в іншій мережі, або змінилася адреса пристрою (запустіть команду встановлення ще раз), або Claude Code запустили до налаштування (почніть новий сеанс).</li>
-      <li><b>Сторінка не відкривається</b>: пристрій в іншій мережі Wi-Fi або офлайн. Утримуйте кнопку 8 с і скористайтеся точкою доступу st-cousin.</li>
-      <li><b>Пристрій сам перезапустився</b>: відкрийте <code>/api/log</code> на пристрої (напр. <code>http://&lt;адреса&gt;/api/log</code>) — там причина та останні рядки журналу; надішліть їх тому, хто його обслуговує.</li>
-      <li>"Restart the board" (перезапуск) — у вкладці ⚙️. Оновлення надходять через Wi-Fi, кабель не потрібен.</li>
-    </ul>
-  </div>
-  </div>
+  <div id="man_body" class="man"><p class="hint">Loading…</p></div>
 </section>
 
 <div id="toast"></div>
@@ -450,7 +206,7 @@ function show(s){
     const tz=s.tz_off/3600;
     $('c_now').innerHTML='<b>'+esc(s.city)+'</b> ('+s.lat+', '+s.lon+'), UTC'+(tz>=0?'+':'')+tz;
     ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).value=s[k]);
-    ['cal_24h','cal_cn'].forEach(k=>$(k).checked=!!s[k]);
+    ['cal_24h'].forEach(k=>$(k).checked=!!s[k]);
   }
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
@@ -480,7 +236,7 @@ load();setInterval(load,10000);
 
 /* ---- Calendar ---- */
 ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.value}));
-['cal_24h','cal_cn'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.checked?1:0}));
+['cal_24h'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.checked?1:0}));
 const ascii=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'').replace(/["\\]/g,'').trim();
 async function findCity(){
   const q=$('c_q').value.trim();if(!q)return;
@@ -500,16 +256,22 @@ async function findCity(){
 }
 $('c_find').onclick=findCity;
 
-/* ---- Manual language: saved choice, else the phone's language ---- */
-function manLang(l){
-  document.querySelectorAll('.ml').forEach(d=>d.hidden=d.dataset.l!=l);
+/* ---- Manual: text + pictures come from the board's manual pack (/m/manual-<lang>.html) ---- */
+let manLoaded='';
+async function manLang(l){
   document.querySelectorAll('.langs button').forEach(b=>{b.style.background=b.dataset.l==l?'var(--acc)':'';b.style.color=b.dataset.l==l?'#fff':''});
   try{localStorage.setItem('manLang',l)}catch(e){}
+  if(manLoaded==l)return;
+  try{const r=await fetch('/m/manual-'+l+'.html');if(!r.ok)throw 0;$('man_body').innerHTML=await r.text();manLoaded=l;
+    $('man_body').lang=l=='zh'?'zh-CN':l}
+  catch(e){$('man_body').innerHTML='<p class="hint">The manual is not installed on this board (tools/push.sh manual).</p>'}
 }
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>manLang(b.dataset.l));
-{let l='en';try{l=localStorage.getItem('manLang')||''}catch(e){}
+function manStart(){let l='';try{l=localStorage.getItem('manLang')||''}catch(e){}
  if(!l){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('uk')?'uk':'en'}
  manLang(l)}
+if($('help').classList.contains('sel'))manStart();
+document.querySelector('nav button[data-t="help"]').addEventListener('click',()=>{if(!manLoaded)manStart()});
 
 /* ---- To-do ---- */
 async function td(kv){
