@@ -7,7 +7,7 @@
 #include "nvs.h"
 
 settings_t g_set = {
-    .boot = SET_BOOT_MENU, .xmas_vol = 60, .xmas_loop = 1, .xmas_gap = 1, .bt_name = "st-cousin", .bt_vol = 80,
+    .boot = SET_BOOT_MENU, .xmas_vol = 30, .xmas_loop = 1, .xmas_gap = 1, .bt_name = "st-cousin", .bt_vol = 80,
 };
 
 static void get_u8(nvs_handle_t h, const char* k, uint8_t* v) { nvs_get_u8(h, k, v); }
