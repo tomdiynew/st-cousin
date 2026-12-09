@@ -8,6 +8,7 @@
 |---|---|---|
 | 1 圣诞 | 圣诞老人弹吉他跳舞 + 循环播放 Feliz Navidad（和 C3 眼睛板 v1.4.3 一样） | 全关 |
 | 3 Claude | 笔记本上 Claude Code 的状态（思考 / 读写文件 / 跑命令 / 等你确认 / 完成）→ 不同表情 | 低功耗蓝牙（BLE） |
+| 4 待办 | 待办清单（网页编辑），长按翻页 | Wi-Fi 网页 |
 | 3 日历 | 时间、日期、星期、周数、天气和五天预报、节日倒数；长按换画面 | Wi-Fi |
 
 状态：**开发中**。v0.3.0（2026-12-09）：模式 1 圣诞（动画 + 歌）、主菜单、Wi-Fi 更新；2–4 还是占位页。NES 游戏机模式已删除（用户 2026-12-09）。
@@ -175,6 +176,19 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 - 节日：按国家规则表（`main/cal_data.c`），默认 **意大利**（用户 2026-12-09），可选葡萄牙、西班牙、法国、德国、英国、美国、无；另可加中国节日（春节、元宵、清明、端午、中秋，靠农历表 `main/lunar_data.h` 1950–2098 计算，`tools/make_lunar.py`，与 lunardate 逐日核对 53,967 天全对）。屏幕上不显示农历日期（用户 2026-12-09）。
 - 设置页「📅 Calendar」：搜城市（浏览器直接调 Open-Meteo geocoding，名字转成 ASCII）、°C/°F、24 小时、周起始、自动换画面、节日国家、中国节日。
 - 预览：`art/calendar-preview.png`、`art/calendar-today.png`（模拟器 `SIM_TIME=<UTC 秒>`，`SIM_NOWEATHER=1`）。设计稿：https://claude.ai/artifact/MzikzZmZS7Q1rsCF1oYTfx
+
+### 2 Claude 状态（v0.10.0 起，用 Wi-Fi 不用蓝牙）
+- 电脑上 Claude Code 的钩子（`tools/claude/desk-buddy-hook.py`）把每一步 POST 到板子 `/api/claude`：会话 id、事件、项目文件夹名、工具名。钩子 fork 到后台发送，不拖慢 Claude。
+- 装：`DESK_BUDDY=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/desk-buddy/host`；不给就用 desk-buddy.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-desk-buddy`），新开的会话生效（当前会话也实测生效）。
+- 屏幕：robot-eyes（`main/robot_eyes.c`，拷自 tomdiynew/robot-eyes 5d82f78）。Working = 四处看 + 工具名；Needs you! = 惊讶 + 橙框闪；Done = 开心（8 秒后眨眼）；5 分钟没动静 = 疑惑 "Quiet..."；10 分钟 = 睡。最多 4 个会话，显示最急的，右上 "+N"；长按 = 下一个会话。Claude 模式下有提示音（设置页可关）。
+
+### 4 待办 + 闹钟（v0.10.0 起）
+- 待办：20 条 × 46 字母（只能英文），NVS `todo`；设置页增删、勾选、上移、清除已完成。屏幕：模式 4「To-do」，也是日历的第 4 个画面；多于 7 条时长按翻页。
+- 闹钟：6 个，时间 + 星期（不选 = 一次性，响后自动关）+ 标签，NVS `alarms`。任何模式都检查；响铃时全屏铃铛 + 嘀嘀声（30 秒内渐响，最多 3 分钟），短按停、长按贪睡 5 分钟。圣诞歌在响铃时暂停（`main/beeper.c` 的 `g_audio_hold`）。设置页可测试、调音量（默认 60 %）。
+- 对时和天气现在所有模式都跑（闹钟要时间）。
+
+### 调试
+- `curl http://<板子>/api/log`：重启原因 + 上次启动的最后 3 KB 日志（RTC 内存，崩溃也不丢）+ 这次的日志。
 
 ## 模拟器（Mac 上看效果）
 
