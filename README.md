@@ -99,6 +99,14 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 
 v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + 动画）。注意：将来加经典蓝牙音箱（A2DP）可能超过 1.56 MB，那时要么改用 `-Os` 编译，要么缩小 song 分区（歌转低码率），分区表一改就得再插一次 USB。
 
+## 设置网页（v0.6.0 起）
+
+- 手机连同一个热点，打开 **http://desk-buddy.local**（mDNS；不行就用 IP，菜单模式下 `tools/push.sh info` 能看到）。页面在固件里（`main/www/index.html`），没有密码（只在局域网）。
+- 分页：圣诞（音量马上生效、循环、每遍停顿、再放一遍、开机直接进圣诞）、蓝牙音箱（名称、音量）、Claude / 日历（还没做）、系统（开机进入：主菜单或某个模式；切换模式；状态；重启）。
+- 设置存在 NVS `buddy`（`main/settings.c`）；接口 `GET/POST /api/settings`（`key=value&...`）、`POST /api/action?do=mode&m=N|replay|restart`。
+- 蓝牙模式下 Wi-Fi 关着，页面打不开：拔电再插回到菜单。
+- 功放：开机先关，没声音 1 秒后自动关（SD 拉低），有声音再开，静音时不沙沙。I2S 时钟用 APLL。
+
 ## 不插 USB 更新（Wi-Fi）
 
 板子开机连 Wi-Fi（`main/secrets.h` 里的网络依次试，不进 git），在局域网开一个小接口（`main/net.c`）。Mac 和板子在同一个网络时：
