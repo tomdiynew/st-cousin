@@ -224,6 +224,14 @@
   "updated": "2026-12-09"
  },
  {
+  "id": "p8-manual",
+  "phase": "7 闹钟 + 待办",
+  "title": "详细说明书（英/中/乌克兰语），每个功能带截图，放在 roms 分区 /m/*",
+  "status": "done",
+  "note": "v0.11.1；tools/manual_shots.sh + tools/push.sh manual；同时按用户要求删掉了中国农历和节日（v0.11.0）",
+  "updated": "2026-12-09"
+ },
+ {
   "id": "p6-amp",
   "phase": "6 收尾",
   "title": "MAX98357A 到货后切到 I2S 输出",

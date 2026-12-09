@@ -174,7 +174,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
   - **Weather**：5 天预报卡片 + 更新时间。
 - 时间：SNTP（pool.ntp.org）。时区不用设：Open-Meteo 返回城市的 `utc_offset_seconds`，存在 NVS `tzoff`，夏令时切换最多晚 30 分钟。没对上时间前显示 `--:--`。
 - 天气：Open-Meteo（免费、不用 key，HTTP），每 30 分钟；换城市后马上取（`main/cal_net.c`）。
-- 节日：按国家规则表（`main/cal_data.c`），默认 **意大利**（用户 2026-12-09），可选葡萄牙、西班牙、法国、德国、英国、美国、无；另可加中国节日（春节、元宵、清明、端午、中秋，靠农历表 `main/lunar_data.h` 1950–2098 计算，`tools/make_lunar.py`，与 lunardate 逐日核对 53,967 天全对）。屏幕上不显示农历日期（用户 2026-12-09）。
+- 节日：按国家规则表（`main/cal_data.c`），默认 **意大利**（用户 2026-12-09），可选葡萄牙、西班牙、法国、德国、英国、美国、无。中国农历和节日已删除（用户 2026-12-09，v0.11.0）。
 - 设置页「📅 Calendar」：搜城市（浏览器直接调 Open-Meteo geocoding，名字转成 ASCII）、°C/°F、24 小时、周起始、自动换画面、节日国家、中国节日。
 - 预览：`art/calendar-preview.png`、`art/calendar-today.png`（模拟器 `SIM_TIME=<UTC 秒>`，`SIM_NOWEATHER=1`）。设计稿：https://claude.ai/artifact/MzikzZmZS7Q1rsCF1oYTfx
 
@@ -239,3 +239,12 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 
 - 充电器至少 5 V 3 A（ESP32 ~0.5 A + 功放 ~0.8 A 峰值 + 灯带 1.2 A）。
 - 灯效：圣诞跟音乐跳彩虹、Claude 状态色（工作橙、等你红闪、完成绿）、音箱音量条、日历按天气配色。
+
+## 使用说明书（v0.11）
+
+设置页「📖 Manual」标签显示详细说明书（English / 中文 / Українська，跟浏览器语言，可切换），每个功能都有屏幕截图和设置页截图。
+说明书不在固件里，而在 `roms` 数据分区（256 KB）里，板子用 `/m/<文件名>` 提供（`main/manual.c`，html 以 gzip 存放）。
+
+- 文字：`manual/manual-{en,zh,uk}.html`（HTML 片段，图片写 `/m/<名>`）
+- 截图：`tools/manual_shots.sh` → `manual/img/`（屏幕来自模拟器 tools/sim，设置页截图用 headless Chrome 经本地代理加载本仓库的页面 + 板子的 API；需要板子在线，先在板子上放点示例待办/闹钟）
+- 打包上传：`tools/push.sh manual`（`tools/make_manual.py` → build/manual.bin → `/api/part/roms`），不用刷固件
