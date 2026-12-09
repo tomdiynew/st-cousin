@@ -21,6 +21,7 @@
 #include "modes.h"
 #include "mdns.h"
 #include "secrets.h"
+#include "cal_data.h"
 #include "settings.h"
 #include "wifi.h"
 #include "song.h"
@@ -197,9 +198,14 @@ static esp_err_t page_get(httpd_req_t* req)
 static esp_err_t settings_get(httpd_req_t* req)
 {
     const esp_app_desc_t* app = esp_app_get_description();
-    char                  m[512];
-    snprintf(m, sizeof m,
-             "{\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
+    char                  m[800];
+    int                   n = snprintf(m, sizeof m,
+             "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
+             "\"cal_lunar\":%d,\"cal_hol\":%d,\"cal_cn\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
+             g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week, g_set.cal_lunar,
+             g_set.cal_hol, g_set.cal_cn, g_set.cal_rot, (long)g_set.tz_off);
+    snprintf(m + n, sizeof m - n,
+             "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
              g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
@@ -211,9 +217,46 @@ static esp_err_t settings_get(httpd_req_t* req)
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 /* POST /api/settings, body "key=value&..." (any subset of the GET fields), saved to NVS at once */
+static void url_decode(char* s)
+{
+    char* o = s;
+    for (; *s; s++) {
+        if (*s == '+') {
+            *o++ = ' ';
+        } else if (*s == '%' && s[1] && s[2]) {
+            const char hex[3] = {s[1], s[2], 0};
+            *o++              = (char)strtol(hex, NULL, 16);
+            s += 2;
+        } else {
+            *o++ = *s;
+        }
+    }
+    *o = 0;
+}
+
+/* Form field `k` url-decoded into out[n]; keeps only characters `ok` accepts. false if absent or empty after it */
+static bool field(const char* body, const char* k, char* out, size_t n, int (*ok)(int))
+{
+    char v[96];
+    if (httpd_query_key_value(body, k, v, sizeof v) != ESP_OK) {
+        return false;
+    }
+    url_decode(v);
+    size_t o = 0;
+    for (const char* p = v; *p && o < n - 1; p++) {
+        if (ok(*p)) {
+            out[o++] = *p;
+        }
+    }
+    out[o] = 0;
+    return o > 0;
+}
+static int city_ch(int c) { return c >= 32 && c < 127 && c != '"' && c != '\\'; }  // screen font = ASCII
+static int coord_ch(int c) { return (c >= '0' && c <= '9') || c == '-' || c == '.'; }
+
 static esp_err_t settings_post(httpd_req_t* req)
 {
-    char body[256];
+    char body[512];
     const int n = req->content_len < (int)sizeof body - 1 ? req->content_len : (int)sizeof body - 1;
     int got = 0;
     while (got < n) {
@@ -237,6 +280,25 @@ static esp_err_t settings_post(httpd_req_t* req)
     }
     if (httpd_query_key_value(body, "xmas_gap", v, sizeof v) == ESP_OK) {
         g_set.xmas_gap = (uint8_t)clampi(atoi(v), 0, 60);
+    }
+    char city[sizeof g_set.city], lat[sizeof g_set.lat], lon[sizeof g_set.lon];
+    if (field(body, "city", city, sizeof city, city_ch) && field(body, "lat", lat, sizeof lat, coord_ch) &&
+        field(body, "lon", lon, sizeof lon, coord_ch)) {
+        strcpy(g_set.lat, lat);  // cal_net.c sees the new place and fetches its weather (and time zone)
+        strcpy(g_set.lon, lon);
+        strcpy(g_set.city, city);
+    }
+    static const struct {
+        const char* k;
+        uint8_t*    v;
+        int         max;
+    } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
+               {"cal_lunar", &g_set.cal_lunar, 1}, {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
+               {"cal_cn", &g_set.cal_cn, 1},     {"cal_rot", &g_set.cal_rot, 120}};
+    for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
+        if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
+            *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);
+        }
     }
     const esp_err_t err = settings_save();
     ESP_LOGI(TAG, "settings saved: boot %d, xmas vol %d loop %d gap %d", g_set.boot, g_set.xmas_vol,

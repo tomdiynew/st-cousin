@@ -79,7 +79,25 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </section>
 
 <section id="cal">
-  <div class="card"><h2>Calendar</h2><p class="hint" style="margin:0">Not built yet (plan: date, lunar calendar, weather).</p></div>
+  <div class="card"><h2>City (weather and time zone)</h2>
+    <div class="hint" style="margin-top:0;color:var(--txt)" id="c_now">…</div>
+    <div class="row" style="border-top:0"><input type="text" id="c_q" placeholder="Search a city, e.g. Milan" autocomplete="off" style="flex:1"><button class="btn gray" id="c_find" style="margin:0 0 0 8px;width:auto;padding:8px 14px">Search</button></div>
+    <div id="c_list"></div>
+    <p class="hint">Weather from Open-Meteo (free), every 30 min. The clock follows the city's time zone, summer time included.</p>
+  </div>
+  <div class="card"><h2>Display</h2>
+    <div class="row"><label>Temperature</label><select id="cal_unit"><option value="0">°C</option><option value="1">°F</option></select></div>
+    <div class="row"><label>24-hour clock</label><label class="sw"><input type="checkbox" id="cal_24h"><span></span></label></div>
+    <div class="row"><label>Week starts on</label><select id="cal_week"><option value="0">Monday</option><option value="1">Sunday</option></select></div>
+    <div class="row"><label>Chinese lunar date</label><label class="sw"><input type="checkbox" id="cal_lunar"><span></span></label></div>
+    <div class="row"><label>Change view by itself</label><select id="cal_rot"><option value="0">Off</option><option value="10">Every 10 s</option><option value="30">Every 30 s</option><option value="60">Every minute</option></select></div>
+    <p class="hint">Three views: Today, Month, 5-day weather. Long-press the button on the board for the next one.</p>
+  </div>
+  <div class="card"><h2>Holidays</h2>
+    <div class="row"><label>Country</label><select id="cal_hol"><option value="1">Italy</option><option value="2">Portugal</option><option value="3">Spain</option><option value="4">France</option><option value="5">Germany</option><option value="6">UK</option><option value="7">US</option><option value="0">None</option></select></div>
+    <div class="row"><label>Chinese festivals</label><label class="sw"><input type="checkbox" id="cal_cn"><span></span></label></div>
+    <p class="hint">Holidays get a red dot in the month view; the next one is counted down at the bottom.</p>
+  </div>
   <button class="btn gray" data-go="2">Switch to Calendar</button>
 </section>
 
@@ -130,6 +148,12 @@ function show(s){
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;
+  if(s.city!==undefined){
+    const tz=s.tz_off/3600;
+    $('c_now').innerHTML='<b>'+esc(s.city)+'</b> ('+s.lat+', '+s.lon+'), UTC'+(tz>=0?'+':'')+tz;
+    ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).value=s[k]);
+    ['cal_24h','cal_lunar','cal_cn'].forEach(k=>$(k).checked=!!s[k]);
+  }
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
   $('info').innerHTML=[['Firmware','v'+s.version],['IP',s.ip],['Uptime',h+' h '+m+' min'],['Free memory',Math.round(s.free_heap/1024)+' KB']]
@@ -155,6 +179,28 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(m==S.mode){toast('Already in '+MODES[m]);return}
   act('do=mode&m='+m,'Switching to '+MODES[m]+'…');setTimeout(load,6000)});
 load();setInterval(load,10000);
+
+/* ---- Calendar ---- */
+['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.value}));
+['cal_24h','cal_lunar','cal_cn'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.checked?1:0}));
+const ascii=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'').replace(/["\\]/g,'').trim();
+async function findCity(){
+  const q=$('c_q').value.trim();if(!q)return;
+  $('c_list').innerHTML='<p class="hint">Searching…</p>';
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name='+encodeURIComponent(q));
+    const j=await r.json(),res=(j.results||[]).filter(c=>ascii(c.name));
+    if(!res.length){$('c_list').innerHTML='<p class="hint">No city found.</p>';return}
+    $('c_list').innerHTML='';
+    res.forEach(c=>{
+      const b=document.createElement('button');b.className='btn gray';b.style.textAlign='left';
+      b.textContent=[c.name,c.admin1,c.country].filter(Boolean).join(', ');
+      b.onclick=()=>{save({city:ascii(c.name).slice(0,39),lat:c.latitude.toFixed(4),lon:c.longitude.toFixed(4)});
+        $('c_list').innerHTML='';$('c_q').value='';toast('Weather for '+c.name+' in a few seconds')};
+      $('c_list').appendChild(b)});
+  }catch(e){$('c_list').innerHTML='<p class="hint">Search needs the internet (it does not work on the setup hotspot).</p>'}
+}
+$('c_find').onclick=findCity;$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
 
 /* ---- Wi-Fi ---- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -153,6 +153,27 @@ esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v)
 }
 esp_err_t nvs_get_str(nvs_handle_t h, const char* key, char* v, size_t* n) { return ESP_ERR_NOT_FOUND; }
 esp_err_t nvs_set_str(nvs_handle_t h, const char* key, const char* v) { return ESP_OK; }
+esp_err_t nvs_get_i32(nvs_handle_t h, const char* key, int32_t* v) { return ESP_ERR_NOT_FOUND; }
+esp_err_t nvs_set_i32(nvs_handle_t h, const char* key, int32_t v) { return ESP_OK; }
+
+/* calendar: SIM_TIME = UTC seconds (unset = not synced), SIM_NOWEATHER = no forecast; fixed sample forecast */
+#include "cal_net.h"
+void cal_net_start(void) {}
+bool cal_time_now(time_t* utc)
+{
+    *utc = getenv("SIM_TIME") ? (time_t)atoll(getenv("SIM_TIME")) : 0;
+    return *utc > 0;
+}
+bool cal_weather_get(cal_weather_t* w)
+{
+    static const cal_weather_t sample = {true, 1796842800, 14.3f, 61, {61, 3, 2, 0, 95},
+                                         {15.2f, 14, 15.4f, 16.2f, 17}, {9.1f, 8, 7.6f, 7, 8.2f}, {70, 30, 10, 0, 45}};
+    *w = sample;
+    if (getenv("SIM_NOWEATHER")) {
+        w->ok = false;
+    }
+    return w->ok;
+}
 esp_err_t nvs_erase_key(nvs_handle_t h, const char* key) { return ESP_OK; }
 esp_err_t nvs_commit(nvs_handle_t h) { return ESP_OK; }
 void      nvs_close(nvs_handle_t h) {}

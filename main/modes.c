@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "esp_log.h"
+#include "calendar.h"
 #include "dance.h"
 #include "gfx.h"
 #include "screen.h"
@@ -61,10 +62,9 @@ static void    xmas_render(int64_t now, uint16_t* strip, int y0, int y1)
 #define PH(n)                                                                                                     \
     static void ph_render_##n(int64_t now, uint16_t* s, int y0, int y1) { placeholder(n, now, s, y0, y1); }
 PH(1)
-PH(2)
 
 const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay},
     [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_1, ph_long},
-    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_2, ph_long},
+    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), calendar_start, calendar_render, calendar_long},
 };

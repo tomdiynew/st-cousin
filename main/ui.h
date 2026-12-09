@@ -25,6 +25,7 @@ extern const ui_font_t ui_font_m;  // 20 px: list items, messages
 extern const ui_font_t ui_font_l;  // 30 px: titles
 extern const ui_font_t ui_font_lb; // 30 px bold: counter with many digits
 extern const ui_font_t ui_font_xl; // 40 px bold: merit counter
+extern const ui_font_t ui_font_clock; // 60 px bold digits and ":" only (calendar clock)
 
 #define UI_SWAP16(v)    ((uint16_t)(((v) >> 8) | ((v) << 8)))
 #define UI_RGB(r, g, b) UI_SWAP16((uint16_t)((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | ((b) >> 3)))

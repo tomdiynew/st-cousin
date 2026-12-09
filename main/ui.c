@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "screen.h"
+#include "font_clock_data.h"
 #include "font_ui_data.h"
 #include "ui.h"
 

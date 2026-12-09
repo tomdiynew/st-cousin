@@ -1,11 +1,26 @@
 /* See settings.h */
 #include "settings.h"
 
+#include <string.h>
+
 #include "nvs.h"
 
 settings_t g_set = {
     .boot = SET_BOOT_MENU, .xmas_vol = 30, .xmas_loop = 1, .xmas_gap = 1,
+    .city = "Lisbon", .lat = "38.7167", .lon = "-9.1333",
+    .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_lunar = 1, .cal_hol = 1 /* Italy */, .cal_cn = 1, .cal_rot = 0,
+    .tz_off = 0,
 };
+
+static void get_str(nvs_handle_t h, const char* k, char* v, size_t n)
+{
+    size_t len = n;
+    char   tmp[48];
+    if (len <= sizeof tmp && nvs_get_str(h, k, tmp, &len) == ESP_OK) {
+        memcpy(v, tmp, len);
+        v[n - 1] = 0;
+    }
+}
 
 static void get_u8(nvs_handle_t h, const char* k, uint8_t* v) { nvs_get_u8(h, k, v); }
 
@@ -19,6 +34,17 @@ void settings_load(void)
     get_u8(h, "xvol", &g_set.xmas_vol);
     get_u8(h, "xloop", &g_set.xmas_loop);
     get_u8(h, "xgap", &g_set.xmas_gap);
+    get_str(h, "city", g_set.city, sizeof g_set.city);
+    get_str(h, "lat", g_set.lat, sizeof g_set.lat);
+    get_str(h, "lon", g_set.lon, sizeof g_set.lon);
+    get_u8(h, "cunit", &g_set.cal_unit);
+    get_u8(h, "c24", &g_set.cal_24h);
+    get_u8(h, "cweek", &g_set.cal_week);
+    get_u8(h, "clunar", &g_set.cal_lunar);
+    get_u8(h, "chol", &g_set.cal_hol);
+    get_u8(h, "ccn", &g_set.cal_cn);
+    get_u8(h, "crot", &g_set.cal_rot);
+    nvs_get_i32(h, "tzoff", &g_set.tz_off);
     nvs_close(h);
 }
 
@@ -33,6 +59,17 @@ esp_err_t settings_save(void)
     nvs_set_u8(h, "xvol", g_set.xmas_vol);
     nvs_set_u8(h, "xloop", g_set.xmas_loop);
     nvs_set_u8(h, "xgap", g_set.xmas_gap);
+    nvs_set_str(h, "city", g_set.city);
+    nvs_set_str(h, "lat", g_set.lat);
+    nvs_set_str(h, "lon", g_set.lon);
+    nvs_set_u8(h, "cunit", g_set.cal_unit);
+    nvs_set_u8(h, "c24", g_set.cal_24h);
+    nvs_set_u8(h, "cweek", g_set.cal_week);
+    nvs_set_u8(h, "clunar", g_set.cal_lunar);
+    nvs_set_u8(h, "chol", g_set.cal_hol);
+    nvs_set_u8(h, "ccn", g_set.cal_cn);
+    nvs_set_u8(h, "crot", g_set.cal_rot);
+    nvs_set_i32(h, "tzoff", g_set.tz_off);
     err = nvs_commit(h);
     nvs_close(h);
     return err;

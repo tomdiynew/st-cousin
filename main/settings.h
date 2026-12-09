@@ -12,6 +12,17 @@ typedef struct {
     uint8_t xmas_vol;      // 0..100 %, live
     uint8_t xmas_loop;     // 1 = repeat the song, 0 = once (long press / web page: play again)
     uint8_t xmas_gap;      // seconds of silence between repeats
+    /* calendar (mode 3) */
+    char    city[40];      // ASCII name shown on screen
+    char    lat[12], lon[12];  // decimal degrees as text (sent to Open-Meteo as is)
+    uint8_t cal_unit;      // 0 = Celsius, 1 = Fahrenheit
+    uint8_t cal_24h;       // 1 = 24-hour clock
+    uint8_t cal_week;      // first day of the week: 0 = Monday, 1 = Sunday
+    uint8_t cal_lunar;     // 1 = show the Chinese lunar date and solar term
+    uint8_t cal_hol;       // holiday country, CAL_HOL_* (cal_data.h)
+    uint8_t cal_cn;        // 1 = also the Chinese festivals
+    uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press
+    int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;
 
 extern settings_t g_set;
