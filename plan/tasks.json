@@ -8,6 +8,8 @@
 {"id": "p1-pages", "phase": "1 骨架", "title": "四个模式的占位页 + 主菜单", "status": "done", "note": "游戏机模式已删除（2026-12-09）；界面全英文", "updated": "2026-12-09"},
 {"id": "p1-flash", "phase": "1 骨架", "title": "烧录 + 实机验证（屏幕亮、按键能切）", "status": "doing", "note": "已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线", "updated": "2026-12-04"},
 {"id": "p1-ota", "phase": "1 骨架", "title": "Wi-Fi 更新：不插 USB 刷固件、换歌（tools/push.sh）", "status": "done", "note": "两个程序槽 + 3 分钟内连不上 Wi-Fi 自动回退；v0.2.0 USB 刷一次后，v0.2.1 / v0.3.0 都通过 Wi-Fi 刷入", "updated": "2026-12-09"},
+{"id": "p1-web", "phase": "1 骨架", "title": "手机设置网页 desk-buddy.local（分页：圣诞、Claude、日历、Wi-Fi、系统）", "status": "done", "note": "v0.6.0–v0.8.0：音量/循环/开机进入/切换模式", "updated": "2026-12-09"},
+{"id": "p1-wifi", "phase": "1 骨架", "title": "Wi-Fi 配网：记住 5 个网络，连不上开热点 st-cousin + 二维码 + 自动弹出设置页", "status": "doing", "note": "v0.8.0 已刷：扫描、加网络（失败自动回原网络，实测 12 s）已测；手机连热点弹页待用户实测；屏幕二维码待接屏", "updated": "2026-12-09"},
 {"id": "p7-sim", "phase": "1 骨架", "title": "Mac 模拟器：跑真实固件代码，录运行效果", "status": "done", "note": "tools/sim（ESP-IDF 替身）；art/sim-demo.gif：上电圣诞 → 菜单 → 日历 → 回圣诞", "updated": "2026-12-09"},
 {"id": "p2-dance", "phase": "2 圣诞", "title": "移植跳舞动画（吉他、Claude 小人、6 种语言问候）", "status": "done", "note": "从 esp32-c3-eyes 移植（吉他、Claude 小人、5 种语言问候，界面全英文），约 21 fps", "updated": "2026-12-09"},
 {"id": "p2-mp3", "phase": "2 圣诞", "title": "MP3 播放（Helix），歌曲放在独立分区", "status": "done", "note": "Helix 解码 song 分区的 MP3（16 kHz 单声道），循环播放", "updated": "2026-12-09"},
