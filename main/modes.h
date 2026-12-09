@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 /* One mode runs per boot (no PSRAM: Classic BT, BLE and Wi-Fi never run together). Switching = NVS + restart. */
-typedef enum { MODE_XMAS, MODE_SPEAKER, MODE_CLAUDE, MODE_CAL, MODE_GAME, MODE_COUNT } buddy_mode_t;
+typedef enum { MODE_XMAS, MODE_SPEAKER, MODE_CLAUDE, MODE_CAL, MODE_COUNT } buddy_mode_t;
 
 typedef struct {
     const char* name;                                       // ASCII, for the log

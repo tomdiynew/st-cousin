@@ -3,7 +3,6 @@
 #   tools/push.sh info              version, mode, slot, free heap, IP
 #   tools/push.sh fw                build and upload new firmware (OTA, rolls back if it does not get online)
 #   tools/push.sh song file.mp3     MP3 into the "song" partition (max 576 KB)
-#   tools/push.sh rom game.nes      NES ROM into the "roms" partition (max 256 KB)
 # The board is found by its MAC (DHCP address); HOST=10.188.253.123 skips the search.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -45,9 +44,5 @@ case "${1:-}" in
   song)
     [ -f "${2:-}" ] || { echo "usage: $0 song file.mp3"; exit 1; }
     post "$2" /api/part/song ;;
-  rom)
-    [ -f "${2:-}" ] || { echo "usage: $0 rom game.nes"; exit 1; }
-    head -c 4 "$2" | grep -q "NES" || { echo "not an iNES file"; exit 1; }
-    post "$2" /api/part/roms ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

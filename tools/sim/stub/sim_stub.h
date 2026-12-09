@@ -1,4 +1,4 @@
-/* Host stand-ins for the ESP-IDF / FreeRTOS APIs the firmware uses (tools/sim). Only what main.c, game.c and
+/* Host stand-ins for the ESP-IDF / FreeRTOS APIs the firmware uses (tools/sim). Only what main.c and
  * modes.c need; behaviour lives in tools/sim/sim.c. */
 #pragma once
 #include <assert.h>
@@ -39,18 +39,6 @@ typedef struct {
 } esp_timer_create_args_t;
 esp_err_t esp_timer_create(const esp_timer_create_args_t* a, esp_timer_handle_t* out);
 esp_err_t esp_timer_start_periodic(esp_timer_handle_t t, uint64_t period_us);
-
-/* partitions: only the "roms" lookup, served from the file in $SIM_ROM */
-#define ESP_PARTITION_TYPE_DATA 1
-#define ESP_PARTITION_MMAP_DATA 0
-typedef struct {
-    uint32_t    address, size;
-    const char* label;
-} esp_partition_t;
-typedef uint32_t             esp_partition_mmap_handle_t;
-const esp_partition_t* esp_partition_find_first(int type, int subtype, const char* label);
-esp_err_t esp_partition_mmap(const esp_partition_t* p, size_t off, size_t size, int memory, const void** out,
-                             esp_partition_mmap_handle_t* h);
 
 /* FreeRTOS */
 typedef int          BaseType_t;

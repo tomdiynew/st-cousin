@@ -5,7 +5,6 @@
 
 #include "esp_log.h"
 #include "dance.h"
-#include "game.h"
 #include "gfx.h"
 #include "screen.h"
 #include "song.h"
@@ -70,5 +69,4 @@ const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_SPEAKER] = {"speaker", "BT Speaker", UI_RGB(40, 110, 230), NULL, ph_render_1, ph_long},
     [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
     [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
-    [MODE_GAME]    = {"game", "NES Games", UI_RGB(230, 160, 20), game_start, game_render, game_press_start},
 };

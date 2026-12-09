@@ -7,8 +7,6 @@ main/song.mp3
 sdkconfig
 dependencies.lock
 
-# user ROMs (never commit)
-*.nes
 .cache/
 *.mp3
 .admin_token

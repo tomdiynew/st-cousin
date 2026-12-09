@@ -173,11 +173,11 @@ static esp_err_t part_post(httpd_req_t* req)
     }
     const char*            label = req->uri + strlen("/api/part/");
     const esp_partition_t* p     = NULL;
-    if (!strcmp(label, "song") || !strcmp(label, "roms")) {
+    if (!strcmp(label, "song")) {
         p = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, label);
     }
     if (!p) {
-        return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such partition (song, roms)");
+        return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such partition (song)");
     }
     if (req->content_len <= 0 || req->content_len > p->size) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "empty or larger than the partition");

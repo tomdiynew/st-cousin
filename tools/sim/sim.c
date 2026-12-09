@@ -1,12 +1,12 @@
 /*
- * Desk-buddy simulator: runs the real firmware (main/main.c, modes.c, game.c, the nofrendo emulator, ui/gfx)
+ * Desk-buddy simulator: runs the real firmware (main/main.c, modes.c, dance.c, ui/gfx)
  * on the Mac. Only the ESP-IDF layer is replaced (tools/sim/stub): the LCD writes into a 280x240 picture, the key
  * comes from a script, NVS mode comes from the environment and esp_restart() starts this program again in the
  * chosen mode (as the board does).
  *
  *   tools/sim/build.sh                       # -> build/sim/sim
- *   SIM_ROM=game.nes build/sim/sim OUTDIR MODE SCRIPT END_MS [FPS]
- *     MODE    first mode, 1..5 (the firmware itself always powers on in 1)
+ *   build/sim/sim OUTDIR MODE SCRIPT END_MS [FPS]
+ *     MODE    first mode, 1..4 (the firmware itself always powers on in 1)
  *     SCRIPT  key presses on one timeline over all restarts, e.g. "3000:short,3400:short,20000:long"
  *             (short / double / long)
  *     END_MS  stop at this time; frames OUTDIR/f_00000.ppm ... at FPS (default 15)
@@ -132,26 +132,6 @@ esp_err_t esp_timer_start_periodic(esp_timer_handle_t t, uint64_t period_us)
 }
 
 /* ------------------------------------------------------------------ flash ---------------------------------- */
-
-const esp_partition_t* esp_partition_find_first(int type, int subtype, const char* label)
-{
-    static esp_partition_t roms = {0x360000, 0xA0000, "roms"};
-    return strcmp(label, "roms") == 0 ? &roms : NULL;
-}
-esp_err_t esp_partition_mmap(const esp_partition_t* p, size_t off, size_t size, int memory, const void** out,
-                             esp_partition_mmap_handle_t* h)
-{
-    uint8_t* buf = malloc(size);
-    memset(buf, 0xFF, size);  // erased flash
-    const char* path = getenv("SIM_ROM");
-    FILE*       f    = path ? fopen(path, "rb") : NULL;
-    if (f) {
-        fread(buf, 1, size, f);
-        fclose(f);
-    }
-    *out = buf;
-    return ESP_OK;
-}
 
 esp_err_t nvs_flash_init(void) { return ESP_OK; }
 esp_err_t nvs_flash_erase(void) { return ESP_OK; }
@@ -299,7 +279,7 @@ static void parse_script(const char* s)
 int main(int argc, char** argv)
 {
     if (argc < 5) {
-        fprintf(stderr, "usage: SIM_ROM=game.nes %s OUTDIR MODE(1-5) SCRIPT END_MS [FPS]\n", argv[0]);
+        fprintf(stderr, "usage: %s OUTDIR MODE(1-4) SCRIPT END_MS [FPS]\n", argv[0]);
         return 1;
     }
     s_argv   = argv;

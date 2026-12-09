@@ -1,6 +1,6 @@
 # ESP32-WROOM-32, 4 MB. Two program slots for updates over Wi-Fi (tools/push.sh fw), rollback if the new one
-# does not get online. "song" holds a raw MP3, "roms" the user's own NES ROM (never committed); both can also be
-# replaced over Wi-Fi (tools/push.sh song / rom) or over USB (tools/flash_song.sh / flash_rom.sh).
+# does not get online. "song" holds a raw MP3 (tools/push.sh song over Wi-Fi, or tools/flash_song.sh over USB).
+# "roms" is unused (was the NES game, removed 2026-12-09) and kept so the table on the board stays the same.
 # Name,   Type, SubType,  Offset,   Size
 nvs,      data, nvs,      0x9000,   0x4000,
 otadata,  data, ota,      0xd000,   0x2000,

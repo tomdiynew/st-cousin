@@ -1,7 +1,7 @@
 # esp32-desk-buddy（桌面小伙伴）
 
 经典 ESP32（ESP32-WROOM-32，`a4:cf:12:81:71:04`）+ 1.5" 240×280 屏（FPC-1502401 / GC9306，和 C3 眼睛板同一块）+ 功放（首选 MAX98357A I2S 模块，备选手上的 HAA8002D）。
-**一个按键**（板载 BOOT 键）在五个模式之间切换。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库：
+**一个按键**（板载 BOOT 键）在四个模式之间切换。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库：
 
 
 | 模式 | 内容 | 用到的无线 |
@@ -10,19 +10,17 @@
 | 2 蓝牙音箱 | 手机配对后放歌（A2DP），屏幕显示连接状态、歌名、音量、音量条 | 经典蓝牙 |
 | 3 Claude | 笔记本上 Claude Code 的状态（思考 / 读写文件 / 跑命令 / 等你确认 / 完成）→ 不同表情 | 低功耗蓝牙（BLE） |
 | 4 日历 | 时间、日期、星期、农历（数字）、天气和三天预报；长按翻月历 | Wi-Fi |
-| 5 游戏机 | NES 模拟器（nofrendo），运行你自己的 ROM（`roms` 分区）；手柄按键还没定，暂时长按 = START | 全关 |
 
-状态：**开发中**。v0.3.0（2026-12-09）：模式 1 圣诞（动画 + 歌）、主菜单、5 游戏机、Wi-Fi 更新；2–4 还是占位页。
+状态：**开发中**。v0.3.0（2026-12-09）：模式 1 圣诞（动画 + 歌）、主菜单、Wi-Fi 更新；2–4 还是占位页。NES 游戏机模式已删除（用户 2026-12-09）。
 
 > 计划 + 直观接线图（ESP32 俯视图，30/38 针可切换）合在一页：https://claude.ai/artifact/CZ5vSQoKKWe132yH6BduR6（源：`plan/` + `docs/wiring.html`）
 
 ## 按键（只有一个：BOOT = GPIO0）
 
 - **上电**：直接进入模式 1 圣诞（跳舞的圣诞老人 + Feliz Navidad）。（测试阶段的设定，2026-12-09）
-- **短按**：打开主菜单（五个模式的列表，当前模式标 now）。菜单里短按 = 下一项，长按 = 进入；进入当前模式 = 关闭菜单。
+- **短按**：打开主菜单（四个模式的列表，当前模式标 now）。菜单里短按 = 下一项，长按 = 进入；进入当前模式 = 关闭菜单。
 - **长按 ≥ 1 s**（菜单外）：模式内操作
-  - 5 游戏机：START
-  - 其他模式以后再定（2 蓝牙音箱：重新配对；3 Claude：清除提醒；4 日历：今天 ⇄ 月历）
+  - 以后再定（2 蓝牙音箱：重新配对；3 Claude：清除提醒；4 日历：今天 ⇄ 月历）
 - 进入别的模式 = 把它写进 NVS（键 `once`，只管下一次启动）后**重启**（约 1.5 s）。原因：WROOM-32 没有 PSRAM（只有 520 KB 内存），经典蓝牙、BLE、Wi-Fi 不能同时常驻，每次只启动当前模式需要的那一个，最稳。断电再上电又回到圣诞。
 - 外壳上想要一个大按钮：并联在 GPIO0 和 GND 之间即可（或接 GPIO32，见下）。
 - 注意：按住 BOOT 再上电/复位 = 进入烧录模式，这是正常的。
@@ -97,9 +95,9 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 | ota_0 | 0x10000 | 1.56 MB | 程序槽 A |
 | ota_1 | 0x1A0000 | 1.56 MB | 程序槽 B |
 | song | 0x330000 | 576 KB | MP3 原样写入（先整区擦除；换歌不用重新编译；现在是 Feliz Navidad 520 KB，16 kHz 单声道） |
-| roms | 0x3C0000 | 256 KB | 模式 5 的 NES ROM（不进 git；超级玛莉 40 KB） |
+| roms | 0x3C0000 | 256 KB | 空着（原来放 NES ROM，游戏已删除；保留是为了不用再插 USB 改分区表） |
 
-v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + NES）。注意：将来加经典蓝牙音箱（A2DP）可能超过 1.56 MB，那时要么改用 `-Os` 编译，要么缩小 song 分区（歌转低码率），分区表一改就得再插一次 USB。
+v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + 动画）。注意：将来加经典蓝牙音箱（A2DP）可能超过 1.56 MB，那时要么改用 `-Os` 编译，要么缩小 song 分区（歌转低码率），分区表一改就得再插一次 USB。
 
 ## 不插 USB 更新（Wi-Fi）
 
@@ -109,13 +107,12 @@ v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + NES）。注意：将来加经典
 tools/push.sh info              # 版本、模式、程序槽、剩余内存、IP
 tools/push.sh fw                # 编译并通过 Wi-Fi 刷固件
 tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
-tools/push.sh rom 游戏.nes      # 换 ROM（≤ 256 KB）
 ```
 
 - 板子靠 MAC 地址 a4:cf:12:81:71:04 自动找（DHCP 地址会变），找到后存在 `.board_ip`；也可以 `HOST=10.188.253.123 tools/push.sh …`。
 - 写入要令牌：`.admin_token`（不进 git，编进 `secrets.h` 的 `ADMIN_TOKEN`）。
 - 新固件启动后要在 Wi-Fi 上待满 15 秒才算确认；3 分钟内没连上就自动退回上一个版本。
-- USB 只在改分区表或板子救不回来时才需要：`idf.py -p /dev/cu.usbserial-0001 -b 460800 flash`，歌和 ROM 也可以用 `tools/flash_song.sh`、`tools/flash_rom.sh`。
+- USB 只在改分区表或板子救不回来时才需要：`idf.py -p /dev/cu.usbserial-0001 -b 460800 flash`，歌也可以用 `tools/flash_song.sh`。
 - 2026-12-09 改分区前的整片备份：`/Volumes/SSD1G/download/esp32-backup/desk-buddy-full-flash-20261209.bin`（sha256 aba006a8…）。
 
 ## 各模式怎么实现
@@ -176,22 +173,13 @@ tools/push.sh rom 游戏.nes      # 换 ROM（≤ 256 KB）
 ```
 - 长按：月历（当月格子，今天高亮，周末红色）。
 
-## 模式 5 游戏机（NES）
-
-- 模拟器：nofrendo（GPL-2.0，Matthew Conte），取自 espressif/esp32-nesemu 693e378，放在 `components/nofrendo/`。改了四处（都标了 `desk-buddy`）：帧缓冲按 240 行 + 8 像素边距分配（原移植没分配，会写坏内存）、两帧之间让出 CPU（看门狗）、bitmap.c 指针对齐用 uintptr_t（板子上不变，模拟器在 64 位 Mac 上才不崩）。OS 层在 `main/game.c`。
-- 模拟器在核 1 跑满 60 帧/秒；屏幕照常 30 fps 从帧缓冲取图（256×224 居中，左右各 12 像素黑边），所以切换模式的浮层照样能用。
-- ROM：只用你自己的卡带文件，写到 `roms` 分区：`tools/push.sh rom /Volumes/SSD1G/relax/game/roms/nes/超级玛莉.nes`（≤ 256 KB，mapper 0/1/2/3/4 等常见的都行）。`*.nes` 在 .gitignore 里。
-- 按键：还没接手柄。现在长按 = 按一下 START（开始 / 暂停）。注意：SMB 自带的演示（标题画面停十几秒后马里奥自己跑）正在放时按 START 只会回到标题画面，要在标题画面再长按一次才开局。方向键 + A/B 等决定用 PCF8574 扩展的轻触键或别的方案后再加（`osd_getinput()`）。
-- 声音：暂无（等功放）。nofrendo 的 APU 输出 22 kHz 16 位，以后接到 MAX98357A。
-
 ## 模拟器（Mac 上看效果）
 
-`tools/sim/` 在 Mac 上跑**真实固件代码**（main.c、modes.c、game.c、nofrendo、ui/gfx 原样编译），只把 ESP-IDF 换成替身（`tools/sim/stub/`）：屏幕写到 280×240 图片，按键来自脚本，`esp_restart()` 会按 NVS 里存的模式重新启动程序，和板子一样（没有声音和网络）。
+`tools/sim/` 在 Mac 上跑**真实固件代码**（main.c、modes.c、dance.c、ui/gfx 原样编译），只把 ESP-IDF 换成替身（`tools/sim/stub/`）：屏幕写到 280×240 图片，按键来自脚本，`esp_restart()` 会按 NVS 里存的模式重新启动程序，和板子一样（没有声音和网络）。
 
 - `tools/sim/build.sh` → `build/sim/sim`
-- `SIM_ROM=game.nes build/sim/sim 输出目录 起始模式 "3000:short,11000:long" 结束毫秒 [fps]` → 每帧一个 ppm
-- `tools/sim/run_demo.sh /Volumes/SSD1G/relax/game/roms/nes/超级玛莉.nes` 录一段完整流程 → `art/sim-demo.mp4`、`art/sim-demo.gif`（关键帧 `art/sim-sheet.png`）：开机模式 1 → 短按 4 次切到 5 → 重启 → 标题画面长按开局 → 暂停 / 继续 → 短按出切换框 → 长按取消。
-- 模拟器里 NES 同样是 60 帧/秒，屏幕约 28 fps（板子实测 30）。
+- `build/sim/sim 输出目录 起始模式 "3000:short,11000:long" 结束毫秒 [fps]` → 每帧一个 ppm
+- `tools/sim/run_demo.sh` 录一段完整流程 → `art/sim-demo.mp4`、`art/sim-demo.gif`（关键帧 `art/sim-sheet.png`）：上电圣诞 → 短按出菜单 → 走到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。
 
 ![模拟器](art/sim-demo.gif)
 

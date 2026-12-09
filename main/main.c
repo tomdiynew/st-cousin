@@ -1,11 +1,11 @@
 /*
- * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), five modes (README).
+ * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), four modes (README).
  *
  *  - Power on: always mode 1 (Christmas: dancing Santa + the song).
  *  - Short press: the main menu (list of the modes). In the menu a short press moves to the next mode, a long press
  *    opens it: the choice is stored in NVS for the next boot only and the chip restarts into it (one radio stack
  *    per boot, no PSRAM). Opening the running mode just closes the menu.
- *  - Long press outside the menu: the mode's own action (game: START).
+ *  - Long press outside the menu: the mode's own action (none yet).
  *
  * Frames are composed strip by strip into two DMA buffers (same scheme as esp32-c3-eyes).
  */
@@ -87,8 +87,8 @@ static void restart_into(int m)
 }
 
 /* Main menu: one row per mode over the dimmed running mode */
-#define MENU_Y0  44
 #define MENU_ROW 34
+#define MENU_Y0  (44 + (H - 36 - 44 - MODE_COUNT * MENU_ROW) / 2)  // rows centred between title and hint
 static void menu_render(uint16_t* strip, int y0, int y1)
 {
     ui_dim_rrect(0, 0, W, H, 0, strip, y0, y1);
