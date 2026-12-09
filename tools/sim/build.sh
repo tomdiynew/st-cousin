@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the desk-buddy simulator (tools/sim/sim.c) -> build/sim/sim
+# Build the st-cousin simulator (tools/sim/sim.c) -> build/sim/sim
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p build/sim

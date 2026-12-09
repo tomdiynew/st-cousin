@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Claude Code hook -> desk buddy (ESP32 on the same Wi-Fi). Installed by tools/claude/install.sh.
+"""Claude Code hook -> st-cousin (ESP32 on the same Wi-Fi). Installed by tools/claude/install.sh.
 
 Reads the hook's JSON on stdin and POSTs session id, event, project (folder name), tool and notification type to
 the board's /api/claude. Never blocks Claude: the request runs in a detached child (2 s timeout) and the hook
 itself exits 0 at once.
 
-Where the board is: $DESK_BUDDY if set, else the address that worked last time (~/.config/desk-buddy/host),
-else desk-buddy.local (mDNS; the address it resolves to is then remembered).
+Where the board is: $ST_COUSIN if set, else the address that worked last time (~/.config/st-cousin/host),
+else st-cousin.local (mDNS; the address it resolves to is then remembered).
 """
 import json
 import os
@@ -15,7 +15,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-CACHE = os.path.expanduser("~/.config/desk-buddy/host")
+CACHE = os.path.expanduser("~/.config/st-cousin/host")
 
 
 def post(host, data):
@@ -40,15 +40,15 @@ def main():
         return
     os.setsid()
     data = urllib.parse.urlencode(form).encode()
-    if os.environ.get("DESK_BUDDY"):
-        hosts = [os.environ["DESK_BUDDY"]]
+    if os.environ.get("ST_COUSIN"):
+        hosts = [os.environ["ST_COUSIN"]]
     else:
         hosts = []
         try:
             hosts.append(open(CACHE).read().strip())
         except OSError:
             pass
-        hosts.append("desk-buddy.local")
+        hosts.append("st-cousin.local")
     for h in hosts:
         if not h:
             continue

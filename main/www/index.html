@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14161c">
-<title>Desk Buddy</title>
+<title>st-cousin</title>
 <style>
 :root{--bg:#0e1016;--card:#1a1d26;--line:#2a2e3a;--txt:#eceef2;--dim:#8d93a0;--acc:#e0453a}
 *{box-sizing:border-box}
@@ -64,7 +64,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </style>
 </head>
 <body>
-<header><span id="dot"></span><h1>Desk Buddy</h1><span id="now" class="hint"></span></header>
+<header><span id="dot"></span><h1>st-cousin</h1><span id="now" class="hint"></span></header>
 <nav id="tabs">
   <button data-t="xmas" class="sel">🎄 Christmas</button>
   <button data-t="claude">🤖 Claude</button>
@@ -346,7 +346,7 @@ let W={},wPoll=null;
 function wShow(w){
   W=w;
   $('w_apname').textContent=w.ap_ssid;
-  $('w_now').innerHTML=(w.connected?'Connected to <b>'+esc(w.connected)+'</b>, address '+w.ip+' (or desk-buddy.local)':'Not connected to Wi-Fi')+
+  $('w_now').innerHTML=(w.connected?'Connected to <b>'+esc(w.connected)+'</b>, address '+w.ip+' (or st-cousin.local)':'Not connected to Wi-Fi')+
     (w.ap?'<br>Setup hotspot <b>'+esc(w.ap_ssid)+'</b> is on ('+w.ap_clients+' device(s) joined)':'');
   $('w_saved').innerHTML=w.saved.length?w.saved.map((n,i)=>'<div class="row"><label>'+(i+1)+'. '+esc(n)+(n==w.connected?' ✅':'')+
     '</label><button class="btn gray" style="width:auto;margin:0;padding:6px 12px" data-forget="'+esc(n)+'">Delete</button></div>').join(''):'<p class="hint" style="margin:0">None yet</p>';
@@ -354,7 +354,7 @@ function wShow(w){
     if(confirm('Delete '+b.dataset.forget+'?'))wPost('/api/wifi/forget',{ssid:b.dataset.forget}).then(wShow)});
   const a=w.add||{};
   if(a.state=='trying')$('w_msg').textContent='Connecting to '+a.ssid+' … (up to 20 s)';
-  else if(a.state=='ok')$('w_msg').innerHTML='✅ Connected to <b>'+esc(a.ssid)+'</b> and saved. Switch your phone to that network too, then open <b>desk-buddy.local</b> (or '+w.ip+').';
+  else if(a.state=='ok')$('w_msg').innerHTML='✅ Connected to <b>'+esc(a.ssid)+'</b> and saved. Switch your phone to that network too, then open <b>st-cousin.local</b> (or '+w.ip+').';
   else if(a.state=='failed')$('w_msg').innerHTML='❌ Could not connect to <b>'+esc(a.ssid)+'</b> (wrong password or weak signal); back on the previous network.';
   if(a.state!='trying'&&wPoll){clearInterval(wPoll);wPoll=null}
 }

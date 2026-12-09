@@ -1,4 +1,4 @@
-menu "Desk buddy"
+menu "st-cousin"
     menu "LCD panel"
         choice LCD_MODEL
             prompt "Panel model (FPC marking)"

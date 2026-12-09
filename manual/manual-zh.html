@@ -13,7 +13,7 @@
 <li>这个设置页会自己弹出来。没弹出的话，打开浏览器访问 <code>192.168.4.1</code>。</li>
 <li>在 <b>🌐 Wi-Fi</b> 标签页点 <b>Scan for Wi-Fi</b>（搜索 Wi-Fi），点你的网络，输入密码，点 <b>Connect</b>（连接）。</li>
 <li>板子会试着连。连上了就保存并告诉你，过一会儿 st-cousin 热点自动关闭；密码错了，它会回到原来的状态并提示你。</li>
-<li>把手机重新连回同一个 Wi-Fi。以后用板子的地址打开这个页面（在 Wi-Fi 标签页能看到，例如 <code>10.188.253.123</code>）。很多家用网络里也可以用 <code>desk-buddy.local</code>。</li>
+<li>把手机重新连回同一个 Wi-Fi。以后用板子的地址打开这个页面（在 Wi-Fi 标签页能看到，例如 <code>10.188.253.123</code>）。很多家用网络里也可以用 <code>st-cousin.local</code>。</li>
 </ol>
 <p>短按可以把设置卡片藏起来，热点会一直开着，直到板子连上网。任何时候按住按键 8 秒，都可以自己打开这个热点。</p>
 </div>
@@ -58,7 +58,7 @@
 <ol>
 <li>电脑（Mac 或 Linux，要有 Python 3）必须和板子连<b>同一个 Wi-Fi</b>。</li>
 <li>在 🌐 Wi-Fi 标签页看到板子的地址（例如 <code>10.188.253.123</code>）。</li>
-<li>打开终端，在 st-cousin 文件夹里运行：<br><code>DESK_BUDDY=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。</li>
+<li>打开终端，在 st-cousin 文件夹里运行：<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。</li>
 <li>开一个<b>新的</b> Claude Code 会话，一秒内板子上就会出现。</li>
 </ol>
 <p>发送的内容只有：一个短的会话编号、步骤类型（比如"开始用一个工具"）、项目文件夹名和工具名。不会发送你的代码、文件或聊天内容。它不会拖慢 Claude；板子关着也没关系。</p>

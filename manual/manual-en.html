@@ -1,5 +1,5 @@
-<div class="card"><h2>Desk Buddy · user manual</h2>
-<p>Desk Buddy is a small desk screen (280 × 240 pixels) with <b>one button</b> and a <b>speaker</b>. It has four modes — <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b> and <b>To-do</b> — and <b>alarms</b> that ring in any mode.</p>
+<div class="card"><h2>st-cousin · user manual</h2>
+<p>st-cousin is a small desk screen (280 × 240 pixels) with <b>one button</b> and a <b>speaker</b>. It has four modes — <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b> and <b>To-do</b> — and <b>alarms</b> that ring in any mode.</p>
 <p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The screen and this page use English; this manual explains every English word you will see.</p>
 <p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 4 Claude status · 5 Calendar · 6 To-do · 7 Alarms · 8 Wi-Fi · 9 System · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
 </div>
@@ -13,7 +13,7 @@
 <li>This settings page opens by itself. If it does not, open a browser and go to <code>192.168.4.1</code>.</li>
 <li>In the <b>🌐 Wi-Fi</b> tab tap <b>Scan for Wi-Fi</b>, tap your network, type its password and tap <b>Connect</b>.</li>
 <li>The board tries it. If it connects, it saves it and says so; the st-cousin hotspot closes a little later. If the password was wrong, it goes back and tells you.</li>
-<li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the Wi-Fi tab, e.g. <code>10.188.253.123</code>). On many home networks <code>desk-buddy.local</code> works too.</li>
+<li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the Wi-Fi tab, e.g. <code>10.188.253.123</code>). On many home networks <code>st-cousin.local</code> works too.</li>
 </ol>
 <p>A short press hides the setup card; the hotspot stays open until the board is online. You can open the hotspot yourself at any time by holding the button for 8 seconds.</p>
 </div>
@@ -58,7 +58,7 @@
 <ol>
 <li>The computer (Mac or Linux, with Python 3) must be on the <b>same Wi-Fi</b> as the board.</li>
 <li>Get the board's address from the 🌐 Wi-Fi tab (e.g. <code>10.188.253.123</code>).</li>
-<li>In a terminal, in the st-cousin folder, run:<br><code>DESK_BUDDY=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json".</li>
+<li>In a terminal, in the st-cousin folder, run:<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json".</li>
 <li>Start a <b>new</b> Claude Code session. Within a second the board shows it.</li>
 </ol>
 <p>What is sent: a short session number, the kind of step (e.g. "a tool starts"), the project's folder name and the tool's name. Nothing of your code, files or messages. It never slows Claude down; if the board is off, nothing happens.</p>

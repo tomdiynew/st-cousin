@@ -1,5 +1,5 @@
 /*
- * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), four modes (README).
+ * st-cousin: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), four modes (README).
  *
  *  - Power on: always mode 1 (Christmas: dancing Santa + the song).
  *  - Short press: the main menu (list of the modes). In the menu a short press moves to the next mode, a long press

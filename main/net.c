@@ -34,16 +34,16 @@
 
 static const char* TAG = "net";
 
-#define HOSTNAME "desk-buddy"
+#define HOSTNAME "st-cousin"
 
 static int s_mode;
 
 static void wifi_and_mdns_start(void)
 {
     wifi_start();
-    if (mdns_init() == ESP_OK) {  // http://desk-buddy.local
+    if (mdns_init() == ESP_OK) {  // http://st-cousin.local
         mdns_hostname_set(HOSTNAME);
-        mdns_instance_name_set("Desk Buddy");
+        mdns_instance_name_set("st-cousin");
         mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
     }
 }

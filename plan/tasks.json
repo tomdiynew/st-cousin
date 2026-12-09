@@ -74,7 +74,7 @@
  {
   "id": "p1-web",
   "phase": "1 骨架",
-  "title": "手机设置网页 desk-buddy.local（分页：圣诞、Claude、日历、Wi-Fi、系统）",
+  "title": "手机设置网页 st-cousin.local（分页：圣诞、Claude、日历、Wi-Fi、系统）",
   "status": "done",
   "note": "v0.6.0–v0.8.0：音量/循环/开机进入/切换模式",
   "updated": "2026-12-09"
@@ -148,7 +148,7 @@
   "phase": "3 Claude",
   "title": "Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）",
   "status": "done",
-  "note": "不需要了：钩子脚本 fork 后台发送，记住板子 IP（~/.config/desk-buddy/host）",
+  "note": "不需要了：钩子脚本 fork 后台发送，记住板子 IP（~/.config/st-cousin/host）",
   "updated": "2026-12-09"
  },
  {

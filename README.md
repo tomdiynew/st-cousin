@@ -102,7 +102,7 @@ v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + 动画）。注意：将来加经
 
 ## 设置网页（v0.6.0 起）
 
-- 手机连同一个热点，打开 **http://desk-buddy.local**（mDNS；不行就用 IP，菜单模式下 `tools/push.sh info` 能看到）。页面在固件里（`main/www/index.html`），没有密码（只在局域网）。
+- 手机连同一个热点，打开 **http://st-cousin.local**（mDNS；不行就用 IP，菜单模式下 `tools/push.sh info` 能看到）。页面在固件里（`main/www/index.html`），没有密码（只在局域网）。
 - 分页：圣诞（音量马上生效、循环、每遍停顿、再放一遍、开机直接进圣诞）、Claude / 日历（还没做）、系统（开机进入：主菜单或某个模式；切换模式；状态；重启）。
 - 设置存在 NVS `buddy`（`main/settings.c`）；接口 `GET/POST /api/settings`（`key=value&...`）、`POST /api/action?do=mode&m=N|replay|restart`。
 - 蓝牙模式下 Wi-Fi 关着，页面打不开：拔电再插回到菜单。
@@ -179,8 +179,8 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 - 预览：`art/calendar-preview.png`、`art/calendar-today.png`（模拟器 `SIM_TIME=<UTC 秒>`，`SIM_NOWEATHER=1`）。设计稿：https://claude.ai/artifact/MzikzZmZS7Q1rsCF1oYTfx
 
 ### 2 Claude 状态（v0.10.0 起，用 Wi-Fi 不用蓝牙）
-- 电脑上 Claude Code 的钩子（`tools/claude/desk-buddy-hook.py`）把每一步 POST 到板子 `/api/claude`：会话 id、事件、项目文件夹名、工具名。钩子 fork 到后台发送，不拖慢 Claude。
-- 装：`DESK_BUDDY=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/desk-buddy/host`；不给就用 desk-buddy.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-desk-buddy`），新开的会话生效（当前会话也实测生效）。
+- 电脑上 Claude Code 的钩子（`tools/claude/st-cousin-hook.py`）把每一步 POST 到板子 `/api/claude`：会话 id、事件、项目文件夹名、工具名。钩子 fork 到后台发送，不拖慢 Claude。
+- 装：`ST_COUSIN=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/st-cousin/host`；不给就用 st-cousin.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-st-cousin`），新开的会话生效（当前会话也实测生效）。
 - 屏幕：robot-eyes（`main/robot_eyes.c`，拷自 tomdiynew/robot-eyes 5d82f78）。Working = 四处看 + 工具名；Needs you! = 惊讶 + 橙框闪；Done = 开心（8 秒后眨眼）；5 分钟没动静 = 疑惑 "Quiet..."；10 分钟 = 睡。最多 4 个会话，显示最急的，右上 "+N"；长按 = 下一个会话。Claude 模式下有提示音（设置页可关）。
 
 ### 4 待办 + 闹钟（v0.10.0 起）

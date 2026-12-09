@@ -114,7 +114,7 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
 <div class="band top">
  <div>
   <h1>桌面小伙伴：一块 ESP32，一个按键，四个模式</h1>
-  <p class="sub">经典 ESP32 + 240×280 屏 + 功放。上电先出主菜单（不放歌），短按 BOOT 选：圣诞跳舞 · Claude 状态表情 · 日历天气（里斯本）。设置在手机网页 desk-buddy.local。</p>
+  <p class="sub">经典 ESP32 + 240×280 屏 + 功放。上电先出主菜单（不放歌），短按 BOOT 选：圣诞跳舞 · Claude 状态表情 · 日历天气（里斯本）。设置在手机网页 st-cousin.local。</p>
   <div class="big">{pct}%<small>{done} / {total} 项完成</small></div>
   <div class="prog"><i style="width:{pct}%"></i></div>
   <p class="now">{cur}</p>

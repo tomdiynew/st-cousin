@@ -19,7 +19,7 @@
 
 static const char* TAG = "wifi";
 
-#define HOSTNAME      "desk-buddy"
+#define HOSTNAME      "st-cousin"
 #define TRY_MS        15000      // one attempt at one network
 #define NEW_TRY_MS    20000      // a network just typed in on the page
 #define FORCED_AP_MS  (10 * 60 * 1000)
@@ -179,7 +179,7 @@ static void ap_stop(void)
     }
     s_ap_on = false;  // the DNS task ends within a second
     esp_wifi_set_mode(WIFI_MODE_STA);
-    esp_wifi_set_ps(WIFI_PS_NONE);  // on USB power: no sleep, so mDNS (desk-buddy.local) and hooks answer at once
+    esp_wifi_set_ps(WIFI_PS_NONE);  // on USB power: no sleep, so mDNS (st-cousin.local) and hooks answer at once
     ESP_LOGI(TAG, "hotspot closed");
 }
 
@@ -324,7 +324,7 @@ void wifi_start(void)
     esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL);
     esp_wifi_set_storage(WIFI_STORAGE_RAM);
     esp_wifi_set_mode(WIFI_MODE_STA);
-    esp_wifi_set_ps(WIFI_PS_NONE);  // on USB power: no sleep, so mDNS (desk-buddy.local) and hooks answer at once
+    esp_wifi_set_ps(WIFI_PS_NONE);  // on USB power: no sleep, so mDNS (st-cousin.local) and hooks answer at once
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_LOGI(TAG, "%d saved networks", s_nets.n);
     xTaskCreate(wifi_task, "wifi_mgr", 3584, NULL, 5, NULL);

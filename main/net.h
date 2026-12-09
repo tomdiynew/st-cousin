@@ -4,7 +4,7 @@
  *   GET  /api/info          version, mode, OTA slot, heap, IP (no token)
  *   POST /api/ota           new firmware image (.bin), then restart        (X-Token)
  *   POST /api/part/song     raw MP3 into the "song" partition, then restart (X-Token)
- *   GET  /                  settings page (main/www/index.html), also http://desk-buddy.local
+ *   GET  /                  settings page (main/www/index.html), also http://st-cousin.local
  *   GET/POST /api/settings  settings (settings.h), POST body "key=value&..."   (no token: LAN only)
  *   POST /api/action?do=mode&m=N | replay | restart
  * A freshly updated firmware rolls back to the previous one if it is not online for 15 s within 3 minutes. */
