@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14161c">
-<title>桌面小伙伴</title>
+<title>Desk Buddy</title>
 <style>
 :root{--bg:#0e1016;--card:#1a1d26;--line:#2a2e3a;--txt:#eceef2;--dim:#8d93a0;--acc:#e0453a}
 *{box-sizing:border-box}
@@ -48,75 +48,75 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </style>
 </head>
 <body>
-<header><span id="dot"></span><h1>桌面小伙伴</h1><span id="now" class="hint"></span></header>
+<header><span id="dot"></span><h1>Desk Buddy</h1><span id="now" class="hint"></span></header>
 <nav id="tabs">
-  <button data-t="xmas" class="sel">🎄 圣诞</button>
+  <button data-t="xmas" class="sel">🎄 Christmas</button>
   <button data-t="claude">🤖 Claude</button>
-  <button data-t="cal">📅 日历</button>
+  <button data-t="cal">📅 Calendar</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
-  <button data-t="sys">⚙️ 系统</button>
+  <button data-t="sys">⚙️ System</button>
 </nav>
 
 <section id="xmas" class="sel">
-  <div class="card"><h2>音乐</h2>
-    <div class="row"><label>音量</label><span class="val" id="xmas_vol_v"></span></div>
+  <div class="card"><h2>Music</h2>
+    <div class="row"><label>Volume</label><span class="val" id="xmas_vol_v"></span></div>
     <input type="range" id="xmas_vol" min="0" max="100" step="5">
-    <div class="row"><label>循环播放</label><label class="sw"><input type="checkbox" id="xmas_loop"><span></span></label></div>
-    <div class="row"><label>每遍之间停顿</label><select id="xmas_gap"><option value="0">不停</option><option value="1">1 秒</option><option value="3">3 秒</option><option value="10">10 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option></select></div>
-    <p class="hint">音量马上生效。关掉循环后放完一遍就停，按「再放一遍」或长按板子上的键再放。</p>
-    <button class="btn" id="replay">▶ 再放一遍</button>
+    <div class="row"><label>Repeat</label><label class="sw"><input type="checkbox" id="xmas_loop"><span></span></label></div>
+    <div class="row"><label>Pause between plays</label><select id="xmas_gap"><option value="0">None</option><option value="1">1 s</option><option value="3">3 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option></select></div>
+    <p class="hint">Volume changes right away. With repeat off, the song stops after one play; tap "Play again" or long-press the button on the board.</p>
+    <button class="btn" id="replay">▶ Play again</button>
   </div>
-  <div class="card"><h2>开机</h2>
-    <div class="row"><label>开机直接进入圣诞（放歌）</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
-    <p class="hint">关 = 开机先打开菜单，不放歌。其他模式在「系统」里选。</p>
+  <div class="card"><h2>Power on</h2>
+    <div class="row"><label>Start Christmas at power on (plays the song)</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
+    <p class="hint">Off = power on opens the menu, no music. Other modes: see System.</p>
   </div>
-  <button class="btn gray" data-go="0">切换到圣诞模式</button>
+  <button class="btn gray" data-go="0">Switch to Christmas</button>
 </section>
 
 <section id="claude">
-  <div class="card"><h2>Claude 状态</h2><p class="hint" style="margin:0">还没做（计划：电脑上的 Claude Code 通过低功耗蓝牙把状态发给板子，屏幕显示表情）。</p></div>
-  <button class="btn gray" data-go="1">切换到 Claude 模式</button>
+  <div class="card"><h2>Claude status</h2><p class="hint" style="margin:0">Not built yet (plan: Claude Code on the computer sends its status to the board over Bluetooth LE; the screen shows a face).</p></div>
+  <button class="btn gray" data-go="1">Switch to Claude</button>
 </section>
 
 <section id="cal">
-  <div class="card"><h2>日历</h2><p class="hint" style="margin:0">还没做（计划：日期、农历、天气）。</p></div>
-  <button class="btn gray" data-go="2">切换到日历模式</button>
+  <div class="card"><h2>Calendar</h2><p class="hint" style="margin:0">Not built yet (plan: date, lunar calendar, weather).</p></div>
+  <button class="btn gray" data-go="2">Switch to Calendar</button>
 </section>
 
 <section id="wifi">
-  <div class="card"><h2>当前</h2><div id="w_now" class="hint" style="margin:0;color:var(--txt)">…</div></div>
-  <div class="card"><h2>连接新的 Wi-Fi</h2>
-    <button class="btn gray" id="w_scan" style="margin-top:0">🔍 扫描附近的 Wi-Fi</button>
+  <div class="card"><h2>Now</h2><div id="w_now" class="hint" style="margin:0;color:var(--txt)">…</div></div>
+  <div class="card"><h2>Connect to a new Wi-Fi</h2>
+    <button class="btn gray" id="w_scan" style="margin-top:0">🔍 Scan for Wi-Fi</button>
     <div id="w_list"></div>
-    <div class="row" style="border-top:0"><label>名称</label><input type="text" id="w_ssid" maxlength="32" autocapitalize="off" autocomplete="off"></div>
-    <div class="row"><label>密码</label><input type="text" id="w_pass" maxlength="64" autocapitalize="off" autocomplete="off" placeholder="没有密码就留空"></div>
-    <button class="btn" id="w_add">连接</button>
-    <p class="hint" id="w_msg">板子先试这个网络，连上了才保存；连不上就自动回到原来的网络。</p>
+    <div class="row" style="border-top:0"><label>Name</label><input type="text" id="w_ssid" maxlength="32" autocapitalize="off" autocomplete="off"></div>
+    <div class="row"><label>Password</label><input type="text" id="w_pass" maxlength="64" autocapitalize="off" autocomplete="off" placeholder="leave empty if none"></div>
+    <button class="btn" id="w_add">Connect</button>
+    <p class="hint" id="w_msg">The board tries this network first and saves it only if it connects; otherwise it goes back to the previous one.</p>
   </div>
-  <div class="card"><h2>记住的 Wi-Fi（最多 5 个，开机连能找到的那个）</h2><div id="w_saved"></div></div>
-  <div class="card"><h2>设置热点</h2>
-    <p class="hint" style="margin-top:0">连不上任何记住的 Wi-Fi 1 分钟后，板子自己开热点 <b id="w_apname">st-cousin</b>（没有密码），手机连上会自动弹出这个页面。也可以按住板子上的键 8 秒。</p>
-    <button class="btn gray" id="w_ap">现在打开设置热点（10 分钟）</button>
-    <button class="btn gray" id="w_forget_all">忘记全部 Wi-Fi</button>
+  <div class="card"><h2>Saved Wi-Fi (up to 5; joins whichever is in range)</h2><div id="w_saved"></div></div>
+  <div class="card"><h2>Setup hotspot</h2>
+    <p class="hint" style="margin-top:0">If no saved Wi-Fi works for 1 minute, the board opens its own hotspot <b id="w_apname">st-cousin</b> (no password); join it and this page opens by itself. You can also hold the button on the board for 8 s.</p>
+    <button class="btn gray" id="w_ap">Open the setup hotspot now (10 min)</button>
+    <button class="btn gray" id="w_forget_all">Forget all Wi-Fi</button>
   </div>
 </section>
 
 <section id="sys">
-  <div class="card"><h2>开机进入</h2>
-    <select id="boot" style="width:100%"><option value="-1">主菜单（不放歌）</option><option value="0">圣诞</option><option value="1">Claude</option><option value="2">日历</option></select>
+  <div class="card"><h2>At power on</h2>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option></select>
   </div>
-  <div class="card"><h2>切换模式（板子会重启约 2 秒）</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 圣诞</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 日历</button></div>
+  <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button></div>
   </div>
-  <div class="card"><h2>状态</h2><table id="info"></table></div>
-  <button class="btn gray" id="restart">重启板子</button>
+  <div class="card"><h2>Status</h2><table id="info"></table></div>
+  <button class="btn gray" id="restart">Restart the board</button>
 </section>
 
 <div id="toast"></div>
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['圣诞','Claude','日历'];
+const MODES=['Christmas','Claude','Calendar'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -126,21 +126,21 @@ if(location.hash){const b=document.querySelector('nav button[data-t="'+location.
 
 function show(s){
   S=s;$('dot').classList.add('on');
-  $('now').textContent='当前：'+(MODES[s.mode]||'?');
+  $('now').textContent='Now: '+(MODES[s.mode]||'?');
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
-  $('info').innerHTML=[['固件','v'+s.version],['IP',s.ip],['运行',h+' 小时 '+m+' 分'],['空闲内存',Math.round(s.free_heap/1024)+' KB']]
+  $('info').innerHTML=[['Firmware','v'+s.version],['IP',s.ip],['Uptime',h+' h '+m+' min'],['Free memory',Math.round(s.free_heap/1024)+' KB']]
     .map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
   $('foot').textContent='v'+s.version+' · '+s.built+' · '+s.commit;
 }
 async function load(){try{const r=await fetch('/api/settings');show(await r.json())}catch(e){$('dot').classList.remove('on')}}
 async function save(kv){
   try{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)});
-    if(!r.ok)throw 0;show(await r.json());toast('已保存')}catch(e){toast('保存失败')}}
-async function act(q,msg){try{const r=await fetch('/api/action?'+q,{method:'POST'});if(!r.ok)throw 0;toast(msg)}catch(e){toast('失败')}}
+    if(!r.ok)throw 0;show(await r.json());toast('Saved')}catch(e){toast('Save failed')}}
+async function act(q,msg){try{const r=await fetch('/api/action?'+q,{method:'POST'});if(!r.ok)throw 0;toast(msg)}catch(e){toast('Failed')}}
 
 $('xmas_vol').oninput=e=>$('xmas_vol_v').textContent=e.target.value+'%';
 $('xmas_vol').onchange=e=>save({xmas_vol:e.target.value});
@@ -148,12 +148,12 @@ $('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
 $('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
 $('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
 $('boot').onchange=e=>save({boot:e.target.value});
-$('replay').onclick=()=>S.mode==0?act('do=replay','再放一遍'):toast('先切换到圣诞模式');
-$('restart').onclick=()=>{if(confirm('重启板子？'))act('do=restart','正在重启…')};
+$('replay').onclick=()=>S.mode==0?act('do=replay','Playing again'):toast('Switch to Christmas first');
+$('restart').onclick=()=>{if(confirm('Restart the board?'))act('do=restart','Restarting…')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const m=+b.dataset.go;
-  if(m==S.mode){toast('已经是'+MODES[m]);return}
-  act('do=mode&m='+m,'正在切换到'+MODES[m]+'…');setTimeout(load,6000)});
+  if(m==S.mode){toast('Already in '+MODES[m]);return}
+  act('do=mode&m='+m,'Switching to '+MODES[m]+'…');setTimeout(load,6000)});
 load();setInterval(load,10000);
 
 /* ---- Wi-Fi ---- */
@@ -162,38 +162,38 @@ let W={},wPoll=null;
 function wShow(w){
   W=w;
   $('w_apname').textContent=w.ap_ssid;
-  $('w_now').innerHTML=(w.connected?'已连上 <b>'+esc(w.connected)+'</b>，地址 '+w.ip+'（也可以用 desk-buddy.local）':'没连上 Wi-Fi')+
-    (w.ap?'<br>设置热点 <b>'+esc(w.ap_ssid)+'</b> 开着（'+w.ap_clients+' 台设备连着）':'');
+  $('w_now').innerHTML=(w.connected?'Connected to <b>'+esc(w.connected)+'</b>, address '+w.ip+' (or desk-buddy.local)':'Not connected to Wi-Fi')+
+    (w.ap?'<br>Setup hotspot <b>'+esc(w.ap_ssid)+'</b> is on ('+w.ap_clients+' device(s) joined)':'');
   $('w_saved').innerHTML=w.saved.length?w.saved.map((n,i)=>'<div class="row"><label>'+(i+1)+'. '+esc(n)+(n==w.connected?' ✅':'')+
-    '</label><button class="btn gray" style="width:auto;margin:0;padding:6px 12px" data-forget="'+esc(n)+'">删除</button></div>').join(''):'<p class="hint" style="margin:0">还没有</p>';
+    '</label><button class="btn gray" style="width:auto;margin:0;padding:6px 12px" data-forget="'+esc(n)+'">Delete</button></div>').join(''):'<p class="hint" style="margin:0">None yet</p>';
   document.querySelectorAll('[data-forget]').forEach(b=>b.onclick=()=>{
-    if(confirm('删除 '+b.dataset.forget+'？'))wPost('/api/wifi/forget',{ssid:b.dataset.forget}).then(wShow)});
+    if(confirm('Delete '+b.dataset.forget+'?'))wPost('/api/wifi/forget',{ssid:b.dataset.forget}).then(wShow)});
   const a=w.add||{};
-  if(a.state=='trying')$('w_msg').textContent='正在连接 '+a.ssid+' …（最多 20 秒）';
-  else if(a.state=='ok')$('w_msg').innerHTML='✅ 已连上 <b>'+esc(a.ssid)+'</b> 并保存。手机也换到这个网络，再打开 <b>desk-buddy.local</b>（或 '+w.ip+'）。';
-  else if(a.state=='failed')$('w_msg').innerHTML='❌ 连不上 <b>'+esc(a.ssid)+'</b>（密码不对或信号太弱），已回到原来的网络。';
+  if(a.state=='trying')$('w_msg').textContent='Connecting to '+a.ssid+' … (up to 20 s)';
+  else if(a.state=='ok')$('w_msg').innerHTML='✅ Connected to <b>'+esc(a.ssid)+'</b> and saved. Switch your phone to that network too, then open <b>desk-buddy.local</b> (or '+w.ip+').';
+  else if(a.state=='failed')$('w_msg').innerHTML='❌ Could not connect to <b>'+esc(a.ssid)+'</b> (wrong password or weak signal); back on the previous network.';
   if(a.state!='trying'&&wPoll){clearInterval(wPoll);wPoll=null}
 }
 async function wGet(){try{const r=await fetch('/api/wifi');wShow(await r.json())}catch(e){}}
 async function wPost(u,kv){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)});
   if(!r.ok)throw new Error(await r.text());return r.json()}
 $('w_scan').onclick=async()=>{
-  $('w_scan').textContent='扫描中…';
+  $('w_scan').textContent='Scanning…';
   try{const r=await fetch('/api/wifi/scan');const l=await r.json();
     $('w_list').innerHTML=l.map(n=>'<div class="row" data-ssid="'+esc(n.ssid)+'" style="cursor:pointer"><label>'+esc(n.ssid)+(n.open?'':' 🔒')+
-      '</label><span class="val">'+(n.rssi>-60?'▂▄▆':n.rssi>-75?'▂▄':'▂')+'</span></div>').join('')||'<p class="hint">没找到</p>';
+      '</label><span class="val">'+(n.rssi>-60?'▂▄▆':n.rssi>-75?'▂▄':'▂')+'</span></div>').join('')||'<p class="hint">Nothing found</p>';
     document.querySelectorAll('[data-ssid]').forEach(d=>d.onclick=()=>{$('w_ssid').value=d.dataset.ssid;$('w_pass').focus()});
-  }catch(e){toast('扫描失败')}
-  $('w_scan').textContent='🔍 扫描附近的 Wi-Fi'};
+  }catch(e){toast('Scan failed')}
+  $('w_scan').textContent='🔍 Scan for Wi-Fi'};
 $('w_add').onclick=async()=>{
   const ssid=$('w_ssid').value.trim(),pass=$('w_pass').value;
-  if(!ssid){toast('先填名称');return}
-  if(pass&&pass.length<8){toast('密码至少 8 位');return}
-  try{await wPost('/api/wifi/add',{ssid,pass});$('w_msg').textContent='正在连接 '+ssid+' …';
-    if(!wPoll)wPoll=setInterval(wGet,2000)}catch(e){toast('失败：'+e.message)}};
-$('w_ap').onclick=()=>act('do=setup','设置热点已打开');
-$('w_forget_all').onclick=()=>{if(confirm('忘记全部 Wi-Fi？板子会马上打开设置热点 '+(W.ap_ssid||'')+'，要用手机重新设置。'))
-  wPost('/api/wifi/forget',{all:1}).then(w=>{wShow(w);toast('已忘记，1 分钟内打开设置热点')})};
+  if(!ssid){toast('Enter a name first');return}
+  if(pass&&pass.length<8){toast('Password needs at least 8 characters');return}
+  try{await wPost('/api/wifi/add',{ssid,pass});$('w_msg').textContent='Connecting to '+ssid+' …';
+    if(!wPoll)wPoll=setInterval(wGet,2000)}catch(e){toast('Failed: '+e.message)}};
+$('w_ap').onclick=()=>act('do=setup','Setup hotspot is on');
+$('w_forget_all').onclick=()=>{if(confirm('Forget all Wi-Fi? The board will open the setup hotspot '+(W.ap_ssid||'')+' and has to be set up again from a phone.'))
+  wPost('/api/wifi/forget',{all:1}).then(w=>{wShow(w);toast('Forgotten; the setup hotspot opens within a minute')})};
 wGet();setInterval(wGet,10000);
 if(location.hostname=='192.168.4.1'&&!location.hash){const b=document.querySelector('nav button[data-t="wifi"]');b&&b.click()}
 </script>
