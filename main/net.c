@@ -231,6 +231,15 @@ static void verify_task(void* arg)
     vTaskDelete(NULL);
 }
 
+void net_confirm_firmware(void)
+{
+    esp_ota_img_states_t st;
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {
+        esp_ota_mark_app_valid_cancel_rollback();
+        ESP_LOGI(TAG, "new firmware confirmed (offline mode)");
+    }
+}
+
 void net_start(int mode)
 {
     s_mode = mode;

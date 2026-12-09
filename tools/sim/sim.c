@@ -244,6 +244,10 @@ static int    s_nkeys, s_key_i;
 
 void           net_start(int mode) {}  // no network and no sound in the simulator
 void           song_start(void) {}
+void           net_confirm_firmware(void) {}
+void           speaker_start(void) {}
+void           speaker_long(void) {}
+void           speaker_render(int64_t now, uint16_t* s, int y0, int y1) { for (int i = 0; i < SCR_W * (y1 - y0); i++) s[i] = 0; }
 void           button_init(void) {}
 void           button_flush(void) {}
 uint32_t       button_held_ms(void) { return 0; }

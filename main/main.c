@@ -29,6 +29,7 @@
 #include "gfx.h"
 #include "lcd.h"
 #include "modes.h"
+#include "esp_bt.h"
 #include "net.h"
 #include "screen.h"
 #include "ui.h"
@@ -48,6 +49,7 @@ static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
 static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
+static bool    s_started;       // the running mode's start() ran (power-on: not yet, the menu is open first)
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
 
@@ -58,11 +60,12 @@ static bool on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_d
     return woken == pdTRUE;
 }
 
-/* Mode for this boot: the one picked in the menu before the restart (key "once", used up here), else Christmas */
+/* Mode for this boot: the one picked in the menu before the restart (key "once", used up here),
+ * else -1 = power-on: the menu opens over a silent Christmas scene */
 static int boot_mode(void)
 {
     nvs_handle_t h;
-    uint8_t      m = MODE_XMAS;
+    uint8_t      m = 0xFF;
     if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
         if (nvs_get_u8(h, "once", &m) == ESP_OK) {
             nvs_erase_key(h, "once");
@@ -70,7 +73,7 @@ static int boot_mode(void)
         }
         nvs_close(h);
     }
-    return m < MODE_COUNT ? m : MODE_XMAS;
+    return m < MODE_COUNT ? m : -1;
 }
 
 static void restart_into(int m)
@@ -108,7 +111,7 @@ static void menu_render(uint16_t* strip, int y0, int y1)
         ui_text_center(&ui_font_s, num, 53, y + 15, UI_RGB(255, 255, 255), strip, y0, y1);
         ui_text(&ui_font_m, d->title, 76, y + 15 - (ui_font_m.cap + ui_font_m.ascent) / 2,
                 sel ? UI_RGB(255, 255, 255) : UI_RGB(170, 174, 184), strip, y0, y1);
-        if (i == s_mode) {
+        if (i == s_mode && s_started) {
             ui_text(&ui_font_s, "now", W - 62, y + 15 - (ui_font_s.cap + ui_font_s.ascent) / 2, UI_RGB(120, 126, 140),
                     strip, y0, y1);
         }
@@ -151,7 +154,11 @@ static void handle_key(button_event_t ev)
         s_menu = (s_menu + (ev == BUTTON_DOUBLE ? 2 : 1)) % MODE_COUNT;
     } else if (ev == BUTTON_LONG) {
         if (s_menu == s_mode) {
-            s_menu = -1;  // the running mode: just close the menu
+            s_menu = -1;  // the running mode: close the menu (and start it, if it only sat behind the power-on menu)
+            if (!s_started && g_modes[s_mode].start) {
+                g_modes[s_mode].start();
+            }
+            s_started = true;
         } else {
             restart_into(s_menu);
         }
@@ -167,6 +174,14 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(err);
     s_mode = boot_mode();
+    const bool power_on = s_mode < 0;
+    if (power_on) {
+        s_mode = MODE_XMAS;  // power-on: the menu opens first, nothing plays until a mode is opened
+        s_menu = MODE_XMAS;
+    }
+    if (s_mode != MODE_SPEAKER) {
+        esp_bt_controller_mem_release(ESP_BT_MODE_BTDM);  // give the Bluetooth RAM to the heap (until the next restart)
+    }
     ESP_LOGI(TAG, "mode %d %s (reset reason %d)", s_mode + 1, g_modes[s_mode].name, esp_reset_reason());
 
     gpio_reset_pin(BOARD_LED);
@@ -181,8 +196,11 @@ void app_main(void)
     const esp_lcd_panel_io_callbacks_t cbs = {.on_color_trans_done = on_trans_done};
     ESP_ERROR_CHECK(esp_lcd_panel_io_register_event_callbacks(s_io, &cbs, NULL));
 
-    if (g_modes[s_mode].start) {
-        g_modes[s_mode].start();
+    if (!power_on) {
+        if (g_modes[s_mode].start) {
+            g_modes[s_mode].start();
+        }
+        s_started = true;
     }
     draw_frame(bufs, now_ms());
     lcd_backlight(true);
@@ -190,7 +208,11 @@ void app_main(void)
     button_init();
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());
-    net_start(s_mode);  // Wi-Fi + update API (tools/push.sh)
+    if (s_mode == MODE_SPEAKER) {
+        net_confirm_firmware();  // no Wi-Fi next to the audio stream: a new firmware counts as good once it got here
+    } else {
+        net_start(s_mode);  // Wi-Fi + update API (tools/push.sh)
+    }
     ESP_LOGI(TAG, "network started, free heap %u", (unsigned)esp_get_free_heap_size());
 
     int64_t fps_t = now_ms();
