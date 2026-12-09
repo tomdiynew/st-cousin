@@ -22,8 +22,12 @@ typedef struct {
     short ms;
 } note_t;
 
-/* alarm: four quick beeps, a pause, again (louder over the first 30 s); chimes: two or three notes */
-static const note_t ALARM[]  = {{1760, 90}, {0, 60}, {1760, 90}, {0, 60}, {1760, 90}, {0, 60}, {1760, 90}, {0, 600}};
+/* alarm: the Nokia tune (from Tarrega's Gran Vals; RTTTL d=4,o=5,b=225: 8e6,8d6,f#,g#,8c#6,8b,d,e,8b,8a,c#,e,2a),
+ * a pause, again (louder over the first 30 s); chimes: two or three notes */
+#define E8 133
+#define Q4 267
+static const note_t ALARM[]  = {{1319, E8}, {1175, E8}, {740, Q4}, {831, Q4}, {1109, E8}, {988, E8}, {587, Q4},
+                                {659, Q4},  {988, E8},  {880, E8}, {554, Q4}, {659, Q4}, {880, 2 * Q4}, {0, 1000}};
 static const note_t ATTN[]   = {{1319, 120}, {0, 40}, {1760, 220}};
 static const note_t DONE_N[] = {{1047, 110}, {1319, 110}, {1568, 220}};
 
@@ -35,14 +39,16 @@ static void play(const note_t* n, int count, float gain)
         for (int done = 0; done < total && !s_stop; done += BLK) {
             for (int k = 0; k < BLK; k++) {
                 const int   t   = done + k;
-                const float env = t < 160 ? t / 160.f : total - t < 160 ? (total - t) / 160.f : 1.f;
+                const int   end = total - RATE * 18 / 1000;  // 18 ms gap before the next note
+                const float env = t < 160 ? t / 160.f : t >= end ? 0.f : end - t < 160 ? (end - t) / 160.f : 1.f;
                 float       v   = 0;
                 if (n[i].f && t < total) {
                     ph += 2 * (float)M_PI * n[i].f / RATE;
                     if (ph > 2 * (float)M_PI) {
                         ph -= 2 * (float)M_PI;
                     }
-                    v = sinf(ph) * env * (env > 0 ? 1 : 0);
+                    // a little 2nd + 3rd harmonic: brighter, closer to a phone buzzer than a pure sine
+                    v = (sinf(ph) + 0.3f * sinf(2 * ph) + 0.18f * sinf(3 * ph)) * 0.68f * env * (env > 0 ? 1 : 0);
                 }
                 s_pcm[k] = (int16_t)(v * gain * 20000);
             }
@@ -63,7 +69,7 @@ static void task(void* arg)
         s_stop          = false;
         if (s_kind == BEEP_ALARM) {
             for (int rep = 0; !s_stop; rep++) {
-                const float ramp = rep < 20 ? 0.3f + 0.7f * rep / 20 : 1.f;  // ~30 s to full volume
+                const float ramp = rep < 8 ? 0.3f + 0.7f * rep / 8 : 1.f;  // ~4 s per round: ~30 s to full volume
                 play(ALARM, sizeof ALARM / sizeof ALARM[0], vol * ramp);
             }
         } else if (s_kind == BEEP_ATTENTION) {

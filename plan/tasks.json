@@ -232,6 +232,14 @@
   "updated": "2026-12-09"
  },
  {
+  "id": "p8-rename",
+  "phase": "7 闹钟 + 待办",
+  "title": "项目改名 st-cousin（仓库、文件夹、固件名）；闹钟铃声改为诺基亚经典铃声",
+  "status": "done",
+  "note": "v0.11.2 改名，v0.12.0 Nokia tune（板子上试响正常）",
+  "updated": "2026-12-09"
+ },
+ {
   "id": "p6-amp",
   "phase": "6 收尾",
   "title": "MAX98357A 到货后切到 I2S 输出",

@@ -65,7 +65,7 @@ cur = (f"进行中：{e(doing[0]['title'])}" if doing else (f"下一步：{e(nxt
 
 page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>桌面小伙伴计划</title>
+<title>st-cousin 计划</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
 <style>
 /* VOICE: a maker's build sheet, calm and exact
