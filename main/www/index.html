@@ -70,7 +70,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="alarm">⏰ Alarms</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
   <button data-t="sys">⚙️ System</button>
-  <button data-t="help">📖 Manual</button>
+  <button data-t="help">📖 Manual · 说明 · Довідка</button>
 </nav>
 
 <section id="xmas" class="sel">
@@ -179,6 +179,8 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </section>
 
 <section id="help">
+  <div class="langs" style="display:flex;gap:6px;margin-bottom:12px"><button class="ib" style="padding:0 14px" data-l="en">English</button><button class="ib" style="padding:0 14px" data-l="zh">中文</button><button class="ib" style="padding:0 14px" data-l="uk">Українська</button></div>
+  <div class="ml" lang="en" data-l="en">
   <div class="card man"><h2>Desk Buddy · user manual</h2>
     <p>A small desk screen with one button and a speaker. It shows four modes, rings alarms in any mode, and is set up from this page (open it on a phone or computer on the same Wi-Fi).</p>
   </div>
@@ -259,6 +261,171 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
       <li>"Restart the board" is in the ⚙️ tab. Updates come over Wi-Fi; no cable needed.</li>
     </ul>
   </div>
+  </div>
+  <div class="ml" lang="zh-CN" data-l="zh" hidden>
+  <div class="card man"><h2>桌面小伙伴 · 使用说明</h2>
+    <p>一块带一个按键和喇叭的桌面小屏。有四个模式，闹钟在任何模式下都会响；所有设置都在这个网页里完成（手机或电脑连同一个 Wi-Fi 打开）。屏幕和设置页的文字是英文。</p>
+  </div>
+
+  <div class="card man"><h2>按键</h2>
+    <ul>
+      <li><kbd>短按</kbd>打开<b>菜单</b>。菜单里：短按 = 下一项，长按 = 打开。</li>
+      <li>在模式里<kbd>长按</kbd>（约 1 秒）= 这个模式的功能（见下面各模式）。</li>
+      <li><kbd>按住 8 秒</kbd> = 打开 Wi-Fi 设置热点 <b>st-cousin</b>。</li>
+      <li><b>闹钟</b>响的时候：短按 = 关掉，长按 = 5 分钟后再响。</li>
+    </ul>
+    <p>换到另一个模式时板子会重启（约 2 秒）。开机先显示菜单（可在 ⚙️ System 里改）。</p>
+  </div>
+
+  <div class="card man"><h2>四个模式</h2>
+    <h3>1 · 🎄 圣诞（Christmas）</h3>
+    <p>跳舞的圣诞老人 + 圣诞歌。长按 = 再放一遍。音量、循环、每遍之间的停顿：🎄 标签页。</p>
+    <h3>2 · 🤖 Claude 状态</h3>
+    <p>用表情显示电脑上 Claude Code 正在做什么：</p>
+    <ul>
+      <li><b>Working</b>（工作中）：眼睛四处看，下面是项目名和正在用的工具。</li>
+      <li><b>Needs you!</b>（需要你）：惊讶的眼睛、橙色边框闪、提示音。Claude 在等你批准。</li>
+      <li><b>Done</b>（完成）：开心的表情、提示音。做完了，等你的下一条消息。</li>
+      <li><b>Sleeping</b>（睡觉）：10 分钟没有动静，或没有会话。</li>
+    </ul>
+    <p>最多同时 4 个会话，显示最急的那个（右上角 "+N" = 还有几个）。长按 = 看下一个会话。电脑需要先装一次（见下文）。</p>
+    <h3>3 · 📅 日历（Calendar）</h3>
+    <p>四个画面，长按 = 下一个（也可以在 📅 标签页设成自动轮换）：</p>
+    <ul>
+      <li><b>Today</b>：时钟、日期、第几周、今天天气、下一个节日倒数。</li>
+      <li><b>Month</b>：当月日历，今天绿色，周日红色，节日有红点。</li>
+      <li><b>Weather</b>：5 天天气预报（Open-Meteo，每 30 分钟更新）。</li>
+      <li><b>To-do</b>：你的待办清单。</li>
+    </ul>
+    <p>城市、°C/°F、24 小时制、每周从哪天开始、节日国家（默认意大利，可加中国节日）：📅 标签页。时区跟着城市自动变，包括夏令时。</p>
+    <h3>4 · ✅ 待办（To-do）</h3>
+    <p>你的清单，最多 20 条。在 ✅ 标签页添加、打勾、上移、删除。超过 7 条时长按 = 翻页。只能用英文字母（屏幕没有中文字库）。</p>
+  </div>
+
+  <div class="card man"><h2>⏰ 闹钟</h2>
+    <ul>
+      <li>最多 6 个，在 ⏰ 标签页设置：时间、星期几、标签、开关。不选星期 = 只响一次，响完自动关闭。</li>
+      <li>任何模式下都会响：屏幕显示大铃铛，嘀嘀声在 30 秒内逐渐变大，最多响 3 分钟。</li>
+      <li>短按 = 关掉，长按 = 5 分钟后再响。标签页里的 "Ring now" 可以试听。</li>
+      <li>板子从网上取时间，所以闹钟需要 Wi-Fi。断电后重新连上 Wi-Fi，几秒内时间就对了。</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>🌐 Wi-Fi</h2>
+    <ul>
+      <li>板子能记住 5 个网络，哪个在附近就连哪个。</li>
+      <li><b>第一次设置，或换了地方：</b>保存的网络 1 分钟都连不上（或按住按键 8 秒），板子会打开自己的热点 <b>st-cousin</b>（没有密码），屏幕上显示二维码。手机连上它，这个页面会自己弹出（没弹出就打开 <code>192.168.4.1</code>）。在 🌐 标签页选你的 Wi-Fi，输入密码。</li>
+      <li>新网络只有真的连上了才会保存，连不上会回到原来的网络。</li>
+      <li>以后用板子在你 Wi-Fi 里的地址打开这个页面（🌐 和 ⚙️ 标签页里能看到），网络支持的话也可以用 <code>desk-buddy.local</code>。</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>在电脑上设置 Claude Code</h2>
+    <p>每台电脑做一次（Mac 或 Linux，需要 Python 3），在 esp32-desk-buddy 文件夹里运行：</p>
+    <p><code>DESK_BUDDY=&lt;板子地址&gt; tools/claude/install.sh</code></p>
+    <p>它会给 Claude Code 加几个小钩子（<code>~/.claude/settings.json</code>，会留备份）。Claude 的每一步都通过 Wi-Fi 发给板子，不会拖慢 Claude。电脑必须和板子在同一个网络。卸载：<code>tools/claude/install.sh --remove</code>。板子换了地址，就用新地址再运行一次安装命令。</p>
+  </div>
+
+  <div class="card man"><h2>声音</h2>
+    <ul>
+      <li>圣诞歌音量：🎄 标签页（默认 30 %）。闹钟音量：⏰ 标签页（默认 60 %）。Claude 提示音：闹钟音量的一半，可在 🤖 标签页关掉。</li>
+      <li>没有声音时功放会自动关闭，安静时不会有沙沙声。</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>出问题时</h2>
+    <ul>
+      <li><b>时钟显示 --:--</b>：还没连上网。检查 Wi-Fi（🌐 标签页）。</li>
+      <li><b>显示 "Waiting for the weather"</b>：没有网络，或没设城市（📅 标签页）。</li>
+      <li><b>Claude 的脸一直在睡</b>：电脑在别的网络；或板子地址变了（重新运行安装命令）；或 Claude Code 是在安装之前启动的（开一个新会话）。</li>
+      <li><b>页面打不开</b>：板子在别的 Wi-Fi 上或没联网。按住按键 8 秒，用 st-cousin 热点。</li>
+      <li><b>自己重启了</b>：在板子上打开 <code>/api/log</code>（例如 <code>http://&lt;地址&gt;/api/log</code>），能看到重启原因和最后几行日志，发给维护它的人。</li>
+      <li>"Restart the board"（重启）在 ⚙️ 标签页。更新通过 Wi-Fi，不用插线。</li>
+    </ul>
+  </div>
+  </div>
+  <div class="ml" lang="uk" data-l="uk" hidden>
+  <div class="card man"><h2>Desk Buddy · інструкція користувача</h2>
+    <p>Невеликий настільний екран з однією кнопкою та динаміком. Має чотири режими, будильник дзвонить у будь-якому режимі, а все налаштовується на цій сторінці (відкрийте її на телефоні чи комп'ютері в тій самій мережі Wi-Fi). Текст на екрані та на сторінці налаштувань — англійською.</p>
+  </div>
+
+  <div class="card man"><h2>Кнопка</h2>
+    <ul>
+      <li><kbd>Коротке натискання</kbd> відкриває <b>меню</b>. У меню: коротке натискання = наступний пункт, довге = відкрити.</li>
+      <li><kbd>Довге натискання</kbd> (близько 1 с) усередині режиму = дія цього режиму (див. нижче).</li>
+      <li><kbd>Утримувати 8 с</kbd> = відкрити точку доступу для налаштування Wi-Fi <b>st-cousin</b>.</li>
+      <li>Коли дзвонить <b>будильник</b>: коротке натискання = вимкнути, довге = відкласти на 5 хв.</li>
+    </ul>
+    <p>Перехід в інший режим перезапускає пристрій (близько 2 с). Після ввімкнення показується меню (це можна змінити у вкладці ⚙️ System).</p>
+  </div>
+
+  <div class="card man"><h2>Чотири режими</h2>
+    <h3>1 · 🎄 Різдво (Christmas)</h3>
+    <p>Танцюючий Санта з піснею. Довге натискання = заграти пісню ще раз. Гучність, повтор і пауза між повтореннями: вкладка 🎄.</p>
+    <h3>2 · 🤖 Стан Claude</h3>
+    <p>Показує обличчям, що Claude Code робить на вашому комп'ютері:</p>
+    <ul>
+      <li><b>Working</b> (працює): очі озираються; назва проєкту та інструмент, яким він користується.</li>
+      <li><b>Needs you!</b> (потрібні ви): здивовані очі, блимає помаранчева рамка, звуковий сигнал. Claude чекає вашого дозволу.</li>
+      <li><b>Done</b> (готово): радісне обличчя, сигнал. Завершив і чекає вашого наступного повідомлення.</li>
+      <li><b>Sleeping</b> (спить): 10 хвилин без активності або немає сеансу.</li>
+    </ul>
+    <p>До 4 сеансів; показується найтерміновіший ("+N" угорі праворуч = скільки ще). Довге натискання = наступний сеанс. Комп'ютер потрібно один раз налаштувати (див. нижче).</p>
+    <h3>3 · 📅 Календар (Calendar)</h3>
+    <p>Чотири екрани; довге натискання = наступний (або нехай змінюються самі, вкладка 📅):</p>
+    <ul>
+      <li><b>Today</b>: годинник, дата, номер тижня, погода на сьогодні, відлік до наступного свята.</li>
+      <li><b>Month</b>: сьогодні — зеленим, неділі — червоним, свята позначені червоною крапкою.</li>
+      <li><b>Weather</b>: прогноз на 5 днів (Open-Meteo, оновлюється кожні 30 хв).</li>
+      <li><b>To-do</b>: ваш список справ.</li>
+    </ul>
+    <p>Місто, °C/°F, 24-годинний формат, перший день тижня та країна свят (типово Італія, китайські свята за бажанням): вкладка 📅. Часовий пояс змінюється разом із містом сам, включно з літнім часом.</p>
+    <h3>4 · ✅ Справи (To-do)</h3>
+    <p>Ваш список, до 20 пунктів. Додавайте, позначайте, переміщуйте вгору та видаляйте їх у вкладці ✅. Якщо пунктів більше 7: довге натискання = наступна сторінка. Лише латинські літери (на екрані немає кириличного шрифту).</p>
+  </div>
+
+  <div class="card man"><h2>⏰ Будильники</h2>
+    <ul>
+      <li>До 6, у вкладці ⏰: час, дні тижня, підпис, увімк./вимк. Якщо дні не вибрано — дзвонить один раз, а потім вимикається сам.</li>
+      <li>Дзвонять у будь-якому режимі: великий дзвоник на екрані й сигнали, що стають гучнішими протягом 30 с, до 3 хвилин.</li>
+      <li>Коротке натискання = вимкнути, довге = відкласти на 5 хв. Кнопка "Ring now" у вкладці дає перевірити звук.</li>
+      <li>Пристрій бере час з інтернету, тож будильникам потрібен Wi-Fi. Після вимкнення живлення час знову правильний за кілька секунд після підключення до Wi-Fi.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>🌐 Wi-Fi</h2>
+    <ul>
+      <li>Пристрій пам'ятає до 5 мереж і підключається до тієї, що поруч.</li>
+      <li><b>Перше налаштування або нове місце:</b> якщо жодна збережена мережа не працює 1 хвилину (або ви утримуєте кнопку 8 с), пристрій відкриває власну точку доступу <b>st-cousin</b> (без пароля) і показує QR-код. Підключіться до неї телефоном; ця сторінка відкриється сама (інакше перейдіть на <code>192.168.4.1</code>). У вкладці 🌐 виберіть свій Wi-Fi і введіть пароль.</li>
+      <li>Нова мережа зберігається лише тоді, коли пристрій справді підключився; інакше він повертається до попередньої.</li>
+      <li>Надалі відкривайте цю сторінку за адресою пристрою у вашій мережі (видно у вкладках 🌐 і ⚙️) або <code>desk-buddy.local</code>, якщо мережа це підтримує.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>Налаштування Claude Code на комп'ютері</h2>
+    <p>Один раз на кожному комп'ютері (Mac або Linux з Python 3), у папці esp32-desk-buddy:</p>
+    <p><code>DESK_BUDDY=&lt;адреса пристрою&gt; tools/claude/install.sh</code></p>
+    <p>Це додає до Claude Code невеликі хуки (<code>~/.claude/settings.json</code>, резервна копія зберігається). Кожен крок Claude надсилається на пристрій через Wi-Fi і не сповільнює Claude. Комп'ютер має бути в тій самій мережі, що й пристрій. Видалити: <code>tools/claude/install.sh --remove</code>. Якщо адреса пристрою змінилася, запустіть команду встановлення ще раз із новою адресою.</p>
+  </div>
+
+  <div class="card man"><h2>Звук</h2>
+    <ul>
+      <li>Гучність різдвяної пісні: вкладка 🎄 (типово 30 %). Гучність будильника: вкладка ⏰ (типово 60 %). Сигнали Claude: половина гучності будильника, їх можна вимкнути у вкладці 🤖.</li>
+      <li>Коли нічого не грає, підсилювач вимикається, тож у тиші немає шипіння.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>Якщо щось не так</h2>
+    <ul>
+      <li><b>Годинник показує --:--</b>: ще немає інтернету. Перевірте Wi-Fi (вкладка 🌐).</li>
+      <li><b>"Waiting for the weather"</b>: немає інтернету або не вибрано місто (вкладка 📅).</li>
+      <li><b>Обличчя Claude весь час спить</b>: комп'ютер в іншій мережі, або змінилася адреса пристрою (запустіть команду встановлення ще раз), або Claude Code запустили до налаштування (почніть новий сеанс).</li>
+      <li><b>Сторінка не відкривається</b>: пристрій в іншій мережі Wi-Fi або офлайн. Утримуйте кнопку 8 с і скористайтеся точкою доступу st-cousin.</li>
+      <li><b>Пристрій сам перезапустився</b>: відкрийте <code>/api/log</code> на пристрої (напр. <code>http://&lt;адреса&gt;/api/log</code>) — там причина та останні рядки журналу; надішліть їх тому, хто його обслуговує.</li>
+      <li>"Restart the board" (перезапуск) — у вкладці ⚙️. Оновлення надходять через Wi-Fi, кабель не потрібен.</li>
+    </ul>
+  </div>
+  </div>
 </section>
 
 <div id="toast"></div>
@@ -332,6 +499,17 @@ async function findCity(){
   }catch(e){$('c_list').innerHTML='<p class="hint">Search needs the internet (it does not work on the setup hotspot).</p>'}
 }
 $('c_find').onclick=findCity;
+
+/* ---- Manual language: saved choice, else the phone's language ---- */
+function manLang(l){
+  document.querySelectorAll('.ml').forEach(d=>d.hidden=d.dataset.l!=l);
+  document.querySelectorAll('.langs button').forEach(b=>{b.style.background=b.dataset.l==l?'var(--acc)':'';b.style.color=b.dataset.l==l?'#fff':''});
+  try{localStorage.setItem('manLang',l)}catch(e){}
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>manLang(b.dataset.l));
+{let l='en';try{l=localStorage.getItem('manLang')||''}catch(e){}
+ if(!l){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('uk')?'uk':'en'}
+ manLang(l)}
 
 /* ---- To-do ---- */
 async function td(kv){
