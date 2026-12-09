@@ -32,6 +32,7 @@
 #include "net.h"
 #include "alarm.h"
 #include "logbuf.h"
+#include "menu.h"
 #include "settings.h"
 #include "todo.h"
 #include "setup_screen.h"
@@ -98,40 +99,13 @@ void buddy_restart_into(int m)
     esp_restart();
 }
 
-/* Main menu: one row per mode over the dimmed running mode */
-#define MENU_ROW 34
-#define MENU_Y0  (44 + (H - 36 - 44 - MODE_COUNT * MENU_ROW) / 2)  // rows centred between title and hint
-static void menu_render(uint16_t* strip, int y0, int y1)
-{
-    ui_dim_rrect(0, 0, W, H, 0, strip, y0, y1);
-    ui_rrect(16, 8, W - 32, H - 16, 16, UI_RGB(24, 26, 34), strip, y0, y1);
-    ui_text_center(&ui_font_m, "Menu", W / 2, 26, UI_RGB(255, 255, 255), strip, y0, y1);
-    for (int i = 0; i < MODE_COUNT; i++) {
-        const mode_def_t* d   = &g_modes[i];
-        const int         y   = MENU_Y0 + i * MENU_ROW;
-        const bool        sel = i == s_menu;
-        if (sel) {
-            ui_rrect(26, y, W - 52, MENU_ROW - 4, 10, UI_RGB(52, 56, 70), strip, y0, y1);
-            ui_rrect(26, y, 5, MENU_ROW - 4, 2, d->accent, strip, y0, y1);
-        }
-        char num[4];
-        snprintf(num, sizeof num, "%d", i + 1);
-        ui_rrect(42, y + 4, 22, 22, 11, d->accent, strip, y0, y1);
-        ui_text_center(&ui_font_s, num, 53, y + 15, UI_RGB(255, 255, 255), strip, y0, y1);
-        ui_text(&ui_font_m, d->title, 76, y + 15 - (ui_font_m.cap + ui_font_m.ascent) / 2,
-                sel ? UI_RGB(255, 255, 255) : UI_RGB(170, 174, 184), strip, y0, y1);
-        if (i == s_mode && s_started) {
-            ui_text(&ui_font_s, "now", W - 62, y + 15 - (ui_font_s.cap + ui_font_s.ascent) / 2, UI_RGB(120, 126, 140),
-                    strip, y0, y1);
-        }
-    }
-    ui_text_center(&ui_font_s, "Short: next   Long: open", W / 2, H - 22, UI_RGB(150, 154, 162), strip, y0, y1);
-}
-
 static void draw_frame(uint16_t* bufs[2], int64_t now)
 {
     int  cur     = 0;
     bool pending = false;
+    if (s_menu >= 0) {
+        menu_tick(now);
+    }
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
         if (alarm_ringing()) {
@@ -141,7 +115,7 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
         } else {
             g_modes[s_mode].render(now, bufs[cur], y0, y1);
             if (s_menu >= 0) {
-                menu_render(bufs[cur], y0, y1);
+                menu_render(s_started ? s_mode : -1, bufs[cur], y0, y1);
             }
         }
         if (pending) {
@@ -159,6 +133,7 @@ static void handle_key(button_event_t ev)
     if (s_menu < 0) {
         if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
             s_menu = s_mode;  // open the menu on the running mode
+            menu_open(s_menu);
             ESP_LOGI(TAG, "menu");
         } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
@@ -166,7 +141,8 @@ static void handle_key(button_event_t ev)
         return;
     }
     if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
-        s_menu = (s_menu + (ev == BUTTON_DOUBLE ? 2 : 1)) % MODE_COUNT;
+        menu_step(ev == BUTTON_DOUBLE ? 2 : 1);
+        s_menu = menu_sel();
     } else if (ev == BUTTON_LONG) {
         if (s_menu == s_mode) {
             s_menu = -1;  // the running mode: close the menu (and start it, if it only sat behind the power-on menu)
@@ -197,6 +173,7 @@ void app_main(void)
     if (power_on) {
         s_mode = MODE_XMAS;  // power-on: the menu opens first, nothing plays until a mode is opened
         s_menu = MODE_XMAS;
+        menu_open(s_menu);
     }
     ESP_LOGI(TAG, "mode %d %s (reset reason %d)", s_mode + 1, g_modes[s_mode].name, esp_reset_reason());
 
