@@ -1,0 +1,193 @@
+<div class="card"><h2>Desk Buddy · user manual</h2>
+<p>Desk Buddy is a small desk screen (280 × 240 pixels) with <b>one button</b> and a <b>speaker</b>. It has four modes — <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b> and <b>To-do</b> — and <b>alarms</b> that ring in any mode.</p>
+<p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The screen and this page use English; this manual explains every English word you will see.</p>
+<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 4 Claude status · 5 Calendar · 6 To-do · 7 Alarms · 8 Wi-Fi · 9 System · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
+</div>
+
+<div class="card"><h2>1 · First start</h2>
+<p>Plug in the USB power. After a second or two the screen lights up with the <b>menu</b> (see section 2). Nothing plays at power on.</p>
+<p>The board needs Wi-Fi for the clock, the weather, the alarms, Claude status and this page. The first time (or in a new place) it cannot find a known network, so after about <b>1 minute</b> it opens its own Wi-Fi called <b>st-cousin</b> and shows this card:</p>
+<figure class="shot"><img src="/m/setup.png" width="280" height="240" alt="Wi-Fi setup screen with a QR code" loading="lazy"><figcaption>Wi-Fi setup card: scan the QR code, or join "st-cousin" by hand</figcaption></figure>
+<ol>
+<li>Scan the QR code with the phone camera, or open the phone's Wi-Fi list and join <b>st-cousin</b> (no password).</li>
+<li>This settings page opens by itself. If it does not, open a browser and go to <code>192.168.4.1</code>.</li>
+<li>In the <b>🌐 Wi-Fi</b> tab tap <b>Scan for Wi-Fi</b>, tap your network, type its password and tap <b>Connect</b>.</li>
+<li>The board tries it. If it connects, it saves it and says so; the st-cousin hotspot closes a little later. If the password was wrong, it goes back and tells you.</li>
+<li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the Wi-Fi tab, e.g. <code>10.188.253.123</code>). On many home networks <code>desk-buddy.local</code> works too.</li>
+</ol>
+<p>A short press hides the setup card; the hotspot stays open until the board is online. You can open the hotspot yourself at any time by holding the button for 8 seconds.</p>
+</div>
+
+<div class="card"><h2>2 · The button and the menu</h2>
+<table>
+<tr><th>Press</th><th>What it does</th></tr>
+<tr><td><b>Short press</b></td><td>Opens the menu (in any mode).</td></tr>
+<tr><td><b>Long press</b> (hold about 1 s)</td><td>The mode's own action: play the song again, show the next Claude session, the next calendar view, the next to-do page.</td></tr>
+<tr><td><b>Hold 8 s</b></td><td>Opens the Wi-Fi setup hotspot "st-cousin" (section 8).</td></tr>
+<tr><td>While an alarm rings</td><td>Short press = stop, long press = snooze 5 minutes.</td></tr>
+</table>
+<figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="The menu with four modes" loading="lazy"><figcaption>The menu. "now" marks the mode that is running.</figcaption></figure>
+<p>In the menu, a <b>short press</b> moves to the next mode and a <b>long press</b> opens it. Opening the mode that is already running just closes the menu. Opening another mode restarts the board into it (about 2 seconds of black screen — that is normal).</p>
+<p>Which mode starts at power on is set in the ⚙️ System tab (default: the menu).</p>
+</div>
+
+<div class="card"><h2>3 · 🎄 Christmas</h2>
+<figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="Santa playing the guitar" loading="lazy"><figcaption>Santa plays the guitar and dances; the greeting changes</figcaption></figure>
+<p>A dancing Santa with the Christmas song. <b>Long press</b> = play the song again from the start.</p>
+<figure class="page"><img src="/m/page_xmas.webp" alt="Christmas tab of the settings page" loading="lazy"><figcaption>🎄 Christmas tab</figcaption></figure>
+<ul>
+<li><b>Volume</b>: 0–100 %, changes at once (default 30 %).</li>
+<li><b>Repeat</b>: on = the song plays again and again; off = it plays once, then stays quiet until you tap <b>Play again</b> or long-press the button.</li>
+<li><b>Pause between plays</b>: silence between repeats (none, 1 s … 1 min).</li>
+<li><b>Start Christmas at power on</b>: on = the board powers on straight into Christmas with the song; off = it shows the menu.</li>
+</ul>
+</div>
+
+<div class="card"><h2>4 · 🤖 Claude status</h2>
+<p>If you use <b>Claude Code</b> (Anthropic's coding assistant in the terminal), the board shows what it is doing, as a face. You can look at the board instead of the terminal and see when Claude needs you.</p>
+<figure class="shot"><img src="/m/cl_work.png" width="280" height="240" alt="Working face" loading="lazy"><figcaption><b>Working</b>: the eyes look around. Below: the project folder and the tool Claude is using (Bash = running a command, Edit = changing a file, Read = reading one…)</figcaption></figure>
+<figure class="shot"><img src="/m/cl_wait.png" width="280" height="240" alt="Needs you face with orange frame" loading="lazy"><figcaption><b>Needs you!</b>: big surprised eyes with "!", a flashing orange frame and a chime. Claude is waiting for your permission — go to the terminal and answer.</figcaption></figure>
+<figure class="shot"><img src="/m/cl_done.png" width="280" height="240" alt="Done face" loading="lazy"><figcaption><b>Done</b>: a happy face and a chime. Claude has finished and waits for your next message. After a few seconds it winks.</figcaption></figure>
+<figure class="shot"><img src="/m/cl_sleep.png" width="280" height="240" alt="Sleeping face" loading="lazy"><figcaption><b>Sleeping</b>: nothing has happened for 10 minutes, or no Claude Code session has reported yet ("No Claude session").</figcaption></figure>
+<p>Other things you may see: <b>Ready</b> (a session just started), <b>Quiet...</b> (it said "working" but has sent nothing for 5 minutes, e.g. a long command), <b>Idle</b> (done more than 10 minutes ago).</p>
+<h3>Several sessions</h3>
+<p>The board follows up to <b>4</b> Claude Code sessions at once (several terminals or several computers). It always shows the most urgent one: Needs you! first, then Working, then Done. "<b>+1</b>", "<b>+2</b>"… in the top right corner = how many other sessions there are. <b>Long press</b> = show the next session (it then stays on that one). A session that has sent nothing for 30 minutes is forgotten.</p>
+<figure class="page"><img src="/m/page_claude.webp" alt="Claude tab of the settings page" loading="lazy"><figcaption>🤖 Claude tab: every session with its state, and the sound switch</figcaption></figure>
+<p><b>Chime</b>: a short sound when a session changes to Needs you! or Done — only while the board is in Claude mode. Switch it off in the 🤖 tab. Its volume is half of the alarm volume.</p>
+<h3>Setting up a computer (once)</h3>
+<ol>
+<li>The computer (Mac or Linux, with Python 3) must be on the <b>same Wi-Fi</b> as the board.</li>
+<li>Get the board's address from the 🌐 Wi-Fi tab (e.g. <code>10.188.253.123</code>).</li>
+<li>In a terminal, in the esp32-desk-buddy folder, run:<br><code>DESK_BUDDY=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json".</li>
+<li>Start a <b>new</b> Claude Code session. Within a second the board shows it.</li>
+</ol>
+<p>What is sent: a short session number, the kind of step (e.g. "a tool starts"), the project's folder name and the tool's name. Nothing of your code, files or messages. It never slows Claude down; if the board is off, nothing happens.</p>
+<p>To remove it: <code>tools/claude/install.sh --remove</code>. If the board gets a new address, run the install line again with the new one.</p>
+</div>
+
+<div class="card"><h2>5 · 📅 Calendar</h2>
+<p>A desk clock with the date, the weather and holidays. It has four views; a <b>long press</b> shows the next one. The small dots at the top right show which view you are on.</p>
+<figure class="shot"><img src="/m/cal_today.png" width="280" height="240" alt="Today view" loading="lazy"><figcaption><b>Today</b></figcaption></figure>
+<ul>
+<li>Top: day of the week and your city.</li>
+<li>Big clock (24-hour, or 12-hour with AM/PM) and the date.</li>
+<li>Left: <b>week number</b> and day of the year ("Day 343 of 365").</li>
+<li>Right: the weather now — icon, temperature, today's lowest – highest, chance of rain.</li>
+<li>Bottom: countdown to the next holiday, e.g. "Christmas in 16 days" ("Today: …" on the day itself).</li>
+</ul>
+<figure class="shot"><img src="/m/cal_month.png" width="280" height="240" alt="Month view" loading="lazy"><figcaption><b>Month</b>: today on a green circle, Sundays in red, holidays with a red dot, days of the next and previous month in grey. Bottom: the next holiday with its date.</figcaption></figure>
+<figure class="shot"><img src="/m/cal_weather.png" width="280" height="240" alt="Weather view" loading="lazy"><figcaption><b>Weather</b>: the weather now, and 5 days — highest (big), lowest (grey) and chance of rain (blue). Bottom: when it was last updated.</figcaption></figure>
+<p>Weather icons: sun = clear, sun with cloud = partly cloudy, cloud = cloudy, lines = fog, cloud with dots = drizzle, cloud with drops = rain or showers, cloud with white dots = snow, cloud with lightning = thunderstorm. The weather comes from Open-Meteo (free) every 30 minutes.</p>
+<figure class="shot"><img src="/m/cal_todo.png" width="280" height="240" alt="To-do view in the calendar" loading="lazy"><figcaption><b>To-do</b>: your to-do list (section 6)</figcaption></figure>
+<figure class="shot"><img src="/m/cal_notime.png" width="280" height="240" alt="Waiting for the time" loading="lazy"><figcaption>Right after power on, before the board has the time from the internet: "--:--" and "Waiting for the time". It is fixed within seconds once Wi-Fi works.</figcaption></figure>
+<figure class="page"><img src="/m/page_cal.webp" alt="Calendar tab of the settings page" loading="lazy"><figcaption>📅 Calendar tab</figcaption></figure>
+<h3>Settings (📅 tab)</h3>
+<ul>
+<li><b>City</b>: type a city name (e.g. "Milan"), tap <b>Search</b>, then tap the right one in the list. The weather and the time zone change within seconds. Names are written in plain letters on the screen ("Sao Paulo"). The search needs the internet on your phone.</li>
+<li><b>Time zone</b>: nothing to set. It follows the city, summer time included (the change can take up to 30 minutes on the night it happens).</li>
+<li><b>Temperature</b>: °C or °F. <b>24-hour clock</b>: on (19:05) or off (7:05 PM).</li>
+<li><b>Week starts on</b>: Monday or Sunday (month view).</li>
+<li><b>Change view by itself</b>: off, or every 10 s / 30 s / 1 min.</li>
+<li><b>Holidays · Country</b>: the public holidays of Italy (default), Portugal, Spain, France, Germany, UK or US, or none (then only Christmas is counted down).</li>
+</ul>
+<table>
+<tr><th>Country</th><th>Holidays shown</th></tr>
+<tr><td>Italy</td><td>New Year, Epiphany (6 Jan), Easter, Easter Monday, Liberation Day (25 Apr), Labour Day, Republic Day (2 Jun), Ferragosto (15 Aug), St Francis Day (4 Oct), All Saints, Immaculate Conception (8 Dec), Christmas, St Stephen's Day</td></tr>
+<tr><td>Portugal</td><td>New Year, Carnival, Good Friday, Easter, Freedom Day, Labour Day, Corpus Christi, Portugal Day, Assumption, Republic Day, All Saints, Independence Day, Immaculate Conception, Christmas</td></tr>
+<tr><td>Spain · France · Germany · UK · US</td><td>The national public holidays of each (regional ones are not included)</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>6 · ✅ To-do</h2>
+<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="To-do list" loading="lazy"><figcaption>To-do mode: a ticked item is grey and crossed out; "7 left" = not done yet. More than 7 items: "Page 1/2", long press = next page.</figcaption></figure>
+<figure class="shot"><img src="/m/todo_empty.png" width="280" height="240" alt="Empty to-do list" loading="lazy"><figcaption>An empty list</figcaption></figure>
+<p>The same list is also the fourth view of the Calendar. You edit it only on this page:</p>
+<figure class="page"><img src="/m/page_todo.webp" alt="To-do tab of the settings page" loading="lazy"><figcaption>✅ To-do tab</figcaption></figure>
+<ul>
+<li><b>Add</b>: type and tap Add (or press Enter). Up to 20 items, 46 letters each.</li>
+<li><b>Tick</b>: the switch in front of an item (tap again to undo).</li>
+<li><b>↑</b> moves an item up; <b>✕</b> deletes it.</li>
+<li><b>Remove the done ones</b> deletes every ticked item.</li>
+<li>The screen has only English letters: other letters (Chinese, Cyrillic, accents) are left out, so write items in English.</li>
+</ul>
+</div>
+
+<div class="card"><h2>7 · ⏰ Alarms</h2>
+<figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="Alarm ringing" loading="lazy"><figcaption>An alarm ringing: the bell swings, the screen flashes, the time and the label are shown</figcaption></figure>
+<p>Alarms ring in <b>every mode</b>, also in the menu. The beeps start soft and get louder over about 30 seconds. If you do nothing they stop after 3 minutes. The Christmas song pauses while an alarm rings.</p>
+<ul>
+<li><b>Short press</b> = stop.</li>
+<li><b>Long press</b> = snooze: it rings again in 5 minutes.</li>
+</ul>
+<figure class="page"><img src="/m/page_alarm.webp" alt="Alarms tab of the settings page" loading="lazy"><figcaption>⏰ Alarms tab</figcaption></figure>
+<ol>
+<li>Tap <b>+ Add an alarm</b> (up to 6). A new one is 07:30 on weekdays.</li>
+<li>Tap the time to change it.</li>
+<li>Tap the day letters (M T W T F S S) to choose the days. Under them it says Weekdays, Weekends, Every day or Once. <b>No day chosen = Once</b>: it rings at the next such time and then switches itself off.</li>
+<li>Optionally type a label (English letters), e.g. "Work" — it is shown on the screen when it rings.</li>
+<li>The switch turns the alarm on or off without deleting it; <b>✕</b> deletes it.</li>
+</ol>
+<p><b>Volume</b> (default 60 %) is for alarms; <b>Ring now (test)</b> rings at once so you can hear it; <b>Stop ringing</b> stops it from the page.</p>
+<p>The board takes the time from the internet. After a power cut it knows the time again a few seconds after it is back on Wi-Fi; an alarm that fell inside the power cut does not ring later.</p>
+</div>
+
+<div class="card"><h2>8 · 🌐 Wi-Fi</h2>
+<figure class="page"><img src="/m/page_wifi.webp" alt="Wi-Fi tab of the settings page" loading="lazy"><figcaption>🌐 Wi-Fi tab</figcaption></figure>
+<ul>
+<li><b>Now</b>: the network the board is on and its address (use it to open this page).</li>
+<li><b>Connect to a new Wi-Fi</b>: Scan, tap a network (or type its name), type the password (empty if none), Connect. The board keeps it only if it really connects; otherwise it goes back to the network before. Your phone may lose this page for a moment while it tries.</li>
+<li><b>Saved Wi-Fi</b>: up to 5. The board joins whichever is in range. Forget removes one.</li>
+<li><b>Setup hotspot</b>: if no saved network works for 1 minute, the board opens "st-cousin" by itself (section 1). <b>Open the setup hotspot now</b> opens it for 10 minutes. <b>Forget all Wi-Fi</b> deletes every saved network — the board then goes to the hotspot.</li>
+<li>Only 2.4 GHz Wi-Fi works (most home routers have it).</li>
+</ul>
+</div>
+
+<div class="card"><h2>9 · ⚙️ System</h2>
+<figure class="page"><img src="/m/page_sys.webp" alt="System tab of the settings page" loading="lazy"><figcaption>⚙️ System tab</figcaption></figure>
+<ul>
+<li><b>At power on</b>: the menu (default) or one of the modes.</li>
+<li><b>Switch mode</b>: the same as choosing it in the menu (the board restarts, about 2 s). The running mode has a red outline.</li>
+<li><b>Status</b>: firmware version, address, time since start, free memory.</li>
+<li><b>Restart the board</b>. Your settings, alarms, to-do list and Wi-Fi are kept.</li>
+</ul>
+</div>
+
+<div class="card"><h2>10 · Sound</h2>
+<table>
+<tr><th>Sound</th><th>Volume setting</th><th>Default</th></tr>
+<tr><td>Christmas song</td><td>🎄 tab</td><td>30 %</td></tr>
+<tr><td>Alarm</td><td>⏰ tab</td><td>60 %</td></tr>
+<tr><td>Claude chime</td><td>half the alarm volume; on/off in 🤖 tab</td><td>on</td></tr>
+</table>
+<p>When nothing plays, the amplifier is switched off, so there is no hiss in a quiet room.</p>
+</div>
+
+<div class="card"><h2>11 · Updates</h2>
+<p>New firmware and this manual are installed over Wi-Fi by whoever looks after the board — no cable. After an update the board restarts; if the new firmware cannot get online within 3 minutes it goes back to the old one by itself. Settings, alarms, the to-do list and Wi-Fi are kept. The firmware version is at the bottom of this page.</p>
+</div>
+
+<div class="card"><h2>12 · If something is wrong</h2>
+<table>
+<tr><th>You see</th><th>What to do</th></tr>
+<tr><td>Clock "--:--", "Waiting for the time"</td><td>No internet yet. Check the 🌐 tab; wait a few seconds after Wi-Fi works.</td></tr>
+<tr><td>"Waiting for the weather"</td><td>No internet, or the city was just changed (wait a few seconds).</td></tr>
+<tr><td>The Wi-Fi setup card</td><td>No saved network works here. Join "st-cousin" and add this Wi-Fi (section 1).</td></tr>
+<tr><td>This page does not open</td><td>Your phone and the board are on different networks, or the board is offline. Hold the button 8 s and use the st-cousin hotspot.</td></tr>
+<tr><td>Claude face always "Sleeping"</td><td>The computer is on another network; or the board has a new address (run the install line again); or Claude Code was started before the setup (start a new session).</td></tr>
+<tr><td>An alarm did not ring</td><td>Is it switched on, with the right days? Was the board on Wi-Fi with the right time?</td></tr>
+<tr><td>A to-do item lost some letters</td><td>Only English letters can be shown; write it in English.</td></tr>
+<tr><td>Black screen for 2 s</td><td>Normal when switching modes.</td></tr>
+<tr><td>The board restarted by itself</td><td>Open <code>http://&lt;address&gt;/api/log</code>: the reason and the last lines before it. Send them to whoever looks after it.</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>13 · Limits</h2>
+<table>
+<tr><td>Saved Wi-Fi networks</td><td>5 (2.4 GHz only)</td></tr>
+<tr><td>Alarms</td><td>6, label 23 letters</td></tr>
+<tr><td>To-do items</td><td>20, 46 letters each, 7 per screen page</td></tr>
+<tr><td>Claude sessions shown</td><td>4 (forgotten after 30 min without news)</td></tr>
+<tr><td>Weather</td><td>today + 4 days, every 30 min</td></tr>
+<tr><td>Letters on the screen</td><td>English (A–Z, digits, punctuation)</td></tr>
+</table>
+</div>

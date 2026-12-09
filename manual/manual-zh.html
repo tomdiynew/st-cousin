@@ -1,0 +1,193 @@
+<div class="card"><h2>桌面小伙伴 · 使用说明书</h2>
+<p>桌面小伙伴是一块小小的桌面屏幕（280 × 240 像素），只有<b>一个按键</b>和一个<b>喇叭</b>。它有四个模式：<b>圣诞</b>（Christmas）、<b>Claude 状态</b>、<b>日历</b>（Calendar）和<b>待办</b>（To-do），另外还有<b>闹钟</b>，在任何模式下都会响。</p>
+<p>所有设置都在这个网页里完成，这是板子自己的设置页。用和板子连着同一个 Wi-Fi 的手机或电脑打开它。屏幕和设置页上的文字都是英文，本说明会把你看到的每个英文词都解释清楚。</p>
+<p><b>目录：</b>1 第一次开机 · 2 按键和菜单 · 3 圣诞 · 4 Claude 状态 · 5 日历 · 6 待办 · 7 闹钟 · 8 Wi-Fi · 9 系统 · 10 声音 · 11 更新 · 12 出问题时 · 13 容量限制</p>
+</div>
+
+<div class="card"><h2>1 · 第一次开机</h2>
+<p>插上 USB 电源。一两秒后屏幕亮起，显示<b>菜单</b>（见第 2 节）。开机时不会放音乐。</p>
+<p>时钟、天气、闹钟、Claude 状态和这个网页都需要 Wi-Fi。第一次用（或者换了地方）时，板子找不到认识的网络，大约 <b>1 分钟</b>后会打开自己的 Wi-Fi，名字叫 <b>st-cousin</b>，屏幕显示这张卡片：</p>
+<figure class="shot"><img src="/m/setup.png" width="280" height="240" alt="带二维码的 Wi-Fi 设置画面" loading="lazy"><figcaption>Wi-Fi 设置卡片（Wi-Fi setup）：扫二维码，或手动连 "st-cousin"</figcaption></figure>
+<ol>
+<li>用手机相机扫二维码，或者在手机的 Wi-Fi 列表里连 <b>st-cousin</b>（没有密码）。</li>
+<li>这个设置页会自己弹出来。没弹出的话，打开浏览器访问 <code>192.168.4.1</code>。</li>
+<li>在 <b>🌐 Wi-Fi</b> 标签页点 <b>Scan for Wi-Fi</b>（搜索 Wi-Fi），点你的网络，输入密码，点 <b>Connect</b>（连接）。</li>
+<li>板子会试着连。连上了就保存并告诉你，过一会儿 st-cousin 热点自动关闭；密码错了，它会回到原来的状态并提示你。</li>
+<li>把手机重新连回同一个 Wi-Fi。以后用板子的地址打开这个页面（在 Wi-Fi 标签页能看到，例如 <code>10.188.253.123</code>）。很多家用网络里也可以用 <code>desk-buddy.local</code>。</li>
+</ol>
+<p>短按可以把设置卡片藏起来，热点会一直开着，直到板子连上网。任何时候按住按键 8 秒，都可以自己打开这个热点。</p>
+</div>
+
+<div class="card"><h2>2 · 按键和菜单</h2>
+<table>
+<tr><th>按法</th><th>作用</th></tr>
+<tr><td><b>短按</b></td><td>打开菜单（任何模式下都行）。</td></tr>
+<tr><td><b>长按</b>（按住约 1 秒）</td><td>当前模式自己的功能：圣诞歌再放一遍、看下一个 Claude 会话、日历下一个画面、待办下一页。</td></tr>
+<tr><td><b>按住 8 秒</b></td><td>打开 Wi-Fi 设置热点 "st-cousin"（见第 8 节）。</td></tr>
+<tr><td>闹钟响的时候</td><td>短按 = 关掉，长按 = 5 分钟后再响（贪睡）。</td></tr>
+</table>
+<figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="有四个模式的菜单" loading="lazy"><figcaption>菜单（Menu）。"now" 表示正在运行的模式。</figcaption></figure>
+<p>在菜单里，<b>短按</b>移到下一个模式，<b>长按</b>打开它。打开正在运行的模式只是关掉菜单；打开别的模式时，板子会重启进入那个模式（黑屏约 2 秒，这是正常的）。</p>
+<p>开机进哪个模式，在 ⚙️ System（系统）标签页里设置，默认是菜单。</p>
+</div>
+
+<div class="card"><h2>3 · 🎄 圣诞（Christmas）</h2>
+<figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="弹吉他的圣诞老人" loading="lazy"><figcaption>圣诞老人弹吉他、跳舞，上方的祝福语会轮换</figcaption></figure>
+<p>跳舞的圣诞老人加圣诞歌。<b>长按</b> = 从头再放一遍。</p>
+<figure class="page"><img src="/m/page_xmas.webp" alt="设置页的圣诞标签页" loading="lazy"><figcaption>🎄 Christmas 标签页</figcaption></figure>
+<ul>
+<li><b>Volume</b>（音量）：0–100 %，马上生效（默认 30 %）。</li>
+<li><b>Repeat</b>（循环）：开 = 一遍接一遍地放；关 = 只放一遍，然后保持安静，直到你点 <b>Play again</b>（再放一遍）或长按按键。</li>
+<li><b>Pause between plays</b>（每遍之间停顿）：两遍之间的静音时间（无、1 秒……1 分钟）。</li>
+<li><b>Start Christmas at power on</b>（开机直接进圣诞）：开 = 开机直接进圣诞并放歌；关 = 开机显示菜单。</li>
+</ul>
+</div>
+
+<div class="card"><h2>4 · 🤖 Claude 状态（Claude Status）</h2>
+<p>如果你在用 <b>Claude Code</b>（Anthropic 的终端编程助手），板子会用一张脸显示它正在做什么。你看板子就知道 Claude 什么时候需要你，不用一直盯着终端。</p>
+<figure class="shot"><img src="/m/cl_work.png" width="280" height="240" alt="工作中的表情" loading="lazy"><figcaption><b>Working</b>（工作中）：眼睛四处看。下面是项目文件夹名和 Claude 正在用的工具（Bash = 运行命令，Edit = 改文件，Read = 读文件……）</figcaption></figure>
+<figure class="shot"><img src="/m/cl_wait.png" width="280" height="240" alt="需要你的表情，橙色边框" loading="lazy"><figcaption><b>Needs you!</b>（需要你）：瞪大眼睛加 "!"，橙色边框闪烁，并有提示音。Claude 在等你批准，去终端里回答它。</figcaption></figure>
+<figure class="shot"><img src="/m/cl_done.png" width="280" height="240" alt="完成的表情" loading="lazy"><figcaption><b>Done</b>（完成）：开心的表情和提示音。Claude 做完了，在等你的下一条消息。几秒后它会眨眼。</figcaption></figure>
+<figure class="shot"><img src="/m/cl_sleep.png" width="280" height="240" alt="睡觉的表情" loading="lazy"><figcaption><b>Sleeping</b>（睡觉）：10 分钟没有动静，或者还没有 Claude Code 会话连过来（"No Claude session"）。</figcaption></figure>
+<p>还可能看到：<b>Ready</b>（刚开始一个会话）、<b>Quiet...</b>（说在工作，但 5 分钟没发消息，比如在跑很长的命令）、<b>Idle</b>（完成已超过 10 分钟）。</p>
+<h3>多个会话</h3>
+<p>板子最多同时跟踪 <b>4</b> 个 Claude Code 会话（几个终端，或几台电脑）。它总是显示最急的那个：先 Needs you!，再 Working，再 Done。右上角的 "<b>+1</b>"、"<b>+2</b>"…… 表示还有几个别的会话。<b>长按</b> = 看下一个会话（之后就停在那个会话上）。30 分钟没有消息的会话会被忘掉。</p>
+<figure class="page"><img src="/m/page_claude.webp" alt="设置页的 Claude 标签页" loading="lazy"><figcaption>🤖 Claude 标签页：每个会话和它的状态，还有声音开关</figcaption></figure>
+<p><b>提示音</b>：会话变成 Needs you! 或 Done 时响一声，只在 Claude 模式下响。可以在 🤖 标签页关掉。音量是闹钟音量的一半。</p>
+<h3>在电脑上设置（只需一次）</h3>
+<ol>
+<li>电脑（Mac 或 Linux，要有 Python 3）必须和板子连<b>同一个 Wi-Fi</b>。</li>
+<li>在 🌐 Wi-Fi 标签页看到板子的地址（例如 <code>10.188.253.123</code>）。</li>
+<li>打开终端，在 esp32-desk-buddy 文件夹里运行：<br><code>DESK_BUDDY=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。</li>
+<li>开一个<b>新的</b> Claude Code 会话，一秒内板子上就会出现。</li>
+</ol>
+<p>发送的内容只有：一个短的会话编号、步骤类型（比如"开始用一个工具"）、项目文件夹名和工具名。不会发送你的代码、文件或聊天内容。它不会拖慢 Claude；板子关着也没关系。</p>
+<p>卸载：<code>tools/claude/install.sh --remove</code>。板子换了地址，就用新地址再运行一次安装命令。</p>
+</div>
+
+<div class="card"><h2>5 · 📅 日历（Calendar）</h2>
+<p>一个桌面时钟，带日期、天气和节假日。有四个画面，<b>长按</b>换下一个。右上角的小圆点表示现在是第几个画面。</p>
+<figure class="shot"><img src="/m/cal_today.png" width="280" height="240" alt="今天画面" loading="lazy"><figcaption><b>Today</b>（今天）</figcaption></figure>
+<ul>
+<li>上面：星期几和你的城市。</li>
+<li>大字时钟（24 小时制，或带 AM/PM 的 12 小时制）和日期。</li>
+<li>左边：<b>第几周</b>（Week）和一年中的第几天（"Day 343 of 365"）。</li>
+<li>右边：现在的天气，图标、温度、今天最低 – 最高温度、降雨概率（Rain）。</li>
+<li>底部：下一个节假日倒数，例如 "Christmas in 16 days"（还有 16 天到圣诞）；当天显示 "Today: …"。</li>
+</ul>
+<figure class="shot"><img src="/m/cal_month.png" width="280" height="240" alt="月历画面" loading="lazy"><figcaption><b>Month</b>（月历）：今天是绿色圆圈，周日红色，节假日下面有红点，上下月的日子是灰色。底部是下一个节假日和日期。</figcaption></figure>
+<figure class="shot"><img src="/m/cal_weather.png" width="280" height="240" alt="天气画面" loading="lazy"><figcaption><b>Weather</b>（天气）：现在的天气，以及 5 天预报：最高温（大字）、最低温（灰色）、降雨概率（蓝色）。底部是更新时间。</figcaption></figure>
+<p>天气图标：太阳 = 晴，太阳加云 = 多云，云 = 阴，几条横线 = 雾，云加小点 = 毛毛雨，云加雨滴 = 雨或阵雨，云加白点 = 雪，云加闪电 = 雷雨。天气数据来自 Open-Meteo（免费），每 30 分钟更新一次。</p>
+<figure class="shot"><img src="/m/cal_todo.png" width="280" height="240" alt="日历里的待办画面" loading="lazy"><figcaption><b>To-do</b>（待办）：你的待办清单（见第 6 节）</figcaption></figure>
+<figure class="shot"><img src="/m/cal_notime.png" width="280" height="240" alt="等待时间" loading="lazy"><figcaption>刚开机、还没从网上拿到时间时：显示 "--:--" 和 "Waiting for the time"（等待时间）。连上 Wi-Fi 后几秒就好。</figcaption></figure>
+<figure class="page"><img src="/m/page_cal.webp" alt="设置页的日历标签页" loading="lazy"><figcaption>📅 Calendar 标签页</figcaption></figure>
+<h3>设置（📅 标签页）</h3>
+<ul>
+<li><b>City</b>（城市）：输入城市名（例如 "Milan"），点 <b>Search</b>（搜索），再在列表里点对的那个。几秒内天气和时区就会改过来。城市名在屏幕上用普通字母显示（"Sao Paulo"）。搜索需要手机能上网。</li>
+<li><b>时区</b>：不用设，跟着城市走，包括夏令时（切换夏令时的那一晚最多晚 30 分钟改过来）。</li>
+<li><b>Temperature</b>（温度单位）：°C 或 °F。<b>24-hour clock</b>（24 小时制）：开（19:05）或关（7:05 PM）。</li>
+<li><b>Week starts on</b>（每周从哪天开始）：Monday（周一）或 Sunday（周日），用于月历。</li>
+<li><b>Change view by itself</b>（自动换画面）：关，或每 10 秒 / 30 秒 / 1 分钟。</li>
+<li><b>Holidays · Country</b>（节假日国家）：意大利（默认）、葡萄牙、西班牙、法国、德国、英国、美国的公共假日，或 None（无，只倒数圣诞）。</li>
+</ul>
+<table>
+<tr><th>国家</th><th>显示的节假日</th></tr>
+<tr><td>意大利</td><td>元旦、主显节（1 月 6 日）、复活节、复活节星期一、解放日（4 月 25 日）、劳动节、共和国日（6 月 2 日）、八月节（8 月 15 日）、圣方济各日（10 月 4 日）、诸圣节、圣母无原罪瞻礼（12 月 8 日）、圣诞节、圣斯德望日（12 月 26 日）</td></tr>
+<tr><td>葡萄牙</td><td>元旦、狂欢节、耶稣受难日、复活节、自由日、劳动节、基督圣体节、葡萄牙日、圣母升天节、共和国日、诸圣节、独立日、圣母无原罪瞻礼、圣诞节</td></tr>
+<tr><td>西班牙 · 法国 · 德国 · 英国 · 美国</td><td>各国的全国性公共假日（不含地方假日）</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>6 · ✅ 待办（To-do）</h2>
+<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="待办清单" loading="lazy"><figcaption>待办模式：打了勾的事项变灰并划掉；"7 left" = 还有 7 件没做。超过 7 条时显示 "Page 1/2"（第 1/2 页），长按 = 下一页。</figcaption></figure>
+<figure class="shot"><img src="/m/todo_empty.png" width="280" height="240" alt="空的待办清单" loading="lazy"><figcaption>清单是空的（"Nothing to do"）</figcaption></figure>
+<p>同一个清单也是日历的第四个画面。只能在这个网页里编辑：</p>
+<figure class="page"><img src="/m/page_todo.webp" alt="设置页的待办标签页" loading="lazy"><figcaption>✅ To-do 标签页</figcaption></figure>
+<ul>
+<li><b>添加</b>：输入后点 Add（或按回车）。最多 20 条，每条 46 个字母。</li>
+<li><b>打勾</b>：点事项前面的开关（再点一次取消）。</li>
+<li><b>↑</b> 把事项往上移；<b>✕</b> 删除。</li>
+<li><b>Remove the done ones</b>（删除已完成）：删掉所有打了勾的事项。</li>
+<li>屏幕只能显示英文字母，中文、西里尔字母、带重音的字母会被去掉，所以请用英文写。</li>
+</ul>
+</div>
+
+<div class="card"><h2>7 · ⏰ 闹钟（Alarms）</h2>
+<figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="闹钟在响" loading="lazy"><figcaption>闹钟响了：铃铛摇摆，屏幕闪烁，显示时间和标签</figcaption></figure>
+<p>闹钟在<b>任何模式</b>下都会响，在菜单里也会。嘀嘀声开始很轻，大约 30 秒内越来越响。如果不管它，3 分钟后自动停止。闹钟响时圣诞歌会暂停。</p>
+<ul>
+<li><b>短按</b> = 关掉。</li>
+<li><b>长按</b> = 贪睡：5 分钟后再响。</li>
+</ul>
+<figure class="page"><img src="/m/page_alarm.webp" alt="设置页的闹钟标签页" loading="lazy"><figcaption>⏰ Alarms 标签页</figcaption></figure>
+<ol>
+<li>点 <b>+ Add an alarm</b>（添加闹钟），最多 6 个。新闹钟默认是工作日 07:30。</li>
+<li>点时间来修改。</li>
+<li>点星期字母（M T W T F S S = 周一到周日）选哪几天响。下面会显示 Weekdays（工作日）、Weekends（周末）、Every day（每天）或 Once（一次）。<b>一天都不选 = Once</b>：只在下一次到这个时间时响，响完自动关闭。</li>
+<li>可以输入标签（英文字母），例如 "Work"，响的时候显示在屏幕上。</li>
+<li>开关用来开/关这个闹钟而不删除；<b>✕</b> 删除。</li>
+</ol>
+<p><b>Volume</b>（音量，默认 60 %）是闹钟的音量；<b>Ring now (test)</b>（现在响一下试试）马上响，让你听听；<b>Stop ringing</b>（停止）在网页上把它关掉。</p>
+<p>板子的时间来自网络。断电后，重新连上 Wi-Fi 几秒就知道时间了；断电期间本该响的闹钟不会补响。</p>
+</div>
+
+<div class="card"><h2>8 · 🌐 Wi-Fi</h2>
+<figure class="page"><img src="/m/page_wifi.webp" alt="设置页的 Wi-Fi 标签页" loading="lazy"><figcaption>🌐 Wi-Fi 标签页</figcaption></figure>
+<ul>
+<li><b>Now</b>（现在）：板子连着哪个网络，以及它的地址（用这个地址打开本页）。</li>
+<li><b>Connect to a new Wi-Fi</b>（连接新的 Wi-Fi）：Scan（搜索），点一个网络（或输入名字），输入密码（没有就留空），Connect。只有真的连上了才会保存，否则回到原来的网络。尝试期间手机可能暂时打不开这个页面。</li>
+<li><b>Saved Wi-Fi</b>（已保存的 Wi-Fi）：最多 5 个，哪个在附近就连哪个。Forget（忘记）删除一个。</li>
+<li><b>Setup hotspot</b>（设置热点）：保存的网络 1 分钟都连不上时，板子会自动打开 "st-cousin"（见第 1 节）。<b>Open the setup hotspot now</b> 立即打开 10 分钟。<b>Forget all Wi-Fi</b>（忘记全部）会删掉所有保存的网络，之后板子会进入热点模式。</li>
+<li>只支持 2.4 GHz 的 Wi-Fi（大多数家用路由器都有）。</li>
+</ul>
+</div>
+
+<div class="card"><h2>9 · ⚙️ 系统（System）</h2>
+<figure class="page"><img src="/m/page_sys.webp" alt="设置页的系统标签页" loading="lazy"><figcaption>⚙️ System 标签页</figcaption></figure>
+<ul>
+<li><b>At power on</b>（开机时）：菜单（默认）或某个模式。</li>
+<li><b>Switch mode</b>（切换模式）：和在菜单里选一样（板子重启约 2 秒）。正在运行的模式有红框。</li>
+<li><b>Status</b>（状态）：固件版本、地址、开机多久、剩余内存。</li>
+<li><b>Restart the board</b>（重启板子）。设置、闹钟、待办和 Wi-Fi 都会保留。</li>
+</ul>
+</div>
+
+<div class="card"><h2>10 · 声音</h2>
+<table>
+<tr><th>声音</th><th>在哪里调音量</th><th>默认</th></tr>
+<tr><td>圣诞歌</td><td>🎄 标签页</td><td>30 %</td></tr>
+<tr><td>闹钟</td><td>⏰ 标签页</td><td>60 %</td></tr>
+<tr><td>Claude 提示音</td><td>闹钟音量的一半；🤖 标签页可开关</td><td>开</td></tr>
+</table>
+<p>没有声音时功放会关掉，所以安静的房间里不会听到沙沙声。</p>
+</div>
+
+<div class="card"><h2>11 · 更新</h2>
+<p>新固件和这份说明书由维护的人通过 Wi-Fi 安装，不用插线。更新后板子会重启；如果新固件 3 分钟内连不上网，它会自动退回旧版本。设置、闹钟、待办和 Wi-Fi 都会保留。固件版本号在本页最下面。</p>
+</div>
+
+<div class="card"><h2>12 · 出问题时</h2>
+<table>
+<tr><th>你看到</th><th>怎么办</th></tr>
+<tr><td>时钟显示 "--:--"、"Waiting for the time"</td><td>还没连上网。看 🌐 标签页；Wi-Fi 好了以后等几秒。</td></tr>
+<tr><td>"Waiting for the weather"（等待天气）</td><td>没有网络，或刚换了城市（等几秒）。</td></tr>
+<tr><td>Wi-Fi 设置卡片</td><td>这里没有能用的已保存网络。连 "st-cousin"，添加这里的 Wi-Fi（第 1 节）。</td></tr>
+<tr><td>打不开这个网页</td><td>手机和板子不在同一个网络，或板子没联网。按住按键 8 秒，用 st-cousin 热点。</td></tr>
+<tr><td>Claude 的脸一直是 "Sleeping"</td><td>电脑在别的网络；或板子换了地址（重新运行安装命令）；或 Claude Code 是在安装前启动的（开个新会话）。</td></tr>
+<tr><td>闹钟没响</td><td>闹钟开着吗？星期选对了吗？板子当时连着 Wi-Fi、时间对吗？</td></tr>
+<tr><td>待办事项少了几个字</td><td>屏幕只能显示英文字母，请用英文写。</td></tr>
+<tr><td>黑屏 2 秒</td><td>切换模式时正常。</td></tr>
+<tr><td>板子自己重启了</td><td>打开 <code>http://&lt;地址&gt;/api/log</code>，能看到原因和重启前的最后几行日志，发给维护的人。</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>13 · 容量限制</h2>
+<table>
+<tr><td>保存的 Wi-Fi</td><td>5 个（只支持 2.4 GHz）</td></tr>
+<tr><td>闹钟</td><td>6 个，标签 23 个字母</td></tr>
+<tr><td>待办事项</td><td>20 条，每条 46 个字母，屏幕每页 7 条</td></tr>
+<tr><td>显示的 Claude 会话</td><td>4 个（30 分钟没消息就忘掉）</td></tr>
+<tr><td>天气</td><td>今天 + 后面 4 天，每 30 分钟更新</td></tr>
+<tr><td>屏幕能显示的字</td><td>英文（A–Z、数字、标点）</td></tr>
+</table>
+</div>
