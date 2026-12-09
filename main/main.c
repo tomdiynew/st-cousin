@@ -31,6 +31,8 @@
 #include "modes.h"
 #include "net.h"
 #include "settings.h"
+#include "setup_screen.h"
+#include "wifi.h"
 #include "screen.h"
 #include "ui.h"
 
@@ -49,6 +51,7 @@ static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
 static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
+static bool    s_setup_show;    // Wi-Fi setup card on screen (own hotspot open; any key hides it)
 static bool    s_started;       // the running mode's start() ran (power-on: not yet, the menu is open first)
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
@@ -128,9 +131,13 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
     bool pending = false;
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
-        g_modes[s_mode].render(now, bufs[cur], y0, y1);
-        if (s_menu >= 0) {
-            menu_render(bufs[cur], y0, y1);
+        if (s_setup_show) {
+            setup_screen_render(bufs[cur], y0, y1);
+        } else {
+            g_modes[s_mode].render(now, bufs[cur], y0, y1);
+            if (s_menu >= 0) {
+                menu_render(bufs[cur], y0, y1);
+            }
         }
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
@@ -217,12 +224,33 @@ void app_main(void)
 
     int64_t fps_t = now_ms();
     int     frames = 0;
+    bool    hold_done = false, ap_was = false;
     while (1) {
         const int64_t t0 = now_ms();
         button_event_t ev;
         while ((ev = button_get(0)) != BUTTON_NONE) {
+            if (s_setup_show && (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE)) {
+                s_setup_show = false;  // hide the setup card (the hotspot stays open)
+                continue;
+            }
             handle_key(ev);
         }
+        /* hold the key 8 s: open the setup hotspot now */
+        const uint32_t held = button_held_ms();
+        if (held >= 8000 && !hold_done) {
+            hold_done = true;
+            wifi_setup_now();
+        } else if (held == 0) {
+            hold_done = false;
+        }
+        const bool ap = wifi_ap_active();
+        if (ap && !ap_was) {
+            s_setup_show = true;  // the hotspot just opened: show how to join it
+            s_menu       = -1;
+        } else if (!ap) {
+            s_setup_show = false;
+        }
+        ap_was = ap;
         draw_frame(bufs, t0);
         frames++;
         if (t0 - fps_t >= 10000) {

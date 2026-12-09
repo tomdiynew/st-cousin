@@ -22,62 +22,18 @@
 #include "mdns.h"
 #include "secrets.h"
 #include "settings.h"
+#include "wifi.h"
 #include "song.h"
 
 static const char* TAG = "net";
 
 #define HOSTNAME "desk-buddy"
 
-static const char* const SSIDS[] = WIFI_SSIDS;
-#define N_SSIDS ((int)(sizeof SSIDS / sizeof SSIDS[0]))
+static int s_mode;
 
-static esp_netif_t* s_netif;
-static int          s_ssid;  // index into SSIDS being tried / used
-static int          s_mode;
-static char         s_ip[16];  // "" until connected
-
-/* ------------------------------------------------------------------ Wi-Fi --------------------------------- */
-
-static void use_ssid(int i)
+static void wifi_and_mdns_start(void)
 {
-    wifi_config_t c = {0};
-    snprintf((char*)c.sta.ssid, sizeof c.sta.ssid, "%s", SSIDS[i]);
-    snprintf((char*)c.sta.password, sizeof c.sta.password, "%s", WIFI_PASS);
-    esp_wifi_set_config(WIFI_IF_STA, &c);
-}
-
-static void on_wifi(void* arg, esp_event_base_t base, int32_t id, void* data)
-{
-    if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
-        esp_wifi_connect();
-    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        s_ip[0] = 0;
-        s_ssid  = (s_ssid + 1) % N_SSIDS;  // try the next network
-        use_ssid(s_ssid);
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        esp_wifi_connect();
-    } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
-        const ip_event_got_ip_t* e = data;
-        snprintf(s_ip, sizeof s_ip, IPSTR, IP2STR(&e->ip_info.ip));
-        ESP_LOGI(TAG, "online: %s, %s, http://" HOSTNAME ".local", SSIDS[s_ssid], s_ip);
-    }
-}
-
-static void wifi_start(void)
-{
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
-    s_netif = esp_netif_create_default_wifi_sta();
-    esp_netif_set_hostname(s_netif, HOSTNAME);
-    const wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, NULL);
-    esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_wifi, NULL);
-    esp_wifi_set_storage(WIFI_STORAGE_RAM);
-    esp_wifi_set_mode(WIFI_MODE_STA);
-    use_ssid(0);
-    esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
-    ESP_ERROR_CHECK(esp_wifi_start());
+    wifi_start();
     if (mdns_init() == ESP_OK) {  // http://desk-buddy.local
         mdns_hostname_set(HOSTNAME);
         mdns_instance_name_set("Desk Buddy");
@@ -85,7 +41,7 @@ static void wifi_start(void)
     }
 }
 
-const char* net_ip(void) { return s_ip[0] ? s_ip : NULL; }
+const char* net_ip(void) { return wifi_ip(); }
 
 /* ------------------------------------------------------------------ HTTP ---------------------------------- */
 
@@ -211,18 +167,17 @@ static esp_err_t info_get(httpd_req_t* req)
     const esp_partition_t* run = esp_ota_get_running_partition();
     esp_ota_img_states_t   st  = ESP_OTA_IMG_UNDEFINED;
     esp_ota_get_state_partition(run, &st);
-    esp_netif_ip_info_t ip = {0};
-    esp_netif_get_ip_info(s_netif, &ip);
     wifi_ap_record_t ap = {0};
     esp_wifi_sta_get_ap_info(&ap);
     char m[400];
     snprintf(m, sizeof m,
              "{\"version\":\"%s\",\"built\":\"%s %s\",\"mode\":%d,\"partition\":\"%s\",\"state\":\"%s\","
-             "\"free_heap\":%u,\"min_free_heap\":%u,\"uptime_s\":%lld,\"ssid\":\"%s\",\"rssi\":%d,\"ip\":\"" IPSTR "\"}",
+             "\"free_heap\":%u,\"min_free_heap\":%u,\"uptime_s\":%lld,\"ssid\":\"%s\",\"rssi\":%d,\"ip\":\"%s\",\"setup_hotspot\":%s}",
              app->version, app->date, app->time, s_mode + 1, run ? run->label : "?",
              st == ESP_OTA_IMG_PENDING_VERIFY ? "pending" : (st == ESP_OTA_IMG_VALID ? "valid" : "factory"),
              (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(),
-             (long long)(esp_timer_get_time() / 1000000), (const char*)ap.ssid, ap.rssi, IP2STR(&ip.ip));
+             (long long)(esp_timer_get_time() / 1000000), (const char*)ap.ssid, ap.rssi, wifi_ip() ? wifi_ip() : "",
+             wifi_ap_active() ? "true" : "false");
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
 }
@@ -247,7 +202,7 @@ static esp_err_t settings_get(httpd_req_t* req)
              "{\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
-             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, s_mode, app->version, app->date, app->time, GIT_COMMIT, s_ip,
+             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
              (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
@@ -315,6 +270,10 @@ static esp_err_t action_post(httpd_req_t* req)
         song_replay();
         return httpd_resp_sendstr(req, "{\"ok\":true}");
     }
+    if (!strcmp(what, "setup")) {
+        wifi_setup_now();
+        return httpd_resp_sendstr(req, "{\"ok\":true}");
+    }
     if (!strcmp(what, "restart")) {
         httpd_resp_sendstr(req, "{\"ok\":true}");
         xTaskCreate(restart_soon, "restart", 2048, NULL, 5, NULL);
@@ -346,12 +305,14 @@ static void verify_task(void* arg)
 void net_start(int mode)
 {
     s_mode = mode;
-    wifi_start();
+    wifi_and_mdns_start();
 
     httpd_config_t cfg    = HTTPD_DEFAULT_CONFIG();
     cfg.stack_size        = 6144;
     cfg.recv_wait_timeout = 30;  // erasing a data partition takes a few seconds
     cfg.uri_match_fn      = httpd_uri_match_wildcard;
+    cfg.max_uri_handlers  = 16;
+    cfg.lru_purge_enable  = true;  // phones on the hotspot open many connections
     httpd_handle_t srv;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
         ESP_LOGE(TAG, "http server failed");
@@ -369,6 +330,7 @@ void net_start(int mode)
     for (int i = 0; i < (int)(sizeof uris / sizeof uris[0]); i++) {
         httpd_register_uri_handler(srv, &uris[i]);
     }
+    wifi_register_http(srv);
 
     esp_ota_img_states_t st;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {

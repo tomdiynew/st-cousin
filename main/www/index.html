@@ -53,6 +53,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="xmas" class="sel">🎄 圣诞</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 日历</button>
+  <button data-t="wifi">🌐 Wi-Fi</button>
   <button data-t="sys">⚙️ 系统</button>
 </nav>
 
@@ -80,6 +81,24 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <section id="cal">
   <div class="card"><h2>日历</h2><p class="hint" style="margin:0">还没做（计划：日期、农历、天气）。</p></div>
   <button class="btn gray" data-go="2">切换到日历模式</button>
+</section>
+
+<section id="wifi">
+  <div class="card"><h2>当前</h2><div id="w_now" class="hint" style="margin:0;color:var(--txt)">…</div></div>
+  <div class="card"><h2>连接新的 Wi-Fi</h2>
+    <button class="btn gray" id="w_scan" style="margin-top:0">🔍 扫描附近的 Wi-Fi</button>
+    <div id="w_list"></div>
+    <div class="row" style="border-top:0"><label>名称</label><input type="text" id="w_ssid" maxlength="32" autocapitalize="off" autocomplete="off"></div>
+    <div class="row"><label>密码</label><input type="text" id="w_pass" maxlength="64" autocapitalize="off" autocomplete="off" placeholder="没有密码就留空"></div>
+    <button class="btn" id="w_add">连接</button>
+    <p class="hint" id="w_msg">板子先试这个网络，连上了才保存；连不上就自动回到原来的网络。</p>
+  </div>
+  <div class="card"><h2>记住的 Wi-Fi（最多 5 个，开机连能找到的那个）</h2><div id="w_saved"></div></div>
+  <div class="card"><h2>设置热点</h2>
+    <p class="hint" style="margin-top:0">连不上任何记住的 Wi-Fi 1 分钟后，板子自己开热点 <b id="w_apname">st-cousin</b>（没有密码），手机连上会自动弹出这个页面。也可以按住板子上的键 8 秒。</p>
+    <button class="btn gray" id="w_ap">现在打开设置热点（10 分钟）</button>
+    <button class="btn gray" id="w_forget_all">忘记全部 Wi-Fi</button>
+  </div>
 </section>
 
 <section id="sys">
@@ -136,6 +155,47 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(m==S.mode){toast('已经是'+MODES[m]);return}
   act('do=mode&m='+m,'正在切换到'+MODES[m]+'…');setTimeout(load,6000)});
 load();setInterval(load,10000);
+
+/* ---- Wi-Fi ---- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let W={},wPoll=null;
+function wShow(w){
+  W=w;
+  $('w_apname').textContent=w.ap_ssid;
+  $('w_now').innerHTML=(w.connected?'已连上 <b>'+esc(w.connected)+'</b>，地址 '+w.ip+'（也可以用 desk-buddy.local）':'没连上 Wi-Fi')+
+    (w.ap?'<br>设置热点 <b>'+esc(w.ap_ssid)+'</b> 开着（'+w.ap_clients+' 台设备连着）':'');
+  $('w_saved').innerHTML=w.saved.length?w.saved.map((n,i)=>'<div class="row"><label>'+(i+1)+'. '+esc(n)+(n==w.connected?' ✅':'')+
+    '</label><button class="btn gray" style="width:auto;margin:0;padding:6px 12px" data-forget="'+esc(n)+'">删除</button></div>').join(''):'<p class="hint" style="margin:0">还没有</p>';
+  document.querySelectorAll('[data-forget]').forEach(b=>b.onclick=()=>{
+    if(confirm('删除 '+b.dataset.forget+'？'))wPost('/api/wifi/forget',{ssid:b.dataset.forget}).then(wShow)});
+  const a=w.add||{};
+  if(a.state=='trying')$('w_msg').textContent='正在连接 '+a.ssid+' …（最多 20 秒）';
+  else if(a.state=='ok')$('w_msg').innerHTML='✅ 已连上 <b>'+esc(a.ssid)+'</b> 并保存。手机也换到这个网络，再打开 <b>desk-buddy.local</b>（或 '+w.ip+'）。';
+  else if(a.state=='failed')$('w_msg').innerHTML='❌ 连不上 <b>'+esc(a.ssid)+'</b>（密码不对或信号太弱），已回到原来的网络。';
+  if(a.state!='trying'&&wPoll){clearInterval(wPoll);wPoll=null}
+}
+async function wGet(){try{const r=await fetch('/api/wifi');wShow(await r.json())}catch(e){}}
+async function wPost(u,kv){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)});
+  if(!r.ok)throw new Error(await r.text());return r.json()}
+$('w_scan').onclick=async()=>{
+  $('w_scan').textContent='扫描中…';
+  try{const r=await fetch('/api/wifi/scan');const l=await r.json();
+    $('w_list').innerHTML=l.map(n=>'<div class="row" data-ssid="'+esc(n.ssid)+'" style="cursor:pointer"><label>'+esc(n.ssid)+(n.open?'':' 🔒')+
+      '</label><span class="val">'+(n.rssi>-60?'▂▄▆':n.rssi>-75?'▂▄':'▂')+'</span></div>').join('')||'<p class="hint">没找到</p>';
+    document.querySelectorAll('[data-ssid]').forEach(d=>d.onclick=()=>{$('w_ssid').value=d.dataset.ssid;$('w_pass').focus()});
+  }catch(e){toast('扫描失败')}
+  $('w_scan').textContent='🔍 扫描附近的 Wi-Fi'};
+$('w_add').onclick=async()=>{
+  const ssid=$('w_ssid').value.trim(),pass=$('w_pass').value;
+  if(!ssid){toast('先填名称');return}
+  if(pass&&pass.length<8){toast('密码至少 8 位');return}
+  try{await wPost('/api/wifi/add',{ssid,pass});$('w_msg').textContent='正在连接 '+ssid+' …';
+    if(!wPoll)wPoll=setInterval(wGet,2000)}catch(e){toast('失败：'+e.message)}};
+$('w_ap').onclick=()=>act('do=setup','设置热点已打开');
+$('w_forget_all').onclick=()=>{if(confirm('忘记全部 Wi-Fi？板子会马上打开设置热点 '+(W.ap_ssid||'')+'，要用手机重新设置。'))
+  wPost('/api/wifi/forget',{all:1}).then(w=>{wShow(w);toast('已忘记，1 分钟内打开设置热点')})};
+wGet();setInterval(wGet,10000);
+if(location.hostname=='192.168.4.1'&&!location.hash){const b=document.querySelector('nav button[data-t="wifi"]');b&&b.click()}
 </script>
 </body>
 </html>
