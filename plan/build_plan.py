@@ -124,7 +124,7 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
  </div>
  <div class="card" style="padding:14px 16px"><h2 style="font-size:18px;margin:0 0 6px">硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table></div>
 </div>
-<div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim）。流程：上电直接进圣诞（跳舞的圣诞老人，板子上同时放 Feliz Navidad）→ 短按出主菜单 → 再短按 3 次到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。</p><p class="sub">四个模式都已完成（v0.12），说明书有中英乌三种语言。固件可以通过 Wi-Fi 更新（tools/push.sh），不用插 USB。</p></div></div></div>
+<div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim），画面和板子上一模一样（v0.13，2026-12-09 录）。录像顺序：</p><ol style="padding-left:20px;margin:8px 0;color:var(--mute);font-size:15px"><li>菜单：模式是一排卡片，短按往左滑到下一个，最后一个之后绕回第一个</li><li>圣诞：圣诞老人弹吉他跳舞（板子上同时放歌）</li><li>Claude：工作中 → 需要你（橙框，右上角 +1 = 还有一个会话）→ 完成</li><li>日历：今天 → 月历 → 5 天天气 → 待办，长按换画面</li><li>待办清单（两页时长按翻页）</li><li>闹钟：任何模式都会响，诺基亚铃声</li></ol><p class="sub">屏幕还没接线，所以画面都来自模拟器。固件通过 Wi-Fi 更新（tools/push.sh），不用插 USB。</p></div></div></div>
 {encl_html}
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
 {wiring_html}
