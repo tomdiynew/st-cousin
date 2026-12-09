@@ -44,19 +44,22 @@ def phase_block(ph):
 
 
 
-HW = [("ESP32-WROOM-32 开发板", "有", "a4:cf:12:81:71:04，原固件已备份"),
-      ("1.5\" 240×280 屏（GC9306）", "有", "和 C3 眼睛板同款"),
-      ("HAA8002D 功放 + 4 Ω 3 W 喇叭", "有", "备选音频方案"),
-      ("MAX98357A I2S 功放", "待买", "Amazon.es 紫色模块（已选）"),
-      ("INMP441 I2S 麦克风", "待买", "Amazon.es 3 个装（已选），语音输入"),
-      ("WS2812B 灯带 144 颗/米", "在路上", "已下单，明天到；剪 30 颗左右"),
-      ("船型开关（3 脚 SPST）", "在路上", "已下单，明天到；总电源开关"),
-      ("6×6 两脚轻触按键", "在路上", "已下单，明天到；外接模式键 GPIO21"),
-      ("USB-C 电源座 + 5V 3A 充电器", "待买", "给电源开关用；1000 µF 电容、330 Ω 电阻")]
-hw = "".join(f"<tr><td>{e(a)}</td><td><span class='hw {'ok' if b == '有' else ('way' if b == '在路上' else 'buy')}'>{e(b)}</span></td>"
+HW = [("ESP32-WROOM-32 开发板", "有", "a4:cf:12:81:71:04，st-cousin v0.12"),
+      ("1.5\" 240×280 屏（GC9306）", "有", "还没接线；画面都来自模拟器"),
+      ("MAX98357A I2S 功放", "有", "已接，会响"),
+      ("喇叭 5×5×3 cm", "有", "正面朝前装在格栅后"),
+      ("WS2812B 灯带 144 颗/米，1 m", "有", "外壳用 47 颗 ≈ 33 cm"),
+      ("船型开关", "有", "4 个：总电源 / 屏 / 灯带 / 喇叭"),
+      ("6×6 轻触按键", "有", "4 个：◀ OK ▶ + 玩偶肚子"),
+      ("INMP441 I2S 麦克风", "待定", "先预留位置和引脚，做按住说话"),
+      ("USB-C 电源座 + 5V 3A 电源", "待买", "外壳背面；另 1000 µF、330 Ω、10k/20k 电阻")]
+hw = "".join(f"<tr><td>{e(a)}</td><td><span class='hw {'ok' if b == '有' else ('way' if b in ('在路上', '待定') else 'buy')}'>{e(b)}</span></td>"
              f"<td>{e(c)}</td></tr>" for a, b, c in HW)
 
 W = (HERE.parent / "docs" / "wiring.html").read_text()
+EN = (HERE.parent / "docs" / "enclosure.html").read_text()
+encl_css = EN.split("<!--ENCL-CSS-START-->")[1].split("<!--ENCL-CSS-END-->")[0]
+encl_html = EN.split("<!--ENCL-HTML-START-->")[1].split("<!--ENCL-HTML-END-->")[0]
 def part(name):
     return W.split(f"<!--WIRING-{name}-START-->")[1].split(f"<!--WIRING-{name}-END-->")[0]
 wiring_css, wiring_html, wiring_js = part("CSS"), part("HTML"), part("JS")
@@ -110,18 +113,19 @@ footer{{color:var(--mute);font-size:13px}}
 @media(max-width:820px){{.top,.two{{grid-template-columns:minmax(0,1fr)}}}}
 @media(max-width:600px){{ol{{padding-left:0}}.ph header{{grid-template-columns:auto minmax(0,1fr) auto}}.bar{{display:none}}.t{{grid-template-columns:56px minmax(0,1fr)}}.dt{{grid-column:2;grid-row:auto}}
 table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}}.stack td:empty{{display:none}}}}
-</style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>{wiring_css}</head><body>
+</style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>{wiring_css}{encl_css}</head><body>
 <div class="band top">
  <div>
-  <h1>桌面小伙伴：一块 ESP32，一个按键，四个模式</h1>
-  <p class="sub">经典 ESP32 + 240×280 屏 + 功放。上电先出主菜单（不放歌），短按 BOOT 选：圣诞跳舞 · Claude 状态表情 · 日历天气（里斯本）。设置在手机网页 st-cousin.local。</p>
+  <h1>st-cousin：一块 ESP32，四个模式，一个外壳</h1>
+  <p class="sub">经典 ESP32 + 1.5" 240×280 屏 + MAX98357A 功放 + 5 cm 喇叭。四个模式：圣诞跳舞 · Claude 状态表情 · 日历天气 · 待办，闹钟随时响（诺基亚铃声）。设置和说明书在手机网页 st-cousin.local。下一步：外壳（左 Claude 玩偶、中屏幕、右笔筒）。</p>
   <div class="big">{pct}%<small>{done} / {total} 项完成</small></div>
   <div class="prog"><i style="width:{pct}%"></i></div>
   <p class="now">{cur}</p>
  </div>
  <div class="card" style="padding:14px 16px"><h2 style="font-size:18px;margin:0 0 6px">硬件</h2><table class="stack"><thead><tr><th>零件</th><th>状态</th><th>说明</th></tr></thead><tbody>{hw}</tbody></table></div>
 </div>
-<div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim）。流程：上电直接进圣诞（跳舞的圣诞老人，板子上同时放 Feliz Navidad）→ 短按出主菜单 → 再短按 3 次到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。</p><p class="sub">模式 2–4 目前还是占位页。NES 游戏机模式已删除（2026-12-09）。固件可以通过 Wi-Fi 更新（tools/push.sh），不用插 USB。</p></div></div></div>
+<div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim）。流程：上电直接进圣诞（跳舞的圣诞老人，板子上同时放 Feliz Navidad）→ 短按出主菜单 → 再短按 3 次到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。</p><p class="sub">四个模式都已完成（v0.12），说明书有中英乌三种语言。固件可以通过 Wi-Fi 更新（tools/push.sh），不用插 USB。</p></div></div></div>
+{encl_html}
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
 {wiring_html}
 <footer class="band">repo tomdiynew/st-cousin · 更新 {now} · {e(commit)}</footer>

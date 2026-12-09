@@ -286,5 +286,93 @@
   "status": "todo",
   "note": "",
   "updated": ""
+ },
+ {
+  "id": "e-measure",
+  "phase": "8 外壳",
+  "title": "用卡尺量实物：屏模块、开发板、功放、喇叭安装孔、船型开关、按键",
+  "status": "todo",
+  "note": "草图尺寸是估的",
+  "updated": ""
+ },
+ {
+  "id": "e-cad",
+  "phase": "8 外壳",
+  "title": "参数化 3D 模型（OpenSCAD，enclosure/），出渲染图给你确认",
+  "status": "todo",
+  "note": "底座 200×85×56，屏幕座居中后仰 10°，右边笔筒下沉",
+  "updated": ""
+ },
+ {
+  "id": "e-mascot",
+  "phase": "8 外壳",
+  "title": "Claude 玩偶建模：橙色，肚子是大按键，线从腿里走",
+  "status": "todo",
+  "note": "仅自用",
+  "updated": ""
+ },
+ {
+  "id": "e-test",
+  "phase": "8 外壳",
+  "title": "先打测试件：控制面板（4 开关 + 3 键）和喇叭格栅，试装",
+  "status": "todo",
+  "note": "",
+  "updated": ""
+ },
+ {
+  "id": "e-print",
+  "phase": "8 外壳",
+  "title": "打印全部 7 个件并组装",
+  "status": "todo",
+  "note": "",
+  "updated": ""
+ },
+ {
+  "id": "e-wire",
+  "phase": "8 外壳",
+  "title": "接线：USB-C → 总开关 → 5V 母线；屏 / 灯带 / 喇叭开关；4 个按键；灯带 47 颗",
+  "status": "todo",
+  "note": "GPIO19/21/25/34 按键，36/39 检测屏和灯带是否通电",
+  "updated": ""
+ },
+ {
+  "id": "e-fw",
+  "phase": "8 外壳",
+  "title": "固件：多按键（◀ OK ▶ + 玩偶），检测屏和灯带断电（停发数据、重新初始化），灯带效果",
+  "status": "todo",
+  "note": "",
+  "updated": ""
+ },
+ {
+  "id": "m-hw",
+  "phase": "9 麦克风（预留）",
+  "title": "决定装不装 INMP441；装的话接 GPIO14/32/35，屏幕座顶部开孔",
+  "status": "todo",
+  "note": "用户 2026-12-09：先预留",
+  "updated": ""
+ },
+ {
+  "id": "m-ptt",
+  "phase": "9 麦克风（预留）",
+  "title": "按住说话：按住玩偶键录音，Wi-Fi 实时传到 mini1",
+  "status": "todo",
+  "note": "用户 2026-12-09 提出",
+  "updated": ""
+ },
+ {
+  "id": "m-asr",
+  "phase": "9 麦克风（预留）",
+  "title": "mini1 本地流式识别服务（sherpa-onnx 中英双语，免费离线），每 0.2–0.5 s 回传文字",
+  "status": "todo",
+  "note": "",
+  "updated": ""
+ },
+ {
+  "id": "m-text",
+  "phase": "9 麦克风（预留）",
+  "title": "屏幕实时显示说的内容；要显示中文需加 16 px 中文字库（约 200 KB，要改分区）",
+  "status": "todo",
+  "note": "待定：中文还是英文",
+  "updated": ""
  }
 ]

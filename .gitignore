@@ -11,3 +11,4 @@ dependencies.lock
 *.mp3
 .admin_token
 .board_ip
+enclosure/preview.html
