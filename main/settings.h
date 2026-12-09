@@ -18,7 +18,6 @@ typedef struct {
     uint8_t cal_unit;      // 0 = Celsius, 1 = Fahrenheit
     uint8_t cal_24h;       // 1 = 24-hour clock
     uint8_t cal_week;      // first day of the week: 0 = Monday, 1 = Sunday
-    uint8_t cal_lunar;     // 1 = show the Chinese lunar date and solar term
     uint8_t cal_hol;       // holiday country, CAL_HOL_* (cal_data.h)
     uint8_t cal_cn;        // 1 = also the Chinese festivals
     uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press

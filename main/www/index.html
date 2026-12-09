@@ -89,7 +89,6 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <div class="row"><label>Temperature</label><select id="cal_unit"><option value="0">°C</option><option value="1">°F</option></select></div>
     <div class="row"><label>24-hour clock</label><label class="sw"><input type="checkbox" id="cal_24h"><span></span></label></div>
     <div class="row"><label>Week starts on</label><select id="cal_week"><option value="0">Monday</option><option value="1">Sunday</option></select></div>
-    <div class="row"><label>Chinese lunar date</label><label class="sw"><input type="checkbox" id="cal_lunar"><span></span></label></div>
     <div class="row"><label>Change view by itself</label><select id="cal_rot"><option value="0">Off</option><option value="10">Every 10 s</option><option value="30">Every 30 s</option><option value="60">Every minute</option></select></div>
     <p class="hint">Three views: Today, Month, 5-day weather. Long-press the button on the board for the next one.</p>
   </div>
@@ -152,7 +151,7 @@ function show(s){
     const tz=s.tz_off/3600;
     $('c_now').innerHTML='<b>'+esc(s.city)+'</b> ('+s.lat+', '+s.lon+'), UTC'+(tz>=0?'+':'')+tz;
     ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).value=s[k]);
-    ['cal_24h','cal_lunar','cal_cn'].forEach(k=>$(k).checked=!!s[k]);
+    ['cal_24h','cal_cn'].forEach(k=>$(k).checked=!!s[k]);
   }
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
@@ -182,7 +181,7 @@ load();setInterval(load,10000);
 
 /* ---- Calendar ---- */
 ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.value}));
-['cal_24h','cal_lunar','cal_cn'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.checked?1:0}));
+['cal_24h','cal_cn'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.checked?1:0}));
 const ascii=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'').replace(/["\\]/g,'').trim();
 async function findCity(){
   const q=$('c_q').value.trim();if(!q)return;

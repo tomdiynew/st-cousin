@@ -1,4 +1,4 @@
-/* Mode 3: calendar. See calendar.h; data from cal_net.c (time, weather) and cal_data.c (lunar, holidays). */
+/* Mode 3: calendar. See calendar.h; data from cal_net.c (time, weather) and cal_data.c (holidays). */
 #include "calendar.h"
 
 #include <math.h>
@@ -38,9 +38,6 @@ static int64_t s_view_at;  // when the view last changed (auto rotation)
 static struct {
     bool          synced;
     int           y, m, d, wd, hh, mi;
-    lunar_t       lunar;
-    bool          lunar_ok;
-    int           term, term_ago;
     const char*   next_hol;
     int           next_days;
     int           week;
@@ -83,8 +80,6 @@ static void recompute(void)
         S.y = y, S.m = m, S.d = d;
         S.wd       = cal_weekday(y, m, d);
         S.week     = cal_iso_week(y, m, d);
-        S.lunar_ok = lunar_from_solar(y, m, d, &S.lunar);
-        S.term     = solar_term(y, m, d, &S.term_ago);
         S.next_hol = cal_next_holiday(y, m, d, g_set.cal_hol, g_set.cal_cn, &S.next_days);
         S.ndays    = cal_days_in_month(y, m);
         S.prev_ndays = cal_days_in_month(m == 1 ? y - 1 : y, m == 1 ? 12 : m - 1);
@@ -315,20 +310,14 @@ static void view_today(uint16_t* s, int y0, int y1)
     txt(&ui_font_m, buf, 14, 94, 0, C_TXT, C_BG, s, y0, y1);
     gfx_rect(14, 117, W - 28, 1, UI_RGB(42, 46, 58), s, y0, y1);
 
-    /* left: lunar date and solar term */
-    if (g_set.cal_lunar && S.lunar_ok) {
-        txt(&ui_font_s, "LUNAR", 14, 128, 0, C_DIM, C_BG, s, y0, y1);
-        snprintf(buf, sizeof buf, "%sonth %d, day %d", S.lunar.leap ? "Leap m" : "M", S.lunar.month, S.lunar.day);
-        txt(&ui_font_m, buf, 14, 143, 0, C_TXT, C_BG, s, y0, y1);
-        snprintf(buf, sizeof buf, "%s%s", S.term_ago == 0 ? "Today: " : "", solar_term_name(S.term));
-        const int w1 = txt(&ui_font_s, buf, 14, 164, 0, C_DIM, C_BG, s, y0, y1);
-        gfx_circle(14 + w1 + 6, 168.5f, 1.6f, C_DIM, 1, s, y0, y1);
-        txt(&ui_font_s, lunar_animal(S.lunar.year), 14 + w1 + 12, 164, 0, C_DIM, C_BG, s, y0, y1);
-    } else {
-        txt(&ui_font_s, "WEEK", 14, 128, 0, C_DIM, C_BG, s, y0, y1);
-        snprintf(buf, sizeof buf, "Week %d", S.week);
-        txt(&ui_font_m, buf, 14, 143, 0, C_TXT, C_BG, s, y0, y1);
-    }
+    /* left: week number and day of the year */
+    txt(&ui_font_s, "WEEK", 14, 128, 0, C_DIM, C_BG, s, y0, y1);
+    snprintf(buf, sizeof buf, "Week %d", S.week);
+    txt(&ui_font_m, buf, 14, 143, 0, C_TXT, C_BG, s, y0, y1);
+    const int doy = (int)(cal_day_number(S.y, S.m, S.d) - cal_day_number(S.y, 1, 1)) + 1;
+    const int yl  = (int)(cal_day_number(S.y + 1, 1, 1) - cal_day_number(S.y, 1, 1));
+    snprintf(buf, sizeof buf, "Day %d of %d", doy, yl);
+    txt(&ui_font_s, buf, 14, 164, 0, C_DIM, C_BG, s, y0, y1);
     /* right: today's weather */
     if (S.w_ok) {
         icon(S.w.now_code, 188, 146, 38, s, y0, y1);

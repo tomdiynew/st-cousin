@@ -201,8 +201,8 @@ static esp_err_t settings_get(httpd_req_t* req)
     char                  m[800];
     int                   n = snprintf(m, sizeof m,
              "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
-             "\"cal_lunar\":%d,\"cal_hol\":%d,\"cal_cn\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
-             g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week, g_set.cal_lunar,
+             "\"cal_hol\":%d,\"cal_cn\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
+             g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week,
              g_set.cal_hol, g_set.cal_cn, g_set.cal_rot, (long)g_set.tz_off);
     snprintf(m + n, sizeof m - n,
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
@@ -293,7 +293,7 @@ static esp_err_t settings_post(httpd_req_t* req)
         uint8_t*    v;
         int         max;
     } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
-               {"cal_lunar", &g_set.cal_lunar, 1}, {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
+               {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
                {"cal_cn", &g_set.cal_cn, 1},     {"cal_rot", &g_set.cal_rot, 120}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
