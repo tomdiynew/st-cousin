@@ -51,6 +51,7 @@ select{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:v
 .al{border-top:1px solid var(--line);padding:10px 0}
 .al:first-child{border-top:0}
 .al input[type=time]{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:22px}
+.man h3{font-size:16px;margin:14px 0 4px;color:var(--txt)}.man h3:first-child{margin-top:0}.man p,.man li{font-size:14px;color:#c8ccd4;margin:4px 0}.man ul{padding-left:20px;margin:4px 0}.man kbd{background:#2d313d;border-radius:5px;padding:1px 6px;font:13px ui-monospace,monospace;color:var(--txt)}.man code{font:13px ui-monospace,monospace;color:#9fd3ff;word-break:break-all}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;color:#fff}
 table{width:100%;font-size:14px;border-collapse:collapse}
 td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
@@ -69,6 +70,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="alarm">⏰ Alarms</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
   <button data-t="sys">⚙️ System</button>
+  <button data-t="help">📖 Manual</button>
 </nav>
 
 <section id="xmas" class="sel">
@@ -174,6 +176,89 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
+</section>
+
+<section id="help">
+  <div class="card man"><h2>Desk Buddy · user manual</h2>
+    <p>A small desk screen with one button and a speaker. It shows four modes, rings alarms in any mode, and is set up from this page (open it on a phone or computer on the same Wi-Fi).</p>
+  </div>
+
+  <div class="card man"><h2>The button</h2>
+    <ul>
+      <li><kbd>Short press</kbd> opens the <b>menu</b>. In the menu: short press = next item, long press = open it.</li>
+      <li><kbd>Long press</kbd> (about 1 s) inside a mode = that mode's action (see each mode below).</li>
+      <li><kbd>Hold 8 s</kbd> = open the Wi-Fi setup hotspot <b>st-cousin</b>.</li>
+      <li>While an <b>alarm</b> rings: short press = stop, long press = snooze 5 min.</li>
+    </ul>
+    <p>Opening another mode restarts the board (about 2 s). At power on it shows the menu (change this under ⚙️ System).</p>
+  </div>
+
+  <div class="card man"><h2>The four modes</h2>
+    <h3>1 · 🎄 Christmas</h3>
+    <p>Dancing Santa with the song. Long press = play the song again. Volume, repeat and pause between plays: 🎄 tab.</p>
+    <h3>2 · 🤖 Claude status</h3>
+    <p>Shows what Claude Code is doing on your computer, as a face:</p>
+    <ul>
+      <li><b>Working</b>: eyes look around; the project and the tool it is using.</li>
+      <li><b>Needs you!</b>: surprised eyes, flashing orange frame, chime. Claude is waiting for your permission.</li>
+      <li><b>Done</b>: happy face, chime. It finished and waits for your next message.</li>
+      <li><b>Sleeping</b>: no activity for 10 minutes, or no session.</li>
+    </ul>
+    <p>Up to 4 sessions; it shows the most urgent one ("+N" top right = more). Long press = show the next session. The computer needs a one-time setup (below).</p>
+    <h3>3 · 📅 Calendar</h3>
+    <p>Four views; long press = next view (or let them change by themselves, 📅 tab):</p>
+    <ul>
+      <li><b>Today</b>: clock, date, week number, today's weather, countdown to the next holiday.</li>
+      <li><b>Month</b>: today in green, Sundays in red, holidays with a red dot.</li>
+      <li><b>Weather</b>: 5-day forecast (Open-Meteo, updated every 30 min).</li>
+      <li><b>To-do</b>: your to-do list.</li>
+    </ul>
+    <p>City, °C/°F, 24-hour clock, first day of the week and the holiday country (default Italy, Chinese festivals optional): 📅 tab. The time zone follows the city by itself, summer time included.</p>
+    <h3>4 · ✅ To-do</h3>
+    <p>Your list, up to 20 items. Add, tick, move up and delete them in the ✅ tab. More than 7 items: long press = next page. English letters only (the screen has no Chinese font).</p>
+  </div>
+
+  <div class="card man"><h2>⏰ Alarms</h2>
+    <ul>
+      <li>Up to 6, in the ⏰ tab: time, days of the week, label, on/off. No day picked = rings once, then switches itself off.</li>
+      <li>They ring in every mode: a big bell on screen and beeps that get louder over 30 s, for up to 3 minutes.</li>
+      <li>Short press = stop, long press = snooze 5 min. "Ring now" in the tab tests the sound.</li>
+      <li>The board takes the time from the internet, so alarms need Wi-Fi. After a power cut it is right again within seconds of joining Wi-Fi.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>🌐 Wi-Fi</h2>
+    <ul>
+      <li>The board remembers up to 5 networks and joins whichever is in range.</li>
+      <li><b>First setup, or a new place:</b> if no saved network works for 1 minute (or you hold the button 8 s), the board opens its own hotspot <b>st-cousin</b> (no password) and shows a QR code. Join it with your phone; this page opens by itself (else go to <code>192.168.4.1</code>). In the 🌐 tab pick your Wi-Fi and type its password.</li>
+      <li>A new network is kept only if the board really connects; otherwise it goes back to the old one.</li>
+      <li>Later, open this page by the board's address on your Wi-Fi (shown in 🌐 and ⚙️ tabs), or <code>desk-buddy.local</code> where your network allows it.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>Setting up Claude Code on a computer</h2>
+    <p>Once per computer (Mac or Linux with Python 3), in the esp32-desk-buddy folder:</p>
+    <p><code>DESK_BUDDY=&lt;board address&gt; tools/claude/install.sh</code></p>
+    <p>This adds small hooks to Claude Code (<code>~/.claude/settings.json</code>, a backup is kept). Each step Claude takes is sent to the board over Wi-Fi; it never slows Claude down. The computer must be on the same network as the board. To remove: <code>tools/claude/install.sh --remove</code>. If the board gets a new address, run the install line again with it.</p>
+  </div>
+
+  <div class="card man"><h2>Sound</h2>
+    <ul>
+      <li>Christmas volume: 🎄 tab (default 30 %). Alarm volume: ⏰ tab (default 60 %). Claude chimes: half the alarm volume, can be switched off in the 🤖 tab.</li>
+      <li>The amplifier switches off when nothing plays, so there is no hiss when quiet.</li>
+    </ul>
+  </div>
+
+  <div class="card man"><h2>If something is wrong</h2>
+    <ul>
+      <li><b>Clock shows --:--</b>: no internet yet. Check Wi-Fi (🌐 tab).</li>
+      <li><b>"Waiting for the weather"</b>: no internet, or the city is not set (📅 tab).</li>
+      <li><b>Claude face stays asleep</b>: the computer is on another network, or the board's address changed (run the install line again), or Claude Code was started before the setup (start a new session).</li>
+      <li><b>Page does not open</b>: the board is on another Wi-Fi or offline. Hold the button 8 s and use the st-cousin hotspot.</li>
+      <li><b>It restarted by itself</b>: open <code>/api/log</code> on the board (e.g. <code>http://&lt;address&gt;/api/log</code>) for the reason and the last log lines, and send them to whoever looks after it.</li>
+      <li>"Restart the board" is in the ⚙️ tab. Updates come over Wi-Fi; no cable needed.</li>
+    </ul>
+  </div>
 </section>
 
 <div id="toast"></div>
