@@ -38,7 +38,10 @@
 #define BOARD_LED_STRIP_N    30    // pixels fitted
 #define BOARD_LED_STRIP_MA   1200  // firmware current cap (estimate, 60 mA per white pixel)
 
-/* Audio (phase 2): AUDIO_OUT_I2S = MAX98357A, else built-in DAC GPIO25 -> HAA8002D */
+/* Audio: BOARD_AUDIO_I2S 1 = MAX98357A on I2S (the wiring diagram), 0 = built-in DAC GPIO25 -> HAA8002D */
+#ifndef BOARD_AUDIO_I2S
+#define BOARD_AUDIO_I2S 1
+#endif
 #define BOARD_I2S_BCLK   GPIO_NUM_26
 #define BOARD_I2S_LRC    GPIO_NUM_27
 #define BOARD_I2S_DIN    GPIO_NUM_33

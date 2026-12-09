@@ -55,9 +55,9 @@ ESP32-WROOM-32 开发板（CP2102，30/38 针都适用）。
 | VIN / GND | 5V(VIN) / GND | VIN 旁并 470 µF + 0.1 µF |
 | 喇叭 +/− | 4 Ω 3 W 喇叭 | 两根都不能接地 |
 
-固件里 `AUDIO_OUT=i2s`（默认）。
+固件默认走 I2S（`main/board.h` 里 `BOARD_AUDIO_I2S 1`），开始放歌时把 GPIO13 拉高（打开功放）。v0.4.1 起才有 I2S 输出（v0.3.0–v0.4.0 只走 GPIO25 的 DAC，接 MAX98357A 时没声音）。
 
-### 声音：备选 内置 DAC → HAA8002D（`AUDIO_OUT=dac`）
+### 声音：备选 内置 DAC → HAA8002D（`BOARD_AUDIO_I2S 0`）
 
 | 连接 | 说明 |
 |---|---|
