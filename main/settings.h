@@ -21,6 +21,8 @@ typedef struct {
     uint8_t cal_hol;       // holiday country, CAL_HOL_* (cal_data.h)
     uint8_t cal_cn;        // 1 = also the Chinese festivals
     uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press
+    uint8_t alarm_vol;     // 0..100 %
+    uint8_t claude_snd;    // 1 = chime when Claude needs you / is done
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;
 

@@ -21,7 +21,11 @@
 #include "modes.h"
 #include "mdns.h"
 #include "secrets.h"
+#include "alarm.h"
 #include "cal_data.h"
+#include "cal_net.h"
+#include "claude.h"
+#include "todo.h"
 #include "settings.h"
 #include "wifi.h"
 #include "song.h"
@@ -370,10 +374,10 @@ void net_start(int mode)
     wifi_and_mdns_start();
 
     httpd_config_t cfg    = HTTPD_DEFAULT_CONFIG();
-    cfg.stack_size        = 6144;
+    cfg.stack_size        = 7168;
     cfg.recv_wait_timeout = 30;  // erasing a data partition takes a few seconds
     cfg.uri_match_fn      = httpd_uri_match_wildcard;
-    cfg.max_uri_handlers  = 16;
+    cfg.max_uri_handlers  = 24;
     cfg.lru_purge_enable  = true;  // phones on the hotspot open many connections
     httpd_handle_t srv;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
@@ -393,6 +397,10 @@ void net_start(int mode)
         httpd_register_uri_handler(srv, &uris[i]);
     }
     wifi_register_http(srv);
+    alarm_register_http(srv);
+    todo_register_http(srv);
+    claude_register_http(srv);
+    cal_net_start();  // clock + weather (and time zone) in every mode: alarms need the time
 
     esp_ota_img_states_t st;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {

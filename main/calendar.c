@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "screen.h"
 #include "settings.h"
+#include "todo.h"
 #include "ui.h"
 
 #define W SCR_W
@@ -29,7 +30,7 @@
 #define C_CARD   UI_RGB(26, 29, 38)
 #define C_CARD0  UI_RGB(26, 42, 36)
 
-enum { V_TODAY, V_MONTH, V_WEATHER, V_COUNT };
+enum { V_TODAY, V_MONTH, V_WEATHER, V_TODO, V_COUNT };
 
 static int     s_view;
 static int64_t s_view_at;  // when the view last changed (auto rotation)
@@ -453,8 +454,6 @@ static void view_weather(uint16_t* s, int y0, int y1)
 
 static int64_t s_now;
 
-void calendar_start(void) { cal_net_start(); }
-
 void calendar_long(void)
 {
     s_view    = (s_view + 1) % V_COUNT;
@@ -475,10 +474,6 @@ void calendar_render(int64_t now, uint16_t* s, int y0, int y1)
         s[i] = C_BG;
     }
     gfx_rect(0, 0, W, 6, C_ACCENT, s, y0, y1);
-    /* view dots, top right of the bar */
-    for (int v = 0; v < V_COUNT; v++) {
-        gfx_circle(W - 30 + v * 9, 3, 2, v == s_view ? UI_RGB(255, 255, 255) : UI_RGB(20, 90, 60), 1, s, y0, y1);
-    }
     switch (s_view) {
     case V_TODAY:
         view_today(s, y0, y1);
@@ -486,7 +481,14 @@ void calendar_render(int64_t now, uint16_t* s, int y0, int y1)
     case V_MONTH:
         view_month(s, y0, y1);
         break;
+    case V_TODO:
+        todo_render(now, s, y0, y1, C_ACCENT);
+        break;
     default:
         view_weather(s, y0, y1);
+    }
+    /* view dots, top right of the bar */
+    for (int v = 0; v < V_COUNT; v++) {
+        gfx_circle(W - 38 + v * 9, 3, 2, v == s_view ? UI_RGB(255, 255, 255) : UI_RGB(20, 90, 60), 1, s, y0, y1);
     }
 }

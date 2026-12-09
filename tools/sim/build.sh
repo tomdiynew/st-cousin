@@ -3,8 +3,8 @@
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p build/sim
-cc -std=gnu11 -O2 -Itools/sim/stub -Imain \
+cc -std=gnu11 -O2 -DSIM -Itools/sim/stub -Imain \
   tools/sim/sim.c main/main.c main/modes.c main/dance.c main/gfx.c main/ui.c main/settings.c main/setup_screen.c \
-  main/calendar.c main/cal_data.c \
+  main/calendar.c main/cal_data.c main/clock.c main/alarm.c main/todo.c main/claude.c main/robot_eyes.c \
   -lpthread -lm -o build/sim/sim
 echo build/sim/sim

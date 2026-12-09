@@ -32,8 +32,14 @@ static void amp_enable(void)
     audio_out_amp(true);
 }
 
+static bool s_started;
+
 esp_err_t audio_out_start(int rate)
 {
+    if (s_started) {
+        return audio_out_set_rate(rate);  // already open (song and beeps share it): only the rate changes
+    }
+    s_started = true;
 #if BOARD_AUDIO_I2S
     i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     cc.auto_clear        = true;  // underrun = silence, not a repeated buffer

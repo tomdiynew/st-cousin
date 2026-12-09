@@ -154,6 +154,34 @@ esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v)
 esp_err_t nvs_get_str(nvs_handle_t h, const char* key, char* v, size_t* n) { return ESP_ERR_NOT_FOUND; }
 esp_err_t nvs_set_str(nvs_handle_t h, const char* key, const char* v) { return ESP_OK; }
 esp_err_t nvs_get_i32(nvs_handle_t h, const char* key, int32_t* v) { return ESP_ERR_NOT_FOUND; }
+esp_err_t nvs_set_blob(nvs_handle_t h, const char* key, const void* v, size_t n) { return ESP_OK; }
+/* SIM_TODO=1: a sample to-do list */
+esp_err_t nvs_get_blob(nvs_handle_t h, const char* key, void* v, size_t* n)
+{
+    static const char* const t[] = {"+Buy milk and eggs", "Call the plumber about the sink", "+Book train to Milan",
+                                    "Wrap Christmas presents for the whole family", "Pay electricity bill",
+                                    "Return library books", "Water the plants", "Send cards", "Back up the laptop"};
+    if (strcmp(key, "todo") || !getenv("SIM_TODO")) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    char* p = v;
+    int   k = atoi(getenv("SIM_TODO"));
+    k       = k > 0 && k <= 9 ? k : 9;
+    for (int i = 0; i < k; i++, p += 48) {
+        memset(p, 0, 48);
+        p[0] = t[i][0] == '+';
+        strcpy(p + 1, t[i] + (t[i][0] == '+'));
+    }
+    *n = 48 * k;
+    return ESP_OK;
+}
+
+/* sounds: none in the simulator */
+#include "beeper.h"
+volatile bool g_audio_hold;
+void beeper_play(beep_t kind, int volume_pct) {}
+void beeper_stop(void) {}
+bool beeper_busy(void) { return false; }
 esp_err_t nvs_set_i32(nvs_handle_t h, const char* key, int32_t v) { return ESP_OK; }
 
 /* calendar: SIM_TIME = UTC seconds (unset = not synced), SIM_NOWEATHER = no forecast; fixed sample forecast */
@@ -221,7 +249,14 @@ esp_err_t lcd_init(esp_lcd_panel_handle_t* ret_panel, esp_lcd_panel_io_handle_t*
     *ret_io    = (esp_lcd_panel_io_handle_t)&s_panel;
     return ESP_OK;
 }
-void lcd_backlight(bool on) { s_backlight = on; }
+void sim_alarm_hook(void);
+void lcd_backlight(bool on)
+{
+    s_backlight = on;
+    if (on) {
+        sim_alarm_hook();
+    }
+}
 
 esp_err_t esp_lcd_panel_io_register_event_callbacks(esp_lcd_panel_io_handle_t io, const esp_lcd_panel_io_callbacks_t* c,
                                                     void* ctx)
@@ -325,4 +360,32 @@ int main(int argc, char** argv)
     s_boot_us  = wall_us();
     app_main();
     return 0;
+}
+
+/* SIM_CLAUDE=working|waiting|done (+ SIM_CLAUDE2=1: a second session), SIM_ALARM=1: alarm ringing from the start */
+#include "alarm.h"
+#include "claude.h"
+__attribute__((constructor)) static void sim_inject(void)
+{
+    const char* c = getenv("SIM_CLAUDE");
+    if (c) {
+        claude_event("a1", "SessionStart", "esp32-desk-buddy", "", "");
+        claude_event("a1", "PreToolUse", "esp32-desk-buddy", "Bash", "");
+        if (!strcmp(c, "waiting")) {
+            claude_event("a1", "Notification", "esp32-desk-buddy", "", "permission_prompt");
+        } else if (!strcmp(c, "done")) {
+            claude_event("a1", "Stop", "esp32-desk-buddy", "", "");
+        }
+        if (getenv("SIM_CLAUDE2")) {
+            claude_event("b2", "UserPromptSubmit", "stelingo", "", "");
+        }
+    }
+}
+void sim_alarm_hook(void)
+{
+    static bool done;
+    if (getenv("SIM_ALARM") && !done) {
+        done = true;
+        alarm_test();
+    }
 }

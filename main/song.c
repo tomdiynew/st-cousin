@@ -17,6 +17,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mp3dec.h"
+#include "beeper.h"
 #include "settings.h"
 
 static const char* TAG = "song";
@@ -64,6 +65,13 @@ static void song_task(void* arg)
                          BOARD_AUDIO_I2S ? "I2S to MAX98357A (BCLK 26, LRC 27, DIN 33, SD 13 high)" : "DAC GPIO25",
                          fi.samprate, fi.nChans, fi.bitrate / 1000, s_len / 1024, g_set.xmas_vol);
             }
+            if (g_audio_hold) {  // an alarm or chime has the amplifier: wait, then take it back
+                while (g_audio_hold) {
+                    vTaskDelay(pdMS_TO_TICKS(50));
+                }
+                audio_out_start(rate);
+                audio_out_amp(true);
+            }
             const int n   = fi.outputSamps / fi.nChans;  // samples per channel
             const int vol = g_set.xmas_vol > 100 ? 100 : g_set.xmas_vol;
             for (int i = 0; i < n; i++) {
@@ -80,6 +88,13 @@ static void song_task(void* arg)
         s_replay = false;
         // silence, not a stop (no "pop"): the gap, then on and on while repeating is off
         for (int k = rate * g_set.xmas_gap; k > 0 || (!g_set.xmas_loop && !s_replay); k -= MAX_NSAMP) {
+            if (g_audio_hold) {
+                while (g_audio_hold) {
+                    vTaskDelay(pdMS_TO_TICKS(50));
+                }
+                audio_out_start(rate);
+                k = -2 * rate;  // the amplifier was switched off by the beeper: stays off (silence)
+            }
             memset(s_pcm, 0, sizeof s_pcm);
             audio_out_write(s_pcm, MAX_NSAMP);
             if (k < -rate) {

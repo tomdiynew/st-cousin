@@ -30,7 +30,9 @@
 #include "lcd.h"
 #include "modes.h"
 #include "net.h"
+#include "alarm.h"
 #include "settings.h"
+#include "todo.h"
 #include "setup_screen.h"
 #include "wifi.h"
 #include "screen.h"
@@ -131,7 +133,9 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
     bool pending = false;
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
-        if (s_setup_show) {
+        if (alarm_ringing()) {
+            alarm_render(now, bufs[cur], y0, y1);
+        } else if (s_setup_show) {
             setup_screen_render(bufs[cur], y0, y1);
         } else {
             g_modes[s_mode].render(now, bufs[cur], y0, y1);
@@ -184,6 +188,8 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(err);
     settings_load();
+    alarm_init();
+    todo_init();
     s_mode = boot_mode();
     const bool power_on = s_mode < 0;
     if (power_on) {
@@ -229,6 +235,10 @@ void app_main(void)
         const int64_t t0 = now_ms();
         button_event_t ev;
         while ((ev = button_get(0)) != BUTTON_NONE) {
+            if (alarm_ringing()) {
+                alarm_key(ev == BUTTON_LONG);  // the key belongs to the alarm while it rings
+                continue;
+            }
             if (s_setup_show && (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE)) {
                 s_setup_show = false;  // hide the setup card (the hotspot stays open)
                 continue;
@@ -251,6 +261,7 @@ void app_main(void)
             s_setup_show = false;
         }
         ap_was = ap;
+        alarm_tick();
         draw_frame(bufs, t0);
         frames++;
         if (t0 - fps_t >= 10000) {

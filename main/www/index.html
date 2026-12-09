@@ -40,6 +40,18 @@ select{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:v
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modes button{border:0;border-radius:12px;padding:14px 8px;background:#2d313d;color:var(--txt);font-size:15px}
 .modes button.now{outline:2px solid var(--acc)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1;word-break:break-word}
+.item.done .t{color:var(--dim);text-decoration:line-through}
+.ib{border:0;background:#2d313d;color:var(--txt);border-radius:8px;min-width:40px;height:40px;font-size:16px}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days button{border:0;border-radius:8px;width:40px;height:36px;background:#2d313d;color:var(--dim);font-size:14px}
+.days button.on{background:var(--acc);color:#fff}
+.al{border-top:1px solid var(--line);padding:10px 0}
+.al:first-child{border-top:0}
+.al input[type=time]{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:22px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;color:#fff}
 table{width:100%;font-size:14px;border-collapse:collapse}
 td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2d313d;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
@@ -53,6 +65,8 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="xmas" class="sel">🎄 Christmas</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 Calendar</button>
+  <button data-t="todo">✅ To-do</button>
+  <button data-t="alarm">⏰ Alarms</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
   <button data-t="sys">⚙️ System</button>
 </nav>
@@ -74,8 +88,41 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </section>
 
 <section id="claude">
-  <div class="card"><h2>Claude status</h2><p class="hint" style="margin:0">Not built yet (plan: Claude Code on the computer sends its status to the board over Bluetooth LE; the screen shows a face).</p></div>
+  <div class="card"><h2>Claude Code sessions</h2><div id="cl_list" class="hint" style="margin:0">…</div></div>
+  <div class="card"><h2>Sound</h2>
+    <div class="row"><label>Chime when Claude needs you or is done</label><label class="sw"><input type="checkbox" id="cl_snd"><span></span></label></div>
+    <p class="hint">Only in Claude mode. Volume follows the alarm volume (half of it).</p>
+  </div>
+  <div class="card"><h2>Set up a computer</h2>
+    <p class="hint" style="margin-top:0">Claude Code's hooks send each step to this board over Wi-Fi (the computer must be on the same network). In the esp32-desk-buddy repo run <b>tools/claude/install.sh</b> once per computer, then start a new Claude Code session.</p>
+    <p class="hint">The face: Working (looks around), Needs you! (orange frame, "!"), Done (happy), no session for a while (sleeps). Long-press the board's button to show the next session.</p>
+  </div>
   <button class="btn gray" data-go="1">Switch to Claude</button>
+</section>
+
+<section id="todo">
+  <div class="card"><h2>Add</h2>
+    <div class="row" style="border-top:0"><input type="text" id="td_new" maxlength="46" placeholder="e.g. Buy milk" autocomplete="off" style="flex:1"><button class="btn" id="td_add" style="margin:0 0 0 8px;width:auto;padding:8px 16px">Add</button></div>
+    <p class="hint">Up to 20 items, 46 letters each. English letters only (the screen has no Chinese font).</p>
+  </div>
+  <div class="card"><h2 id="td_head">List</h2><div id="td_list"></div>
+    <button class="btn gray" id="td_clear">Remove the done ones</button>
+  </div>
+  <p class="hint">Shown in To-do mode, and as the fourth calendar view. Long press there: next page.</p>
+  <button class="btn gray" data-go="3">Switch to To-do</button>
+</section>
+
+<section id="alarm">
+  <div class="card"><h2>Alarms (any mode; short press stops, long press snoozes 5 min)</h2><div id="al_list"></div>
+    <button class="btn gray" id="al_add">+ Add an alarm</button>
+  </div>
+  <div class="card"><h2>Sound</h2>
+    <div class="row"><label>Volume</label><span class="val" id="al_vol_v"></span></div>
+    <input type="range" id="al_vol" min="10" max="100" step="5">
+    <button class="btn gray" id="al_test">🔔 Ring now (test)</button>
+    <button class="btn gray" id="al_stop">Stop ringing</button>
+    <p class="hint">It gets louder over 30 s and stops by itself after 3 min. A one-off alarm (no days picked) switches itself off after ringing. Needs the time from the internet.</p>
+  </div>
 </section>
 
 <section id="cal">
@@ -120,10 +167,10 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="sys">
   <div class="card"><h2>At power on</h2>
-    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option></select>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option></select>
   </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button></div>
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
@@ -133,7 +180,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['Christmas','Claude','Calendar'];
+const MODES=['Christmas','Claude','Calendar','To-do'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -199,7 +246,73 @@ async function findCity(){
       $('c_list').appendChild(b)});
   }catch(e){$('c_list').innerHTML='<p class="hint">Search needs the internet (it does not work on the setup hotspot).</p>'}
 }
-$('c_find').onclick=findCity;$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
+$('c_find').onclick=findCity;
+
+/* ---- To-do ---- */
+async function td(kv){
+  try{const r=await fetch('/api/todo',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    if(!r.ok){toast(await r.text());return}
+    const l=(await r.json()).list,open=l.filter(x=>!x.done).length;
+    $('td_head').textContent=l.length?'List ('+open+' left)':'List';
+    $('td_list').innerHTML=l.length?'':'<p class="hint" style="margin:0">Nothing yet.</p>';
+    l.forEach((x,i)=>{
+      const d=document.createElement('div');d.className='item'+(x.done?' done':'');
+      d.innerHTML='<label class="sw"><input type="checkbox"'+(x.done?' checked':'')+'><span></span></label><span class="t">'+esc(x.text)+'</span>'+
+        (i?'<button class="ib" aria-label="Move up">↑</button>':'')+'<button class="ib" aria-label="Delete">✕</button>';
+      d.querySelector('input').onchange=()=>td({op:'toggle',i});
+      const bs=d.querySelectorAll('button');
+      if(i)bs[0].onclick=()=>td({op:'up',i});
+      bs[bs.length-1].onclick=()=>td({op:'del',i});
+      $('td_list').appendChild(d)});
+  }catch(e){}
+}
+function tdAdd(){const t=ascii($('td_new').value).slice(0,46);if(!t){toast('English letters only');return}td({op:'add',text:t});$('td_new').value=''}
+$('td_add').onclick=tdAdd;$('td_new').onkeydown=e=>{if(e.key=='Enter')tdAdd()};
+$('td_clear').onclick=()=>td({op:'clear'});
+td();
+
+/* ---- Alarms ---- */
+const DN=['M','T','W','T','F','S','S'];
+let AL=[];
+async function al(kv){
+  try{const r=await fetch('/api/alarms',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    const j=await r.json();AL=j.list;$('al_vol').value=j.vol;$('al_vol_v').textContent=j.vol+'%';
+    $('al_list').innerHTML=AL.length?'':'<p class="hint" style="margin:0">No alarms.</p>';
+    AL.forEach((a,i)=>{
+      const d=document.createElement('div');d.className='al';
+      d.innerHTML='<div class="row" style="border:0;padding:0 0 8px"><input type="time" value="'+a.time+'"><label class="sw"><input type="checkbox"'+(a.on?' checked':'')+'><span></span></label></div>'+
+        '<div class="days">'+DN.map((n,k)=>'<button class="'+(a.days>>k&1?'on':'')+'" aria-label="day '+(k+1)+'">'+n+'</button>').join('')+'</div>'+
+        '<div class="row" style="border:0;padding:8px 0 0"><input type="text" maxlength="23" placeholder="Label (optional)" value="'+esc(a.label)+'" style="flex:1"><button class="ib" aria-label="Delete alarm">✕</button></div>'+
+        '<p class="hint" style="margin:4px 0 0">'+(a.days==0?'Once':a.days==127?'Every day':a.days==31?'Weekdays':a.days==96?'Weekends':'')+'</p>';
+      const [tm,on]=d.querySelectorAll('input');
+      tm.onchange=()=>al({op:'set',i,time:tm.value});
+      on.onchange=()=>al({op:'set',i,on:on.checked?1:0});
+      d.querySelectorAll('.days button').forEach((b,k)=>b.onclick=()=>al({op:'set',i,days:a.days^(1<<k)}));
+      const lb=d.querySelector('input[type=text]');lb.onchange=()=>al({op:'set',i,label:ascii(lb.value).slice(0,23)});
+      d.querySelector('.ib').onclick=()=>{if(confirm('Delete this alarm?'))al({op:'del',i})};
+      $('al_list').appendChild(d)});
+    $('al_add').style.display=AL.length>=6?'none':'';
+  }catch(e){}
+}
+$('al_add').onclick=()=>al({op:'set',i:AL.length,time:'07:30',days:31,on:1});
+$('al_vol').oninput=e=>$('al_vol_v').textContent=e.target.value+'%';
+$('al_vol').onchange=e=>al({vol:e.target.value});
+$('al_test').onclick=()=>{al({op:'test'});toast('Ringing… (press the button or Stop)')};
+$('al_stop').onclick=()=>al({op:'stop'});
+al();
+
+/* ---- Claude ---- */
+const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['Done','#1e9664'],ready:['Ready','#5a606e']};
+async function cl(kv){
+  try{const r=await fetch('/api/claude',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    const j=await r.json();$('cl_snd').checked=!!j.sound;
+    $('cl_list').innerHTML=j.sessions.length?j.sessions.map(x=>'<div class="item"><span class="t"><b>'+esc(x.project||'Claude')+'</b>'+(x.tool&&x.state=='working'?' · '+esc(x.tool):'')+
+      '<br><span class="hint">'+(x.ago_s<60?x.ago_s+' s':Math.round(x.ago_s/60)+' min')+' ago</span></span><span class="pill" style="background:'+CL[x.state][1]+'">'+CL[x.state][0]+'</span></div>').join(''):
+      'No session yet. Set up a computer (below) and start Claude Code.';
+  }catch(e){}
+}
+$('cl_snd').onchange=e=>cl({sound:e.target.checked?1:0});
+cl();setInterval(()=>{if($('claude').classList.contains('sel'))cl()},4000);$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
 
 /* ---- Wi-Fi ---- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

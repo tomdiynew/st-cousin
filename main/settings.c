@@ -9,7 +9,7 @@ settings_t g_set = {
     .boot = SET_BOOT_MENU, .xmas_vol = 30, .xmas_loop = 1, .xmas_gap = 1,
     .city = "Lisbon", .lat = "38.7167", .lon = "-9.1333",
     .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_hol = 1 /* Italy */, .cal_cn = 1, .cal_rot = 0,
-    .tz_off = 0,
+    .alarm_vol = 60, .claude_snd = 1, .tz_off = 0,
 };
 
 static void get_str(nvs_handle_t h, const char* k, char* v, size_t n)
@@ -43,6 +43,8 @@ void settings_load(void)
     get_u8(h, "chol", &g_set.cal_hol);
     get_u8(h, "ccn", &g_set.cal_cn);
     get_u8(h, "crot", &g_set.cal_rot);
+    get_u8(h, "avol", &g_set.alarm_vol);
+    get_u8(h, "csnd", &g_set.claude_snd);
     nvs_get_i32(h, "tzoff", &g_set.tz_off);
     nvs_close(h);
 }
@@ -67,6 +69,8 @@ esp_err_t settings_save(void)
     nvs_set_u8(h, "chol", g_set.cal_hol);
     nvs_set_u8(h, "ccn", g_set.cal_cn);
     nvs_set_u8(h, "crot", g_set.cal_rot);
+    nvs_set_u8(h, "avol", g_set.alarm_vol);
+    nvs_set_u8(h, "csnd", g_set.claude_snd);
     nvs_set_i32(h, "tzoff", g_set.tz_off);
     err = nvs_commit(h);
     nvs_close(h);
