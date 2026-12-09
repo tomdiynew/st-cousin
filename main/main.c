@@ -1,10 +1,11 @@
 /*
  * Desk buddy: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), five modes (README).
  *
- *  - Boot: the mode saved in NVS (first boot: 1 Christmas) starts.
- *  - Short press: overlay with the next mode; more presses within SWITCH_MS go further. SWITCH_MS after the last
- *    press the choice is saved to NVS and the chip restarts into it (one radio stack per boot, no PSRAM).
- *  - Long press (>= 1 s): the mode's own action; during the overlay it cancels the switch.
+ *  - Power on: always mode 1 (Christmas: dancing Santa + the song).
+ *  - Short press: the main menu (list of the modes). In the menu a short press moves to the next mode, a long press
+ *    opens it: the choice is stored in NVS for the next boot only and the chip restarts into it (one radio stack
+ *    per boot, no PSRAM). Opening the running mode just closes the menu.
+ *  - Long press outside the menu: the mode's own action (game: START).
  *
  * Frames are composed strip by strip into two DMA buffers (same scheme as esp32-c3-eyes).
  */
@@ -28,6 +29,7 @@
 #include "gfx.h"
 #include "lcd.h"
 #include "modes.h"
+#include "net.h"
 #include "screen.h"
 #include "ui.h"
 
@@ -38,7 +40,6 @@ static const char* TAG = "buddy";
 
 #define LINES_PER_CHUNK   40
 #define MAX_TRANSFER_SIZE (W * LINES_PER_CHUNK * sizeof(uint16_t))
-#define SWITCH_MS         1200
 #define FRAME_MS          33
 
 static esp_lcd_panel_handle_t    s_panel;
@@ -46,8 +47,7 @@ static esp_lcd_panel_io_handle_t s_io;
 static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
-static int     s_target = -1;   // mode chosen in the overlay, -1 = no overlay
-static int64_t s_switch_at;     // ms: when the overlay commits
+static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
 
@@ -58,48 +58,62 @@ static bool on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_d
     return woken == pdTRUE;
 }
 
-static int load_mode(void)
+/* Mode for this boot: the one picked in the menu before the restart (key "once", used up here), else Christmas */
+static int boot_mode(void)
 {
     nvs_handle_t h;
     uint8_t      m = MODE_XMAS;
-    if (nvs_open("buddy", NVS_READONLY, &h) == ESP_OK) {
-        nvs_get_u8(h, "mode", &m);
+    if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
+        if (nvs_get_u8(h, "once", &m) == ESP_OK) {
+            nvs_erase_key(h, "once");
+            nvs_commit(h);
+        }
         nvs_close(h);
     }
     return m < MODE_COUNT ? m : MODE_XMAS;
 }
 
-static void save_mode(int m)
+static void restart_into(int m)
 {
     nvs_handle_t h;
     if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
-        nvs_set_u8(h, "mode", (uint8_t)m);
+        nvs_set_u8(h, "once", (uint8_t)m);
         nvs_commit(h);
         nvs_close(h);
     }
+    ESP_LOGI(TAG, "restarting into mode %d %s", m + 1, g_modes[m].name);
+    lcd_backlight(false);
+    esp_restart();
 }
 
-/* Mode-switch overlay: big name of the target mode, one dot per mode, a bar running out until the switch */
-static void overlay_render(int64_t now, uint16_t* strip, int y0, int y1)
+/* Main menu: one row per mode over the dimmed running mode */
+#define MENU_Y0  44
+#define MENU_ROW 34
+static void menu_render(uint16_t* strip, int y0, int y1)
 {
-    const mode_def_t* d = &g_modes[s_target];
     ui_dim_rrect(0, 0, W, H, 0, strip, y0, y1);
-    ui_rrect(20, 40, W - 40, H - 80, 18, UI_RGB(24, 26, 34), strip, y0, y1);
-    ui_rrect(20, 40, W - 40, 8, 4, d->accent, strip, y0, y1);
-    char num[12];
-    snprintf(num, sizeof num, "%d", s_target + 1);
-    ui_text_center(&ui_font_xl, num, W / 2, 82, d->accent, strip, y0, y1);
-    ui_text_center(&ui_font_l, d->title, W / 2, 124, UI_RGB(255, 255, 255), strip, y0, y1);
+    ui_rrect(16, 8, W - 32, H - 16, 16, UI_RGB(24, 26, 34), strip, y0, y1);
+    ui_text_center(&ui_font_m, "Menu", W / 2, 26, UI_RGB(255, 255, 255), strip, y0, y1);
     for (int i = 0; i < MODE_COUNT; i++) {
-        const int cx = W / 2 + (i * 2 - (MODE_COUNT - 1)) * 12;
-        ui_rrect(cx - 5, 150, 10, 10, 5, i == s_target ? d->accent : UI_RGB(70, 74, 84), strip, y0, y1);
+        const mode_def_t* d   = &g_modes[i];
+        const int         y   = MENU_Y0 + i * MENU_ROW;
+        const bool        sel = i == s_menu;
+        if (sel) {
+            ui_rrect(26, y, W - 52, MENU_ROW - 4, 10, UI_RGB(52, 56, 70), strip, y0, y1);
+            ui_rrect(26, y, 5, MENU_ROW - 4, 2, d->accent, strip, y0, y1);
+        }
+        char num[4];
+        snprintf(num, sizeof num, "%d", i + 1);
+        ui_rrect(42, y + 4, 22, 22, 11, d->accent, strip, y0, y1);
+        ui_text_center(&ui_font_s, num, 53, y + 15, UI_RGB(255, 255, 255), strip, y0, y1);
+        ui_text(&ui_font_m, d->title, 76, y + 15 - (ui_font_m.cap + ui_font_m.ascent) / 2,
+                sel ? UI_RGB(255, 255, 255) : UI_RGB(170, 174, 184), strip, y0, y1);
+        if (i == s_mode) {
+            ui_text(&ui_font_s, "now", W - 62, y + 15 - (ui_font_s.cap + ui_font_s.ascent) / 2, UI_RGB(120, 126, 140),
+                    strip, y0, y1);
+        }
     }
-    const int left = (int)(s_switch_at - now);
-    const int bw   = (W - 80) * (left > 0 ? left : 0) / SWITCH_MS;
-    gfx_rect(40, 172, W - 80, 3, UI_RGB(50, 54, 64), strip, y0, y1);
-    gfx_rect(40, 172, bw, 3, d->accent, strip, y0, y1);
-    ui_text_center(&ui_font_s, s_target == s_mode ? "Short press: next mode" : "Release: switching in 1 s", W / 2, 186,
-                   UI_RGB(150, 154, 162), strip, y0, y1);
+    ui_text_center(&ui_font_s, "Short: next   Long: open", W / 2, H - 22, UI_RGB(150, 154, 162), strip, y0, y1);
 }
 
 static void draw_frame(uint16_t* bufs[2], int64_t now)
@@ -109,8 +123,8 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
         g_modes[s_mode].render(now, bufs[cur], y0, y1);
-        if (s_target >= 0) {
-            overlay_render(now, bufs[cur], y0, y1);
+        if (s_menu >= 0) {
+            menu_render(bufs[cur], y0, y1);
         }
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
@@ -122,19 +136,24 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
     xSemaphoreTake(s_trans_done, portMAX_DELAY);
 }
 
-static void handle_key(button_event_t ev, int64_t now)
+static void handle_key(button_event_t ev)
 {
-    if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
-        const int step = ev == BUTTON_DOUBLE ? 2 : 1;
-        s_target       = ((s_target < 0 ? s_mode : s_target) + step) % MODE_COUNT;
-        s_switch_at    = now + SWITCH_MS;
-        ESP_LOGI(TAG, "switch -> %d %s?", s_target + 1, g_modes[s_target].name);
-    } else if (ev == BUTTON_LONG) {
-        if (s_target >= 0) {
-            s_target = -1;  // cancel the switch
-            ESP_LOGI(TAG, "switch cancelled");
-        } else if (g_modes[s_mode].on_long) {
+    if (s_menu < 0) {
+        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
+            s_menu = s_mode;  // open the menu on the running mode
+            ESP_LOGI(TAG, "menu");
+        } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
+        }
+        return;
+    }
+    if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
+        s_menu = (s_menu + (ev == BUTTON_DOUBLE ? 2 : 1)) % MODE_COUNT;
+    } else if (ev == BUTTON_LONG) {
+        if (s_menu == s_mode) {
+            s_menu = -1;  // the running mode: just close the menu
+        } else {
+            restart_into(s_menu);
         }
     }
 }
@@ -147,7 +166,7 @@ void app_main(void)
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
-    s_mode = load_mode();
+    s_mode = boot_mode();
     ESP_LOGI(TAG, "mode %d %s (reset reason %d)", s_mode + 1, g_modes[s_mode].name, esp_reset_reason());
 
     gpio_reset_pin(BOARD_LED);
@@ -171,6 +190,8 @@ void app_main(void)
     button_init();
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());
+    net_start(s_mode);  // Wi-Fi + update API (tools/push.sh)
+    ESP_LOGI(TAG, "network started, free heap %u", (unsigned)esp_get_free_heap_size());
 
     int64_t fps_t = now_ms();
     int     frames = 0;
@@ -178,17 +199,7 @@ void app_main(void)
         const int64_t t0 = now_ms();
         button_event_t ev;
         while ((ev = button_get(0)) != BUTTON_NONE) {
-            handle_key(ev, t0);
-        }
-        if (s_target >= 0 && t0 >= s_switch_at) {
-            if (s_target == s_mode) {
-                s_target = -1;  // went round to the same mode: nothing to do
-            } else {
-                ESP_LOGI(TAG, "restarting into mode %d %s", s_target + 1, g_modes[s_target].name);
-                save_mode(s_target);
-                lcd_backlight(false);
-                esp_restart();
-            }
+            handle_key(ev);
         }
         draw_frame(bufs, t0);
         frames++;

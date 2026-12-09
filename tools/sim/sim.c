@@ -6,7 +6,7 @@
  *
  *   tools/sim/build.sh                       # -> build/sim/sim
  *   SIM_ROM=game.nes build/sim/sim OUTDIR MODE SCRIPT END_MS [FPS]
- *     MODE    first mode, 1..5
+ *     MODE    first mode, 1..5 (the firmware itself always powers on in 1)
  *     SCRIPT  key presses on one timeline over all restarts, e.g. "3000:short,3400:short,20000:long"
  *             (short / double / long)
  *     END_MS  stop at this time; frames OUTDIR/f_00000.ppm ... at FPS (default 15)
@@ -166,6 +166,7 @@ esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v)
     s_saved = v;
     return ESP_OK;
 }
+esp_err_t nvs_erase_key(nvs_handle_t h, const char* key) { return ESP_OK; }
 esp_err_t nvs_commit(nvs_handle_t h) { return ESP_OK; }
 void      nvs_close(nvs_handle_t h) {}
 
@@ -261,6 +262,8 @@ typedef struct {
 static key_t_ s_keys[64];
 static int    s_nkeys, s_key_i;
 
+void           net_start(int mode) {}  // no network and no sound in the simulator
+void           song_start(void) {}
 void           button_init(void) {}
 void           button_flush(void) {}
 uint32_t       button_held_ms(void) { return 0; }

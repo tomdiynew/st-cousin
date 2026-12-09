@@ -11,3 +11,5 @@ dependencies.lock
 *.nes
 .cache/
 *.mp3
+.admin_token
+.board_ip

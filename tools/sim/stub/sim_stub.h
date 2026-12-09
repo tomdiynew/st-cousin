@@ -79,6 +79,7 @@ esp_err_t nvs_flash_erase(void);
 esp_err_t nvs_open(const char* ns, int mode, nvs_handle_t* h);
 esp_err_t nvs_get_u8(nvs_handle_t h, const char* key, uint8_t* v);
 esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v);
+esp_err_t nvs_erase_key(nvs_handle_t h, const char* key);
 esp_err_t nvs_commit(nvs_handle_t h);
 void      nvs_close(nvs_handle_t h);
 
