@@ -15,6 +15,16 @@ static const char* TAG = "button";
 static QueueHandle_t     s_events;
 static volatile uint32_t s_held_ms;
 static volatile bool     s_flush_req;
+static volatile bool     s_fast;
+
+void button_set_fast(bool fast) { s_fast = fast; }
+
+/* The front panel keys: debounced, BUTTON_LEFT/RIGHT/BACK on press */
+static const struct {
+    int            pin;
+    button_event_t ev;
+} EXTRA[] = {{BOARD_BTN_LEFT, BUTTON_LEFT}, {BOARD_BTN_RIGHT, BUTTON_RIGHT}, {BOARD_BTN_BACK, BUTTON_BACK}};
+#define N_EXTRA (sizeof EXTRA / sizeof EXTRA[0])
 
 static void emit(button_event_t ev)
 {
@@ -30,9 +40,22 @@ static void button_task(void* arg)
     bool     ignore    = false;  // swallow everything until the key is released
     int      clicks    = 0;      // short clicks waiting for the double-click window
     uint32_t idle      = 0;      // ms since the last release
+    bool     x_down[N_EXTRA] = {0};
+    int      x_stable[N_EXTRA] = {0};
 
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        for (int i = 0; i < (int)N_EXTRA; i++) {
+            const bool r = gpio_get_level(EXTRA[i].pin) == 0;
+            x_stable[i]  = r != x_down[i] ? x_stable[i] + 1 : 0;
+            if (x_stable[i] >= DEBOUNCE_SAMPLES) {
+                x_down[i]   = r;
+                x_stable[i] = 0;
+                if (r && !s_flush_req) {
+                    emit(EXTRA[i].ev);
+                }
+            }
+        }
         if (s_flush_req) {
             clicks      = 0;
             ignore      = pressed;
@@ -57,7 +80,9 @@ static void button_task(void* arg)
                 ignore = false;
             } else {
                 emit(BUTTON_UP);
-                if (!long_sent && ++clicks == 2) {
+                if (!long_sent && s_fast) {
+                    emit(BUTTON_SHORT);  // four-key mode: no double click to wait for
+                } else if (!long_sent && ++clicks == 2) {
                     emit(BUTTON_DOUBLE);
                     clicks = 0;
                 }
@@ -90,6 +115,7 @@ void button_init(void)
 #if BOARD_BTN2 >= 0
                         | 1ULL << BOARD_BTN2
 #endif
+                        | 1ULL << BOARD_BTN_LEFT | 1ULL << BOARD_BTN_RIGHT | 1ULL << BOARD_BTN_BACK
         ,
         .mode         = GPIO_MODE_INPUT,
         .pull_up_en   = GPIO_PULLUP_ENABLE,
@@ -98,7 +124,8 @@ void button_init(void)
     s_events = xQueueCreate(16, sizeof(button_event_t));
     assert(s_events);
     xTaskCreate(button_task, "button", 2048, NULL, 5, NULL);
-    ESP_LOGI(TAG, "key on GPIO%d", BOARD_BTN);
+    ESP_LOGI(TAG, "keys: OK GPIO%d/%d, left %d, right %d, back %d", BOARD_BTN, BOARD_BTN2, BOARD_BTN_LEFT, BOARD_BTN_RIGHT,
+             BOARD_BTN_BACK);
 }
 
 button_event_t button_get(TickType_t timeout)

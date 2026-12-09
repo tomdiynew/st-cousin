@@ -56,8 +56,8 @@ def front():
         s.append(f'<rect x="{rx}" y="{TOP+8}" width="15" height="21" rx="2" fill="#2b2d33"/>'
                  f'<rect x="{rx+2}" y="{TOP+10}" width="11" height="9" rx="1.5" fill="{"#e0533d" if i == 0 else "#4a4f5a"}"/>'
                  f'<text x="{rx+7.5}" y="{TOP+34}" class="tiny" text-anchor="middle">{t}</text>')
-    for i, t in enumerate(["◀", "OK", "▶"]):
-        kx = 140 + i * 20
+    for i, t in enumerate(["◀", "OK", "▶", "↩"]):
+        kx = 133 + i * 18
         s.append(f'<circle cx="{kx}" cy="{TOP+43}" r="5" fill="{"#e0533d" if i == 1 else "#3a3e47"}"/>'
                  f'<text x="{kx}" y="{TOP+44.3}" class="tiny" text-anchor="middle" fill="#fff">{t}</text>')
     # screen pod
@@ -86,7 +86,7 @@ def front():
     s.append(lab(cx, TOP - ph + 2.6, cx + 22, TOP - ph - 6, "麦克风孔（预留）"))
     s.append(lab(95, TOP + 28, 62, TOP + 64, "喇叭 50×50 在格栅后", "end"))
     s.append(lab(186, TOP + 18, 205, TOP + 2, "4 个船型开关"))
-    s.append(lab(180, TOP + 43, 205, TOP + 52, "3 个按键"))
+    s.append(lab(180, TOP + 43, 205, TOP + 52, "4 个按键：◀ OK ▶ 返回"))
     s.append(lab(150, DESK + 4, 165, DESK + 9, "灯带：底部一圈，照亮桌面"))
     # dimensions
     s.append(f'<line x1="0" y1="{DESK+12}" x2="{W}" y2="{DESK+12}" class="dim"/><text x="{W/2}" y="{DESK+16.5}" class="lb" text-anchor="middle">200 mm</text>')
@@ -147,14 +147,15 @@ TEXT = """
 <li><b>右：笔筒</b>，56 × 56 mm、离桌面 100 mm 高，下半截沉进底座，可以拔出来洗。</li></ul>
 <p>底座正面和参考图一样：左边一大块喇叭格栅（喇叭在屏幕正下方），右边一块浅色控制面板，放开关和按键。你写了两次「左边」，我理解为笔筒在右边。</p></div>
 
-<div class="card"><h3>按键：装 4 个（另加 1 个藏起来的复位键）</h3>
+<div class="card"><h3>按键：前面板 4 个 + 玩偶 1 个（另有背面复位键）</h3>
 <table><tr><th>按键</th><th>引脚</th><th>作用</th></tr>
 <tr><td>◀</td><td class="g">GPIO19</td><td>上一个（菜单、日历、待办翻页）</td></tr>
-<tr><td>OK（红色）</td><td class="g">GPIO21</td><td>和现在的唯一按键一样：短按菜单，长按确认</td></tr>
+<tr><td>OK（红色）</td><td class="g">GPIO21</td><td>确认：短按打开菜单 / 打开选中的模式，长按是模式自己的功能</td></tr>
 <tr><td>▶</td><td class="g">GPIO25</td><td>下一个</td></tr>
+<tr><td>↩ 返回</td><td class="g">GPIO15</td><td>菜单里关菜单；模式里回首页（日历今天、待办第 1 页）</td></tr>
 <tr><td>玩偶肚子</td><td class="g">GPIO34</td><td>停闹钟 / 贪睡，Claude 模式里看下一个会话。34 是只输入脚，要加 10 kΩ 上拉到 3.3V</td></tr>
 <tr><td>复位（背面小孔）</td><td class="g">EN</td><td>拿牙签按，死机时用</td></tr></table>
-<p>GPIO14 / 32 / 35 留给麦克风，所以按键最多就这 4 个。固件要改成多按键，在下面的任务里。</p></div>
+<p>前面板 4 个键固件已支持（v0.14：第一次按 ◀ ▶ 返回 就自动切到四键用法）。GPIO15 是启动配置脚，只要别在上电那一刻按住就没事。GPIO14 / 32 / 35 留给麦克风，所以按键就这 5 个。</p></div>
 
 <div class="card"><h3>4 个开关怎么接</h3>
 <ul><li><b>总电源</b>：USB-C 5V → 开关 → 5V 母线（ESP32 的 5V 脚、功放、灯带）。</li>

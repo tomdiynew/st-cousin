@@ -58,6 +58,7 @@ int todo_open_count(void)
 static int pages(void) { return s_n ? (s_n + ROWS - 1) / ROWS : 1; }
 
 void todo_next_page(void) { s_page = (s_page + 1) % pages(); }
+void todo_step(int dir) { s_page = dir == 0 ? 0 : (s_page + dir + pages()) % pages(); }
 
 /* Fit `t` into `max_w` pixels, cutting with "..." */
 static void fit(const ui_font_t* f, const char* t, int max_w, char* out, int n)

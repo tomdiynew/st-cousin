@@ -454,6 +454,12 @@ static void view_weather(uint16_t* s, int y0, int y1)
 
 static int64_t s_now;
 
+void calendar_step(int dir)
+{
+    s_view    = dir == 0 ? V_TODAY : (s_view + dir + V_COUNT) % V_COUNT;
+    s_view_at = s_now;
+}
+
 void calendar_long(void)
 {
     s_view    = (s_view + 1) % V_COUNT;

@@ -8,4 +8,4 @@ void menu_open(int sel);  // show with `sel` picked, no animation
 void menu_step(int dir);  // +1 next / -1 previous, slides
 int  menu_sel(void);      // picked mode 0..MODE_COUNT-1
 void menu_tick(int64_t now_ms);  // once per frame, before the strips
-void menu_render(int running, uint16_t* strip, int y0, int y1);  // running = mode marked "now", -1 = none
+void menu_render(int running, bool four_keys, uint16_t* strip, int y0, int y1);  // running = mode marked "now", -1 = none

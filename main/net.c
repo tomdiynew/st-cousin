@@ -25,6 +25,7 @@
 #include "cal_data.h"
 #include "cal_net.h"
 #include "claude.h"
+#include "button.h"
 #include "logbuf.h"
 #include "manual.h"
 #include "todo.h"
@@ -207,9 +208,9 @@ static esp_err_t settings_get(httpd_req_t* req)
     char                  m[800];
     int                   n = snprintf(m, sizeof m,
              "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
-             "\"cal_hol\":%d,\"cal_rot\":%d,\"tz_off\":%ld,",
+             "\"cal_hol\":%d,\"cal_rot\":%d,\"tz_off\":%ld,\"keys\":%d,",
              g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week,
-             g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off);
+             g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off, g_set.keys);
     snprintf(m + n, sizeof m - n,
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
@@ -300,13 +301,14 @@ static esp_err_t settings_post(httpd_req_t* req)
         int         max;
     } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
-               {"cal_rot", &g_set.cal_rot, 120}};
+               {"cal_rot", &g_set.cal_rot, 120}, {"keys", &g_set.keys, 1}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);
         }
     }
     const esp_err_t err = settings_save();
+    button_set_fast(g_set.keys);
     ESP_LOGI(TAG, "settings saved: boot %d, xmas vol %d loop %d gap %d", g_set.boot, g_set.xmas_vol,
              g_set.xmas_loop, g_set.xmas_gap);
     if (err != ESP_OK) {

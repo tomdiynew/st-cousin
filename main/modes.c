@@ -10,6 +10,7 @@
 #include "dance.h"
 #include "gfx.h"
 #include "screen.h"
+#include "settings.h"
 #include "song.h"
 #include "ui.h"
 
@@ -29,9 +30,24 @@ static void    xmas_render(int64_t now, uint16_t* strip, int y0, int y1)
 
 static void todo_mode_render(int64_t now, uint16_t* s, int y0, int y1) { todo_render(now, s, y0, y1, UI_RGB(70, 120, 230)); }
 
+/* Christmas: left / right = volume -/+ 10 % (saved), back = play again */
+static void xmas_step(int dir)
+{
+    if (dir == 0) {
+        song_replay();
+        return;
+    }
+    const int v     = g_set.xmas_vol + dir * 10;
+    g_set.xmas_vol  = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+    settings_save();
+    char t[24];
+    snprintf(t, sizeof t, "Volume %d%%", g_set.xmas_vol);
+    buddy_toast(t);
+}
+
 const mode_def_t g_modes[MODE_COUNT] = {
-    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay},
-    [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), claude_start, claude_render, claude_long},
-    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, calendar_render, calendar_long},
-    [MODE_TODO]    = {"todo", "To-do", UI_RGB(70, 120, 230), NULL, todo_mode_render, todo_next_page},
+    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay, xmas_step},
+    [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), claude_start, claude_render, claude_long, claude_step},
+    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, calendar_render, calendar_long, calendar_step},
+    [MODE_TODO]    = {"todo", "To-do", UI_RGB(70, 120, 230), NULL, todo_mode_render, todo_next_page, todo_step},
 };

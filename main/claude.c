@@ -147,6 +147,23 @@ void claude_start(void)
     s_eyes.swap_bytes = 1;
 }
 
+void claude_step(int dir)
+{
+    if (dir == 0) {
+        s_pin = -1;  // back to the most urgent session
+        return;
+    }
+    const int from = s_pin < 0 ? 0 : s_pin;
+    for (int k = 1; k <= CLAUDE_MAX; k++) {
+        const int i = ((from + dir * k) % CLAUDE_MAX + CLAUDE_MAX) % CLAUDE_MAX;
+        if (s_s[i].sid[0]) {
+            s_pin = i;
+            return;
+        }
+    }
+    s_pin = -1;
+}
+
 void claude_long(void)
 {
     int n = 0;

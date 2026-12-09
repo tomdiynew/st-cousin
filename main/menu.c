@@ -116,7 +116,7 @@ static void icon(int m, float x, float y, float k, uint16_t fg, uint16_t acc, fl
     }
 }
 
-void menu_render(int running, uint16_t* s, int y0, int y1)
+void menu_render(int running, bool four, uint16_t* s, int y0, int y1)
 {
     rrect(0, 0, SCR_W, SCR_H, 0, UI_RGB(10, 11, 15), s, y0, y1);
     const uint16_t white = UI_RGB(255, 255, 255), card = UI_RGB(30, 33, 44);
@@ -169,5 +169,5 @@ void menu_render(int running, uint16_t* s, int y0, int y1)
         const float dx = SCR_W / 2 + (i - (MODE_COUNT - 1) / 2.f) * 14;
         gfx_circle(dx, 194, i == sel ? 4 : 2.6f, i == sel ? g_modes[i].accent : UI_RGB(90, 94, 106), 1, s, y0, y1);
     }
-    ui_text_center(&ui_font_s, "Short: next   Long: open", SCR_W / 2, 222, UI_RGB(150, 154, 162), s, y0, y1);
+    ui_text_center(&ui_font_s, four ? "< >  choose     OK  open     Back  close" : "Short: next   Long: open", SCR_W / 2, 222, UI_RGB(150, 154, 162), s, y0, y1);
 }

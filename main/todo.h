@@ -10,3 +10,4 @@ void todo_render(int64_t now_ms, uint16_t* strip, int y0, int y1, uint16_t accen
 void todo_next_page(void);
 int  todo_open_count(void);
 void todo_register_http(void* server);
+void todo_step(int dir);  // left -1 / right +1 / back 0 = home

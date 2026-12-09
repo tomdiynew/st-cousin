@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "freertos/FreeRTOS.h"
@@ -21,7 +22,13 @@ typedef enum {
     BUTTON_SHORT,
     BUTTON_LONG,
     BUTTON_DOUBLE,
+    BUTTON_LEFT,   // front panel keys: one event per press, no gestures
+    BUTTON_RIGHT,
+    BUTTON_BACK,
 } button_event_t;
+
+/* Four-key mode: the main key's short press is reported at release, without waiting for a double click */
+void button_set_fast(bool fast);
 
 /* Configure the pin and start the polling task */
 void button_init(void);

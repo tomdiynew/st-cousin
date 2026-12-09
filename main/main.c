@@ -99,6 +99,8 @@ void buddy_restart_into(int m)
     esp_restart();
 }
 
+static void toast_render(int64_t now, uint16_t* strip, int y0, int y1);
+
 static void draw_frame(uint16_t* bufs[2], int64_t now)
 {
     int  cur     = 0;
@@ -115,8 +117,9 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
         } else {
             g_modes[s_mode].render(now, bufs[cur], y0, y1);
             if (s_menu >= 0) {
-                menu_render(s_started ? s_mode : -1, bufs[cur], y0, y1);
+                menu_render(s_started ? s_mode : -1, g_set.keys, bufs[cur], y0, y1);
             }
+            toast_render(now, bufs[cur], y0, y1);
         }
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
@@ -128,8 +131,58 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
     xSemaphoreTake(s_trans_done, portMAX_DELAY);
 }
 
+/* A short message over everything for 1.5 s */
+static char    s_toast[32];
+static int64_t s_toast_until;
+void           buddy_toast(const char* text)
+{
+    snprintf(s_toast, sizeof s_toast, "%s", text);
+    s_toast_until = now_ms() + 1500;
+}
+
+static void toast_render(int64_t now, uint16_t* strip, int y0, int y1)
+{
+    if (now >= s_toast_until) {
+        return;
+    }
+    const int w = ui_text_width(&ui_font_m, s_toast) + 32;
+    ui_rrect((W - w) / 2, H - 52, w, 36, 18, UI_RGB(40, 44, 56), strip, y0, y1);
+    ui_text_center(&ui_font_m, s_toast, W / 2, H - 34, UI_RGB(255, 255, 255), strip, y0, y1);
+}
+
+/* Four-key mode starts the first time left / right / back is pressed (saved; the System tab can reset it) */
+static void four_keys_seen(void)
+{
+    if (!g_set.keys) {
+        g_set.keys = 1;
+        settings_save();
+        button_set_fast(true);
+        ESP_LOGI(TAG, "four front keys found");
+    }
+}
+
+static void open_picked(void)
+{
+    if (s_menu == s_mode) {
+        s_menu = -1;  // the running mode: close the menu (and start it, if it only sat behind the power-on menu)
+        if (!s_started && g_modes[s_mode].start) {
+            g_modes[s_mode].start();
+        }
+        s_started = true;
+    } else {
+        buddy_restart_into(s_menu);
+    }
+}
+
+/* Keys:
+ *  one key  : short = menu / next card, long = the mode's action / open the card
+ *  four keys: OK short = menu / open, OK long = the mode's action; left/right = the mode's previous/next
+ *             (calendar view, to-do page, Claude session, Christmas volume), in the menu: slide;
+ *             back = the mode's home view, in the menu: close it */
 static void handle_key(button_event_t ev)
 {
+    const bool four = g_set.keys;
+    const int  dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
     if (s_menu < 0) {
         if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
             s_menu = s_mode;  // open the menu on the running mode
@@ -137,22 +190,23 @@ static void handle_key(button_event_t ev)
             ESP_LOGI(TAG, "menu");
         } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
+        } else if ((ev == BUTTON_LEFT || ev == BUTTON_RIGHT || ev == BUTTON_BACK) && g_modes[s_mode].on_step) {
+            g_modes[s_mode].on_step(dir);
         }
         return;
     }
-    if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
+    if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
+        menu_step(dir);
+        s_menu = menu_sel();
+    } else if (ev == BUTTON_BACK) {
+        if (s_started) {
+            s_menu = -1;  // close the menu, the running mode carries on
+        }
+    } else if ((ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) && !four) {
         menu_step(ev == BUTTON_DOUBLE ? 2 : 1);
         s_menu = menu_sel();
-    } else if (ev == BUTTON_LONG) {
-        if (s_menu == s_mode) {
-            s_menu = -1;  // the running mode: close the menu (and start it, if it only sat behind the power-on menu)
-            if (!s_started && g_modes[s_mode].start) {
-                g_modes[s_mode].start();
-            }
-            s_started = true;
-        } else {
-            buddy_restart_into(s_menu);
-        }
+    } else if (ev == BUTTON_SHORT || ev == BUTTON_LONG) {
+        open_picked();
     }
 }
 
@@ -202,6 +256,7 @@ void app_main(void)
     lcd_backlight(true);
     gpio_set_level(BOARD_LED, 0);
     button_init();
+    button_set_fast(g_set.keys);
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());
     net_start(s_mode);  // Wi-Fi + update API + settings page
@@ -214,11 +269,17 @@ void app_main(void)
         const int64_t t0 = now_ms();
         button_event_t ev;
         while ((ev = button_get(0)) != BUTTON_NONE) {
-            if (alarm_ringing()) {
-                alarm_key(ev == BUTTON_LONG);  // the key belongs to the alarm while it rings
+            if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT || ev == BUTTON_BACK) {
+                four_keys_seen();
+            }
+            if (ev == BUTTON_DOWN || ev == BUTTON_UP) {
                 continue;
             }
-            if (s_setup_show && (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE)) {
+            if (alarm_ringing()) {
+                alarm_key(ev == BUTTON_LONG);  // any key stops the alarm, a long OK press snoozes
+                continue;
+            }
+            if (s_setup_show) {
                 s_setup_show = false;  // hide the setup card (the hotspot stays open)
                 continue;
             }
