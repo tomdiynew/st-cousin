@@ -37,7 +37,7 @@ esp_err_t audio_out_start(int rate)
 #if BOARD_AUDIO_I2S
     i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     cc.auto_clear        = true;  // underrun = silence, not a repeated buffer
-    cc.dma_desc_num      = 6;
+    cc.dma_desc_num      = 8;  // ~90 ms at 44.1 kHz: rides over Bluetooth packet gaps
     cc.dma_frame_num     = 480;
     esp_err_t err        = i2s_new_channel(&cc, &s_i2s, NULL);
     if (err != ESP_OK) {
@@ -50,6 +50,7 @@ esp_err_t audio_out_start(int rate)
                      .din = I2S_GPIO_UNUSED},
     };
     sc.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;
+    sc.clk_cfg.clk_src    = I2S_CLK_SRC_APLL;  // exact 44.1/48/16 kHz; the default 160 MHz PLL divides with a fraction (jitter)
     err                   = i2s_channel_init_std_mode(s_i2s, &sc);
     if (err == ESP_OK) {
         err = i2s_channel_enable(s_i2s);
@@ -80,7 +81,8 @@ esp_err_t audio_out_set_rate(int rate)
 {
 #if BOARD_AUDIO_I2S
     i2s_channel_disable(s_i2s);
-    const i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG((uint32_t)rate);
+    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG((uint32_t)rate);
+    clk.clk_src              = I2S_CLK_SRC_APLL;
     esp_err_t                  err = i2s_channel_reconfig_std_clock(s_i2s, &clk);
     i2s_channel_enable(s_i2s);
     return err;
