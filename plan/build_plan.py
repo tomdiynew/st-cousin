@@ -124,7 +124,7 @@ table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;paddi
 <div class="band"><h2>运行效果（Mac 模拟器，真实固件代码）</h2><div class="two"><div class="card" style="padding:0;overflow:hidden;background:#000"><img src="art/sim-demo.gif" alt="模拟器录像" style="display:block;width:100%;image-rendering:pixelated"></div><div><p class="sub" style="margin:0">固件原样编译到 Mac 上，只把 ESP-IDF 换成替身（tools/sim）。流程：上电直接进圣诞（跳舞的圣诞老人，板子上同时放 Feliz Navidad）→ 短按出主菜单 → 再短按 3 次到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。</p><p class="sub">模式 2–4 目前还是占位页。NES 游戏机模式已删除（2026-12-09）。固件可以通过 Wi-Fi 更新（tools/push.sh），不用插 USB。</p></div></div></div>
 <div class="band"><h2>进度</h2>{''.join(phase_block(p) for p in phases)}</div>
 {wiring_html}
-<footer class="band">repo tomdiynew/esp32-desk-buddy · 更新 {now} · {e(commit)}</footer>
+<footer class="band">repo tomdiynew/st-cousin · 更新 {now} · {e(commit)}</footer>
 {wiring_js}
 </body></html>
 """

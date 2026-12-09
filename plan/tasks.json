@@ -12,7 +12,7 @@
   "phase": "0 准备",
   "title": "新建私有 repo + README（引脚、分区、模式设计）",
   "status": "done",
-  "note": "tomdiynew/esp32-desk-buddy",
+  "note": "tomdiynew/st-cousin",
   "updated": "2026-12-04"
  },
  {
@@ -164,7 +164,7 @@
   "phase": "3 Claude",
   "title": "实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变",
   "status": "done",
-  "note": "mini1 本会话实测：esp32-desk-buddy · working · Bash 实时出现在板子上",
+  "note": "mini1 本会话实测：st-cousin · working · Bash 实时出现在板子上",
   "updated": "2026-12-09"
  },
  {

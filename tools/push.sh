@@ -40,7 +40,7 @@ case "${1:-}" in
     . ~/esp/esp-idf/export.sh >/dev/null 2>&1
     touch main/CMakeLists.txt  # re-read the git commit for the settings page footer
     idf.py build 2>&1 | grep -E "error:|binary size"
-    post build/esp32_desk_buddy.bin /api/ota
+    post build/st_cousin.bin /api/ota
     echo "restarting into the new firmware; it confirms itself after 15 s on Wi-Fi (else it rolls back)" ;;
   manual)  # the user manual pack (manual/ -> build/manual.bin) into the "roms" partition
     python3 tools/make_manual.py | tail -1

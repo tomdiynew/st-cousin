@@ -369,12 +369,12 @@ __attribute__((constructor)) static void sim_inject(void)
 {
     const char* c = getenv("SIM_CLAUDE");
     if (c) {
-        claude_event("a1", "SessionStart", "esp32-desk-buddy", "", "");
-        claude_event("a1", "PreToolUse", "esp32-desk-buddy", "Bash", "");
+        claude_event("a1", "SessionStart", "st-cousin", "", "");
+        claude_event("a1", "PreToolUse", "st-cousin", "Bash", "");
         if (!strcmp(c, "waiting")) {
-            claude_event("a1", "Notification", "esp32-desk-buddy", "", "permission_prompt");
+            claude_event("a1", "Notification", "st-cousin", "", "permission_prompt");
         } else if (!strcmp(c, "done")) {
-            claude_event("a1", "Stop", "esp32-desk-buddy", "", "");
+            claude_event("a1", "Stop", "st-cousin", "", "");
         }
         if (getenv("SIM_CLAUDE2")) {
             claude_event("b2", "UserPromptSubmit", "stelingo", "", "");

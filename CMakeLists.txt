@@ -1,4 +1,4 @@
 cmake_minimum_required(VERSION 3.16)
-set(PROJECT_VER "0.11.1")
+set(PROJECT_VER "0.11.2")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(esp32_desk_buddy)
+project(st_cousin)
