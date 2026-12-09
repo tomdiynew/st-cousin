@@ -8,7 +8,6 @@
 #include "gfx.h"
 #include "screen.h"
 #include "song.h"
-#include "speaker.h"
 #include "ui.h"
 
 static const char* TAG = "modes";
@@ -61,12 +60,11 @@ static void    xmas_render(int64_t now, uint16_t* strip, int y0, int y1)
 
 #define PH(n)                                                                                                     \
     static void ph_render_##n(int64_t now, uint16_t* s, int y0, int y1) { placeholder(n, now, s, y0, y1); }
+PH(1)
 PH(2)
-PH(3)
 
 const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay},
-    [MODE_SPEAKER] = {"speaker", "BT Speaker", UI_RGB(40, 110, 230), speaker_start, speaker_render, speaker_long},
-    [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_2, ph_long},
-    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_3, ph_long},
+    [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), NULL, ph_render_1, ph_long},
+    [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, ph_render_2, ph_long},
 };

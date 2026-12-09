@@ -12,8 +12,6 @@ typedef struct {
     uint8_t xmas_vol;      // 0..100 %, live
     uint8_t xmas_loop;     // 1 = repeat the song, 0 = once (long press / web page: play again)
     uint8_t xmas_gap;      // seconds of silence between repeats
-    char    bt_name[32];   // Bluetooth name, used the next time the speaker mode starts
-    uint8_t bt_vol;        // 0..127 (AVRCP), also changed by the phone's volume slider
 } settings_t;
 
 extern settings_t g_set;

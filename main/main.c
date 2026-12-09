@@ -29,7 +29,6 @@
 #include "gfx.h"
 #include "lcd.h"
 #include "modes.h"
-#include "esp_bt.h"
 #include "net.h"
 #include "settings.h"
 #include "screen.h"
@@ -184,9 +183,6 @@ void app_main(void)
         s_mode = MODE_XMAS;  // power-on: the menu opens first, nothing plays until a mode is opened
         s_menu = MODE_XMAS;
     }
-    if (s_mode != MODE_SPEAKER) {
-        esp_bt_controller_mem_release(ESP_BT_MODE_BTDM);  // give the Bluetooth RAM to the heap (until the next restart)
-    }
     ESP_LOGI(TAG, "mode %d %s (reset reason %d)", s_mode + 1, g_modes[s_mode].name, esp_reset_reason());
 
     gpio_reset_pin(BOARD_AMP_SD);  // amplifier off until a mode plays something (no hiss in the menu)
@@ -216,11 +212,7 @@ void app_main(void)
     button_init();
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());
-    if (s_mode == MODE_SPEAKER) {
-        net_confirm_firmware();  // no Wi-Fi next to the audio stream: a new firmware counts as good once it got here
-    } else {
-        net_start(s_mode);  // Wi-Fi + update API (tools/push.sh)
-    }
+    net_start(s_mode);  // Wi-Fi + update API + settings page
     ESP_LOGI(TAG, "network started, free heap %u", (unsigned)esp_get_free_heap_size());
 
     int64_t fps_t = now_ms();

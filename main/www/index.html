@@ -51,7 +51,6 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <header><span id="dot"></span><h1>桌面小伙伴</h1><span id="now" class="hint"></span></header>
 <nav id="tabs">
   <button data-t="xmas" class="sel">🎄 圣诞</button>
-  <button data-t="bt">🔊 蓝牙音箱</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 日历</button>
   <button data-t="sys">⚙️ 系统</button>
@@ -73,36 +72,22 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button class="btn gray" data-go="0">切换到圣诞模式</button>
 </section>
 
-<section id="bt">
-  <div class="card"><h2>蓝牙</h2>
-    <div class="row"><label>蓝牙名称</label><input type="text" id="bt_name" maxlength="30"></div>
-    <div class="row"><label>音量</label><span class="val" id="bt_vol_v"></span></div>
-    <input type="range" id="bt_vol" min="0" max="127">
-    <p class="hint">手机连上以后，手机的音量键也会改这个音量。名称下次进入蓝牙模式时生效（已配对的手机可能要「忽略此设备」后重新配对才显示新名字）。</p>
-  </div>
-  <div class="card"><h2>注意</h2>
-    <p class="hint" style="margin:0">蓝牙模式下 Wi-Fi 是关的，这个页面会连不上。想回来：拔电再插（开机回到菜单），或在板子上短按打开菜单选别的模式。</p>
-  </div>
-  <button class="btn" data-go="1">切换到蓝牙音箱模式</button>
-</section>
-
 <section id="claude">
   <div class="card"><h2>Claude 状态</h2><p class="hint" style="margin:0">还没做（计划：电脑上的 Claude Code 通过低功耗蓝牙把状态发给板子，屏幕显示表情）。</p></div>
-  <button class="btn gray" data-go="2">切换到 Claude 模式</button>
+  <button class="btn gray" data-go="1">切换到 Claude 模式</button>
 </section>
 
 <section id="cal">
   <div class="card"><h2>日历</h2><p class="hint" style="margin:0">还没做（计划：日期、农历、天气）。</p></div>
-  <button class="btn gray" data-go="3">切换到日历模式</button>
+  <button class="btn gray" data-go="2">切换到日历模式</button>
 </section>
 
 <section id="sys">
   <div class="card"><h2>开机进入</h2>
-    <select id="boot" style="width:100%"><option value="-1">主菜单（不放歌）</option><option value="0">圣诞</option><option value="1">蓝牙音箱</option><option value="2">Claude</option><option value="3">日历</option></select>
-    <p class="hint">注意：选「蓝牙音箱」后开机 Wi-Fi 是关的，要改回来得先在板子上换模式。</p>
+    <select id="boot" style="width:100%"><option value="-1">主菜单（不放歌）</option><option value="0">圣诞</option><option value="1">Claude</option><option value="2">日历</option></select>
   </div>
   <div class="card"><h2>切换模式（板子会重启约 2 秒）</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 圣诞</button><button data-go="1">🔊 蓝牙音箱</button><button data-go="2">🤖 Claude</button><button data-go="3">📅 日历</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 圣诞</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 日历</button></div>
   </div>
   <div class="card"><h2>状态</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">重启板子</button>
@@ -112,7 +97,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['圣诞','蓝牙音箱','Claude','日历'];
+const MODES=['圣诞','Claude','日历'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -126,8 +111,6 @@ function show(s){
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;
-  if(document.activeElement!==$('bt_name'))$('bt_name').value=s.bt_name;
-  $('bt_vol').value=s.bt_vol;$('bt_vol_v').textContent=Math.round(s.bt_vol*100/127)+'%';
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('now',+b.dataset.go==s.mode));
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
   $('info').innerHTML=[['固件','v'+s.version],['IP',s.ip],['运行',h+' 小时 '+m+' 分'],['空闲内存',Math.round(s.free_heap/1024)+' KB']]
@@ -146,15 +129,11 @@ $('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
 $('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
 $('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
 $('boot').onchange=e=>save({boot:e.target.value});
-$('bt_name').onchange=e=>{const v=e.target.value.trim();if(v)save({bt_name:v})};
-$('bt_vol').oninput=e=>$('bt_vol_v').textContent=Math.round(e.target.value*100/127)+'%';
-$('bt_vol').onchange=e=>save({bt_vol:e.target.value});
 $('replay').onclick=()=>S.mode==0?act('do=replay','再放一遍'):toast('先切换到圣诞模式');
 $('restart').onclick=()=>{if(confirm('重启板子？'))act('do=restart','正在重启…')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const m=+b.dataset.go;
   if(m==S.mode){toast('已经是'+MODES[m]);return}
-  if(m==1&&!confirm('蓝牙模式下 Wi-Fi 关闭，这个页面会断开。继续？'))return;
   act('do=mode&m='+m,'正在切换到'+MODES[m]+'…');setTimeout(load,6000)});
 load();setInterval(load,10000);
 </script>

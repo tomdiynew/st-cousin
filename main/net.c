@@ -239,53 +239,21 @@ static esp_err_t page_get(httpd_req_t* req)
     return httpd_resp_send(req, index_html_start, index_html_end - index_html_start);
 }
 
-static void json_str(char* out, size_t n, const char* s)  // minimal JSON string escaping
-{
-    size_t o = 0;
-    for (; *s && o + 3 < n; s++) {
-        if (*s == '"' || *s == '\\') {
-            out[o++] = '\\';
-        }
-        out[o++] = (unsigned char)*s < 32 ? ' ' : *s;
-    }
-    out[o] = 0;
-}
-
 static esp_err_t settings_get(httpd_req_t* req)
 {
     const esp_app_desc_t* app = esp_app_get_description();
-    char                  name[70], m[512];
-    json_str(name, sizeof name, g_set.bt_name);
+    char                  m[512];
     snprintf(m, sizeof m,
-             "{\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"bt_name\":\"%s\",\"bt_vol\":%d,"
+             "{\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
-             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, name,
-             g_set.bt_vol, s_mode, app->version, app->date, app->time, GIT_COMMIT, s_ip,
+             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, s_mode, app->version, app->date, app->time, GIT_COMMIT, s_ip,
              (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
 }
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-
-/* URL-decode in place ("+" = space, %XX) */
-static void url_decode(char* s)
-{
-    char* o = s;
-    for (; *s; s++) {
-        if (*s == '+') {
-            *o++ = ' ';
-        } else if (*s == '%' && s[1] && s[2]) {
-            char hex[3] = {s[1], s[2], 0};
-            *o++        = (char)strtol(hex, NULL, 16);
-            s += 2;
-        } else {
-            *o++ = *s;
-        }
-    }
-    *o = 0;
-}
 
 /* POST /api/settings, body "key=value&..." (any subset of the GET fields), saved to NVS at once */
 static esp_err_t settings_post(httpd_req_t* req)
@@ -315,19 +283,9 @@ static esp_err_t settings_post(httpd_req_t* req)
     if (httpd_query_key_value(body, "xmas_gap", v, sizeof v) == ESP_OK) {
         g_set.xmas_gap = (uint8_t)clampi(atoi(v), 0, 60);
     }
-    if (httpd_query_key_value(body, "bt_vol", v, sizeof v) == ESP_OK) {
-        g_set.bt_vol = (uint8_t)clampi(atoi(v), 0, 127);
-    }
-    if (httpd_query_key_value(body, "bt_name", v, sizeof v) == ESP_OK) {
-        url_decode(v);
-        if (v[0]) {
-            v[sizeof g_set.bt_name - 1] = 0;
-            memcpy(g_set.bt_name, v, sizeof g_set.bt_name);
-        }
-    }
     const esp_err_t err = settings_save();
-    ESP_LOGI(TAG, "settings saved: boot %d, xmas vol %d loop %d gap %d, bt \"%s\" vol %d", g_set.boot, g_set.xmas_vol,
-             g_set.xmas_loop, g_set.xmas_gap, g_set.bt_name, g_set.bt_vol);
+    ESP_LOGI(TAG, "settings saved: boot %d, xmas vol %d loop %d gap %d", g_set.boot, g_set.xmas_vol,
+             g_set.xmas_loop, g_set.xmas_gap);
     if (err != ESP_OK) {
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, esp_err_to_name(err));
     }
@@ -383,15 +341,6 @@ static void verify_task(void* arg)
     ESP_LOGE(TAG, "new firmware never got online: rolling back");
     esp_ota_mark_app_invalid_rollback_and_reboot();
     vTaskDelete(NULL);
-}
-
-void net_confirm_firmware(void)
-{
-    esp_ota_img_states_t st;
-    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {
-        esp_ota_mark_app_valid_cancel_rollback();
-        ESP_LOGI(TAG, "new firmware confirmed (offline mode)");
-    }
 }
 
 void net_start(int mode)
