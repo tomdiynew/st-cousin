@@ -59,6 +59,23 @@ body{margin:0;background:light-dark(#fbfaf8,#101217);color:light-dark(#16181d,#e
  <div class="figwrap"><svg class="wfig" id="w-fig" role="img" aria-label="ESP32 开发板俯视图与各零件接线"></svg></div>
  <p class="hint">手机上可左右滑动看全图。针脚旁的彩色标签写「接到哪」，零件那头写 ESP32 针脚号。</p>
 </div>
+<div class="wband" style="padding-top:0"><h3 class="wh">屏幕从 C3 板挪到 ESP32</h3>
+ <p class="wsub">屏幕现在接在 esp32-c3-eyes 的 C3 SuperMini 上。按转接板上的丝印一根根挪：拔下 C3 那头，插到右边这列 ESP32 针脚。屏幕本身和转接板都不用动。</p>
+ <div class="wcard" style="max-width:860px"><table>
+  <tr><th>屏幕丝印</th><th>FPC 脚</th><th>原来接 C3</th><th>改接 ESP32</th><th>说明</th></tr>
+  <tr><td class="g">GND</td><td>2, 21</td><td>GND</td><td class="g">GND</td><td>任意一个 GND 脚</td></tr>
+  <tr><td class="g">VCC</td><td>8, 15, 16</td><td>3V3</td><td class="g">3V3</td><td><b>只能 3.3V</b>，接 5V 会烧屏</td></tr>
+  <tr><td class="g">SCL</td><td>5</td><td>GPIO6</td><td class="g">GPIO18</td><td>SPI 时钟</td></tr>
+  <tr><td class="g">SDA</td><td>7</td><td>GPIO7</td><td class="g">GPIO23</td><td>SPI 数据</td></tr>
+  <tr><td class="g">RES</td><td>1</td><td>GPIO4</td><td class="g">GPIO17</td><td>复位</td></tr>
+  <tr><td class="g">DC</td><td>24</td><td>GPIO5</td><td class="g">GPIO16</td><td>数据/命令</td></tr>
+  <tr><td class="g">CS</td><td>4</td><td>GPIO10</td><td class="g">GPIO5</td><td>片选</td></tr>
+  <tr><td class="g">BL</td><td>—</td><td>GPIO3</td><td class="g">GPIO4</td><td>背光 MOSFET 栅极，高电平亮。没有背光管就空着，背光常亮</td></tr>
+  <tr><td class="g">TP_SCL / TP_SDA</td><td>20 / 19</td><td>GPIO1 / GPIO0</td><td class="g">不接</td><td>触摸，st-cousin 不用</td></tr>
+  <tr><td class="g">TP_INT / TP_RST</td><td>17 / 18</td><td>GPIO20 / GPIO21</td><td class="g">不接</td><td><b>别插到 GPIO21</b>，那是 OK 键</td></tr>
+ </table></div>
+ <p class="hint">C3 和 ESP32 的 GPIO 号不一样，按「改接 ESP32」这列找针脚，别按原来的号。接好后上电，开机画面出来就对了；白屏或黑屏先查 VCC/GND，再查 SCL/SDA/CS。</p>
+</div>
 <div class="wband" style="padding-top:0"><h3 class="wh">逐根接线清单</h3><p class="wsub">接一根勾一根（勾选只保存在这个浏览器里）。</p><div class="wgrid" id="w-cards"></div></div>
 <div class="wband" style="padding-top:0"><h3 class="wh">注意</h3><ul class="warn">
  <li><b>电源</b>：5 V 充电器（至少 3 A）→ USB-C 电源座 → 船型开关 → 5 V 母线，母线接 ESP32 的 5V/VIN、功放 Vin、灯带 5V。<b>插电脑刷机时把船型开关关掉</b>，免得电脑 USB 和外接电源两路 5V 顶在一起。</li>
