@@ -31,10 +31,11 @@
 /* Optional external key (6x6 tact switch to GND), same function as BOOT; -1 if not fitted */
 #define BOARD_BTN2             GPIO_NUM_21
 
-/* Front panel keys (6x6 tact switches to GND, internal pull-ups; unwired pins just read "up"). OK = BOARD_BTN2. */
-#define BOARD_BTN_LEFT         GPIO_NUM_19
+/* Front panel keys (6x6 tact switches to GND, internal pull-ups; unwired pins just read "up"). OK = BOARD_BTN2.
+ * No strapping pins: left header 32/25, right header 21/19 (GND pin between 21 and 19 on the 38-pin board). */
+#define BOARD_BTN_LEFT         GPIO_NUM_32
 #define BOARD_BTN_RIGHT        GPIO_NUM_25
-#define BOARD_BTN_BACK         GPIO_NUM_15  // strapping pin (boot log), harmless unless held at reset
+#define BOARD_BTN_BACK         GPIO_NUM_19
 
 #define BOARD_LED        GPIO_NUM_2
 

@@ -67,7 +67,6 @@ def front():
     cx = (p0 + p1) / 2
     s.append(f'<rect x="{cx-12.4}" y="{TOP-ph+14}" width="24.8" height="28.9" fill="#2a63d6"/>'
              f'<text x="{cx}" y="{TOP-ph+30}" class="tiny" text-anchor="middle" fill="#fff">20:41</text>')
-    s.append(f'<circle cx="{cx}" cy="{TOP-ph+2.6}" r="1" fill="#15171c"/>')  # mic hole
     # mascot (inspired by the Claude spark; personal desk toy)
     mx, my = 34, TOP - 36
     s.append(f'<rect x="{mx-9}" y="{my+16}" width="7" height="{TOP-my-17}" rx="3.5" fill="{ORANGE}"/>'
@@ -78,12 +77,10 @@ def front():
     s.append(f'<polygon points="{star(mx, my, 25, 15)}" fill="{ORANGE}" stroke="{ORANGE}" stroke-width="3" stroke-linejoin="round"/>')
     s.append(f'<circle cx="{mx-5}" cy="{my-4}" r="2" fill="#2b1b14"/><circle cx="{mx+5}" cy="{my-4}" r="2" fill="#2b1b14"/>'
              f'<path d="M{mx-4},{my+1} q4,3.5 8,0" stroke="#2b1b14" stroke-width="1.1" fill="none" stroke-linecap="round"/>')
-    s.append(f'<circle cx="{mx}" cy="{my+9}" r="5" fill="{CREAM}" stroke="#b85a3d" stroke-width=".6"/>')
     # labels
     s.append(f'<line x1="{mx-5}" y1="{my+9}" x2="-3" y2="{my+11}" class="ld"/>'
-             f'<text x="-4" y="{my+9}" class="lb" text-anchor="end">玩偶肚子</text>'
-             f'<text x="-4" y="{my+14}" class="lb" text-anchor="end">= 按键</text>')
-    s.append(lab(cx, TOP - ph + 2.6, cx + 22, TOP - ph - 6, "麦克风孔（预留）"))
+             f'<text x="-4" y="{my+9}" class="lb" text-anchor="end">Claude 玩偶</text>'
+             f'<text x="-4" y="{my+14}" class="lb" text-anchor="end">（摆件）</text>')
     s.append(lab(95, TOP + 28, 62, TOP + 64, "喇叭 50×50 在格栅后", "end"))
     s.append(lab(186, TOP + 18, 205, TOP + 2, "4 个船型开关"))
     s.append(lab(180, TOP + 43, 205, TOP + 52, "4 个按键：◀ OK ▶ 返回"))
@@ -109,7 +106,6 @@ def top():
     s.append(box(90, 1, 14, 8, "USB-C 5V", "#d8d8d8", "#777"))
     s.append(f'<rect x="{POD[0]}" y="26" width="{POD[1]-POD[0]}" height="24" rx="4" class="dash"/>'
              f'<text x="100" y="31" class="tiny" text-anchor="middle">屏幕座（在顶面上，后仰 10°）</text>'
-             f'<circle cx="100" cy="38" r="2" class="dash"/><text x="104" y="39.3" class="tiny">麦克风（预留）</text>'
              f'<rect x="95" y="44" width="10" height="4" fill="#9aa3b5"/><text x="107" y="47.3" class="tiny">走线孔</text>')
     s.append(f'<rect x="14" y="62" width="40" height="18" rx="9" class="dash"/><text x="34" y="73" class="tiny" text-anchor="middle">玩偶站位</text>')
     s.append(f'<path d="M1.5,14 V83.5 H198.5 V14" fill="none" stroke="{ORANGE}" stroke-width="1.4" stroke-dasharray="2 1.4"/>')
@@ -142,20 +138,19 @@ TEXT = """
 <div class="grid3">
 <div class="card"><h3>布局思路</h3>
 <p>一个长条底座（200 × 85 × 56 mm），上面从左到右三样东西：</p>
-<ul><li><b>左：Claude 玩偶</b>，站在底座顶面上，约 48 × 75 mm，橙色。它的肚子就是大按键：闹钟响时拍它一下就停，平时当快捷键。</li>
-<li><b>中：屏幕座</b>，正好在整机中线上，56 × 64 mm，往后仰 10°，看起来更舒服。顶上开一个小孔给麦克风（先预留）。</li>
+<ul><li><b>左：Claude 玩偶</b>，站在底座顶面上，约 48 × 75 mm，橙色。纯摆件，不带按键。</li>
+<li><b>中：屏幕座</b>，正好在整机中线上，56 × 64 mm，往后仰 10°，看起来更舒服。</li>
 <li><b>右：笔筒</b>，56 × 56 mm、离桌面 100 mm 高，下半截沉进底座，可以拔出来洗。</li></ul>
 <p>底座正面和参考图一样：左边一大块喇叭格栅（喇叭在屏幕正下方），右边一块浅色控制面板，放开关和按键。你写了两次「左边」，我理解为笔筒在右边。</p></div>
 
-<div class="card"><h3>按键：前面板 4 个 + 玩偶 1 个（另有背面复位键）</h3>
+<div class="card"><h3>按键：前面板 4 个（另有背面复位键）</h3>
 <table><tr><th>按键</th><th>引脚</th><th>作用</th></tr>
-<tr><td>◀</td><td class="g">GPIO19</td><td>上一个（菜单、日历、待办翻页）</td></tr>
+<tr><td>◀</td><td class="g">GPIO32</td><td>上一个（菜单、日历、待办翻页）</td></tr>
 <tr><td>OK（红色）</td><td class="g">GPIO21</td><td>确认：短按打开菜单 / 打开选中的模式，长按是模式自己的功能</td></tr>
 <tr><td>▶</td><td class="g">GPIO25</td><td>下一个</td></tr>
-<tr><td>↩ 返回</td><td class="g">GPIO15</td><td>菜单里关菜单；模式里回首页（日历今天、待办第 1 页）</td></tr>
-<tr><td>玩偶肚子</td><td class="g">GPIO34</td><td>停闹钟 / 贪睡，Claude 模式里看下一个会话。34 是只输入脚，要加 10 kΩ 上拉到 3.3V</td></tr>
+<tr><td>↩ 返回</td><td class="g">GPIO19</td><td>菜单里关菜单；模式里回首页（日历今天、待办第 1 页）</td></tr>
 <tr><td>复位（背面小孔）</td><td class="g">EN</td><td>拿牙签按，死机时用</td></tr></table>
-<p>前面板 4 个键固件已支持（v0.14：第一次按 ◀ ▶ 返回 就自动切到四键用法）。GPIO15 是启动配置脚，只要别在上电那一刻按住就没事。GPIO14 / 32 / 35 留给麦克风，所以按键就这 5 个。</p></div>
+<p>前面板 4 个键固件已支持（v0.14：第一次按 ◀ ▶ 返回 就自动切到四键用法）。4 个键都不用启动配置脚，上电时按着也没事。每个键一脚接 GPIO、一脚接 GND，4 个键的 GND 串成一根线回到板子，不用电阻（芯片内部上拉）。闹钟响时按任意键停，长按 OK 贪睡。</p></div>
 
 <div class="card"><h3>4 个开关怎么接</h3>
 <ul><li><b>总电源</b>：USB-C 5V → 开关 → 5V 母线（ESP32 的 5V 脚、功放、灯带）。</li>
@@ -168,12 +163,6 @@ TEXT = """
 <p>你的灯带是 144 颗/米（每颗 6.9 mm）。做底座下面的一圈「桌面氛围光」，前面加两侧呈 U 形，后面不放（贴墙看不到）：</p>
 <table><tr><td>前边 192 mm</td><td>27 颗</td></tr><tr><td>左、右两侧各 70 mm</td><td>各 10 颗</td></tr><tr><td><b>合计</b></td><td><b>47 颗 ≈ 33 cm</b></td></tr></table>
 <p>灯珠朝下，装在底面一条 10 mm 宽的槽里，光打到桌面上，看不到一颗颗的灯点。47 颗全白最亮约 2.8 A，固件里把总电流封顶 1.2 A（够亮了），配 5V 3A 电源。剩下约 67 cm 留着备用。简化版：只做前边，27 颗 ≈ 19 cm。</p></div>
-
-<div class="card"><h3>麦克风：先预留，做「按住说话」</h3>
-<p><b>用法</b>：按住玩偶肚子说话，屏幕上实时出现你说的字，一边说一边变；松手就定稿。闹钟响时按它还是停闹钟。</p>
-<p><b>怎么做</b>：ESP32 没有 PSRAM，自己跑不了语音识别，所以按住时把 16 kHz 声音通过 Wi-Fi 实时传给 mini1 上的一个小服务。服务用本地流式识别（sherpa-onnx 中英双语流式模型，免费、离线），每 0.2–0.5 秒把识别到的文字发回板子显示。不花钱，声音不出家门。</p>
-<p><b>要先决定</b>：屏幕现在只有英文字体。说英文马上能显示；要显示中文，需要加一套 16 px 中文点阵字库（约 200 KB，常用 6763 字），可以放进一个数据分区。这得用 USB 改一次分区表，或者把说明书挪地方。</p>
-<p><b>安装</b>：INMP441 模块（约 14 × 14 mm）贴在屏幕座顶部的 2 mm 小孔后面，中间垫一圈软胶。它离喇叭有 6 cm 以上，而且不在同一个腔体里，回声小。引脚留好：SCK <span class="g">GPIO14</span>、WS <span class="g">GPIO32</span>、SD <span class="g">GPIO35</span>。不装的时候孔用一个小塞子堵上，或者先不开孔，打印时只留出位置。</p></div>
 
 <div class="card"><h3>打印件（7 个）</h3>
 <ul><li>底座下壳（带 M3 热熔螺母）+ 顶盖：浅灰（参考图那种灰色带黑点的 PLA）</li>
