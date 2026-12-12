@@ -195,7 +195,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </ul></div>
 </section>
 
-<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-12 03:42 · a8642e3</footer>
+<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-12 20:20 · d08de81</footer>
 
 <script>
 {
@@ -206,16 +206,18 @@ const LAY={
  30:{left:['EN','36','39','34','35','32','33','25','26','27','14','12','13','GND','VIN'],
      right:['23','22','TX','RX','21','19','18','5','17','16','4','2','15','GND','3V3'],v5:'VIN'}
 };
-const GROUP={lcd:{n:'屏幕',c:'var(--lcd)'},amp:{n:'功放',c:'var(--amp)'},nav:{n:'按键 ◀ ▶',c:'var(--btn)'},led:{n:'灯带',c:'var(--led)'},
- btn:{n:'按键 OK 返回',c:'var(--btn)'},v33:{n:'3.3V',c:'var(--v33)'},v5:{n:'5V',c:'var(--v5)'},gnd:{n:'GND',c:'var(--gnd)'}};
-const SHORT={lcd:'屏',amp:'功放',nav:'键',led:'灯带',btn:'键'};
+const GROUP={lcd:{n:'屏幕',c:'var(--lcd)'},amp:{n:'功放',c:'var(--amp)'},btn:{n:'按键 ×4',c:'var(--btn)'},led:{n:'灯带',c:'var(--led)'},
+ v33:{n:'3.3V',c:'var(--v33)'},v5:{n:'5V',c:'var(--v5)'},gnd:{n:'GND',c:'var(--gnd)'}};
+const SHORT={lcd:'屏',amp:'功放',led:'灯带',btn:'键'};
 /* part pins in their real order: [label, target, wire group]; target = board pin, '@P+' / '@PG' = power box, null = not connected */
 const PARTS=[
- {id:'nav',side:'L',title:'按键 ◀ ▶',pins:[['◀','32','btn'],['▶','25','btn'],['GND','GND','gnd']]},
+ {id:'kl',g:'btn',side:'L',title:'按键 1：◀',pins:[['脚 1','32','btn'],['脚 2','GND','gnd']]},
+ {id:'kr',g:'btn',side:'L',title:'按键 2：▶',pins:[['脚 1','25','btn'],['脚 2','GND','gnd']]},
  {id:'amp',side:'L',title:'MAX98357A 功放',pins:[['LRC','27','amp'],['BCLK','26','amp'],['DIN','33','amp'],['GAIN',null,'amp'],['SD','13','amp'],['GND','GND','gnd'],['Vin','5V','v5']]},
  {id:'lcd',side:'R',title:'1.5" 屏 240×280',pins:[['GND','GND','gnd'],['VCC','3V3','v33'],['SCL','18','lcd'],['SDA','23','lcd'],['RES','17','lcd'],['DC','16','lcd'],['CS','5','lcd'],['BL','4','lcd']]},
  {id:'led',side:'R',title:'WS2812B 灯带',pins:[['DIN','22','led'],['5V','@P+','v5'],['GND','@PG','gnd']]},
- {id:'btn',side:'R',title:'按键 OK 返回',pins:[['OK','21','btn'],['返回','19','btn'],['GND','GND@19','gnd']]}
+ {id:'ko',g:'btn',side:'R',title:'按键 3：OK',pins:[['脚 1','21','btn'],['脚 2','GND@19','gnd']]},
+ {id:'kb',g:'btn',side:'R',title:'按键 4：返回',pins:[['脚 1','19','btn'],['脚 2','GND@19','gnd']]}
 ];
 const NOTE={'0':'板载 BOOT 键','2':'板载 LED','TX':'串口日志','RX':'串口日志'};
 const VW=1240,P=31,BX0=486,BX1=754,TOP=60,PPITCH=27,PW=170;
@@ -233,8 +235,8 @@ function findPin(k,side){const L=LAY[lay];
 function draw(){
  svg.innerHTML='';
  const L=LAY[lay],n=L.left.length,py=i=>TOP+70+i*P,bBot=py(n-1)+80;
- const partTop={nav:TOP+10,amp:TOP+(lay===38?300:250),lcd:TOP+130,led:TOP+455,btn:TOP+620};
- const PY=Math.max(bBot,TOP+740)+70,VH=PY+150;
+ const partTop={kl:TOP+10,kr:TOP+140,amp:TOP+(lay===38?300:250),lcd:TOP+130,led:TOP+455,ko:TOP+620,kb:TOP+750};
+ const PY=Math.max(bBot,TOP+870)+70,VH=PY+150;
  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
  const defs=el('defs',{});const f=el('filter',{id:'w-sh',x:'-10%',y:'-10%',width:'120%',height:'130%'},defs);el('feDropShadow',{dx:0,dy:4,stdDeviation:5,'flood-opacity':.22},f);
  /* board */
@@ -274,7 +276,7 @@ function draw(){
  const anchors={};
  for(const p of PARTS){
   const left=p.side==='L',x=left?60:VW-60-PW,y0=partTop[p.id],h=p.pins.length*PPITCH+56;
-  const pg=el('g',{class:'part','data-g':p.id}),col=GROUP[p.id].c;
+  const G=p.g||p.id,pg=el('g',{class:'part','data-g':G}),col=GROUP[G].c;
   if(p.id==='lcd'){
    el('rect',{x:x+20,y:y0-120,width:150,height:110,rx:16,fill:'#0f1115'},pg);
    el('rect',{x:x+28,y:y0-112,width:134,height:94,rx:10,fill:'#18305c'},pg);
@@ -284,14 +286,14 @@ function draw(){
    el('rect',{x:cx-12,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);el('rect',{x:cx+9,y:cy-5,width:3,height:6,fill:'#0f1115'},pg);
    el('rect',{x:x+80,y:y0-12,width:30,height:14,fill:'#c98a2a'},pg);
   }
-    const fill={amp:'#5a2a8a',nav:'#17282c',led:'#2a1c24',btn:'#17282c'}[p.id]||'#1f2733';
+    const fill={amp:'#5a2a8a',led:'#2a1c24',btn:'#17282c'}[G]||'#1f2733';
   el('rect',{x,y:y0,width:PW,height:h,rx:12,fill,stroke:col,'stroke-width':2},pg);
   txt(p.title,{x:x+PW/2,y:y0+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pg);
   if(p.id==='led'){ /* a few pixels of strip */
    const sx=x+PW-62,sy=y0+36;el('rect',{x:sx,y:sy,width:50,height:h-44,rx:6,fill:'#111'},pg);
    ['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0'].forEach((c2,i)=>{el('rect',{x:sx+15,y:sy+6+i*22,width:20,height:16,rx:2,fill:'#eee'},pg);el('circle',{cx:sx+25,cy:sy+14+i*22,r:4.5,fill:c2},pg)});
   }
-  if(p.id==='btn'||p.id==='nav'){el('rect',{x:x+PW-54,y:y0+38,width:34,height:34,rx:4,fill:'#2b2f36'},pg);el('circle',{cx:x+PW-37,cy:y0+55,r:10,fill:'#111'},pg)}
+  if(G==='btn'){const bx=left?x+20:x+PW-54;el('rect',{x:bx,y:y0+38,width:34,height:34,rx:4,fill:'#2b2f36'},pg);el('circle',{cx:bx+17,cy:y0+55,r:10,fill:'#111'},pg)}
   p.pins.forEach(([lab,k],j)=>{
    const yy=y0+46+j*PPITCH,px=left?x+PW:x;
    el('circle',{cx:px,cy:yy,r:5,fill:'#f2d27a',stroke:'#7a6420'},pg);
@@ -333,7 +335,7 @@ function draw(){
  const label=(s,x,y,anchor,col,gid)=>labLayer.push(()=>txt(s,{x,y,'text-anchor':anchor,'font-size':11,'font-weight':700,fill:col,class:'lab','data-g':gid,'paint-order':'stroke',stroke:'var(--w-card)','stroke-width':3}));
  for(const p of PARTS){p.pins.forEach(([lab,k,grp],j)=>{
   if(!k)return;
-  const col=GROUP[grp].c,a=anchors[p.id+j],gid=p.id;
+  const col=GROUP[grp].c,a=anchors[p.id+j],gid=p.g||p.id;
   if(k[0]==='@'){ /* straight to the power box, down the channel left of the right-hand parts */
    const b=anchors[k==='@P+'?'P+':'PG'],cx=VW-60-PW-(k==='@P+'?40:26);
    el('path',{d:`M${a.x} ${a.y} H${cx} V${PY-30+(k==='@P+'?0:12)} H${b.x} V${b.y}`,class:'w','data-g':gid,stroke:col});
@@ -348,7 +350,7 @@ function draw(){
    d=`M${pinX} ${y} H${ox} V${yy} H${ex} C ${(ex+a.x)/2} ${yy}, ${(ex+a.x)/2} ${a.y}, ${a.x} ${a.y}`}
   el('path',{d,class:'w','data-g':gid,stroke:col});
   const pw=grp==='gnd'||grp==='v33'||grp==='v5';
-  addTag(f.s+f.i,left,y,grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 母线':`${SHORT[p.id]} ${lab}${p.id==='led'?' 330Ω':''}`,col,pw?'pwr':gid);
+  addTag(f.s+f.i,left,y,grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 母线':`${p.g==='btn'?p.title.split('：')[1]+' 键':SHORT[p.id]+' '+lab}${p.id==='led'?' 330Ω':''}`,col,pw?'pwr':gid);
   label(/^\d+$/.test(pinKey(k))?'GPIO'+k:pinKey(k),p.side==='L'?a.x+10:a.x-10,a.y-5,p.side==='L'?'start':'end',col,gid);
  })}
  /* power box -> board 5V and GND (left side), up a channel left of the tags */
@@ -367,13 +369,13 @@ function applyFocus(){
  document.querySelectorAll('#w-legend button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===focus));
 }
 const lg=document.getElementById('w-legend');
-for(const g of ['lcd','amp','nav','led','btn','pwr']){
+for(const g of ['lcd','amp','led','btn','pwr']){
  const b=document.createElement('button');b.dataset.g=g;const c=g==='pwr'?'var(--v5)':GROUP[g].c;
  b.innerHTML=`<i style="background:${c}"></i>`;b.append(g==='pwr'?'电源':GROUP[g].n);
  b.onclick=()=>{focus=focus===g?null:g;applyFocus()};lg.appendChild(b)}
 for(const g of ['v33','v5','gnd']){const s=document.createElement('span');s.innerHTML=`<i style="background:${GROUP[g].c}"></i>`;s.append(GROUP[g].n);lg.appendChild(s)}
-const NOTES={amp:'Vin 接 5V 母线；喇叭接 ⊕ ⊖ 端子。',nav:'6×6 两脚按键，不分方向：一脚接 GPIO，一脚接 GND。两个键的 GND 可以串在一起。',lcd:'只能 3.3V。没有背光开关管就把 BL 空着。',
- led:'DIN 串 330 Ω 电阻，接箭头输入端；5V/GND 直接接电源母线，并 1000 µF 电容。先剪 30 颗左右。',btn:'OK 和板载 BOOT 键作用一样。两个键的 GND 可以串在一起，接 21 和 19 中间那个 GND 脚。'};
+const NOTES={amp:'Vin 接 5V 母线；喇叭接 ⊕ ⊖ 端子。',lcd:'只能 3.3V。没有背光开关管就把 BL 空着。',
+ led:'DIN 串 330 Ω 电阻，接箭头输入端；5V/GND 直接接电源母线，并 1000 µF 电容。先剪 30 颗左右。',btn:'6×6 两脚按键，不分方向：脚 1 接 GPIO，脚 2 接 GND。不用电阻。'};
 const PWR=[['USB-C 座 +5V（VBUS）','船型开关 一脚'],['船型开关 另一脚','5V 母线：ESP32 5V/VIN、功放 Vin、灯带 5V'],['USB-C 座 GND','GND 母线：ESP32 GND、灯带 GND'],['船型开关 第三脚（灯）','不接']];
 function row(tb,saved,id,a,b){const tr=document.createElement('tr');
  const td0=document.createElement('td');td0.className='c';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!saved[id];cb.setAttribute('aria-label',a);
@@ -391,7 +393,7 @@ function cards(){
  const box=document.getElementById('w-cards');box.innerHTML='';
  let saved={};try{saved=JSON.parse(localStorage.getItem('buddy-wiring')||'{}')}catch(e){}
  card(box,'电源 + 船型开关','var(--v5)','充电器至少 5V 3A。刷机插电脑时关掉开关。',PWR,saved,'pwr-');
- for(const p of PARTS)card(box,p.title,GROUP[p.id].c,NOTES[p.id],p.pins.map(([lab,k])=>{const key=k&&k[0]!=='@'?pinKey(k):k;
+ for(const p of PARTS)card(box,p.title,GROUP[p.g||p.id].c,NOTES[p.g||p.id],p.pins.map(([lab,k])=>{const key=k&&k[0]!=='@'?pinKey(k):k;
   return [lab,!k?'不接（悬空 = 9 dB）':k==='@P+'?'电源 5V 母线':k==='@PG'?'电源 GND 母线':/^\d+$/.test(key)?'GPIO'+key+(p.id==='led'?'（串 330 Ω）':''):key==='3V3'?'3V3（3.3V）':key==='GND'?'GND':key+'（5V 母线）']}),saved,p.id+'-');
 }
 function setLay(nn){lay=nn;document.getElementById('w-b38').setAttribute('aria-pressed',nn===38);document.getElementById('w-b30').setAttribute('aria-pressed',nn===30);
