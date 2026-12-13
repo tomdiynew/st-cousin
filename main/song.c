@@ -8,17 +8,21 @@
  */
 #include "song.h"
 
+#include <math.h>
+
 #include <string.h>
 
 #include "board.h"
 #include "audio_out.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "esp_partition.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mp3dec.h"
 #include "beeper.h"
 #include "settings.h"
+#include "lights.h"
 
 static const char* TAG = "song";
 
@@ -75,11 +79,16 @@ static void song_task(void* arg)
             }
             const int n   = fi.outputSamps / fi.nChans;  // samples per channel
             const int vol = g_set.xmas_vol > 100 ? 100 : g_set.xmas_vol;
+            int64_t   sq  = 0;
             for (int i = 0; i < n; i++) {
                 const int32_t v = fi.nChans == 2 ? ((int32_t)s_pcm[2 * i] + s_pcm[2 * i + 1]) / 2 : s_pcm[i];
-                s_pcm[i]        = (int16_t)(v * vol / 100);
+                sq += (int64_t)v * v;
+                s_pcm[i] = (int16_t)(v * vol / 100);
             }
             audio_out_write(s_pcm, n);
+            /* the write returns once the frame is queued: it is heard after the DMA buffer ahead of it */
+            lights_feed((int)sqrtf((float)(sq / (n ? n : 1))),
+                        esp_timer_get_time() + (int64_t)AUDIO_OUT_BUF_FRAMES * 1000000 / rate);
         }
         if (s_stopped) {
             memset(s_pcm, 0, sizeof s_pcm);

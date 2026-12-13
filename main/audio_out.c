@@ -43,7 +43,7 @@ esp_err_t audio_out_start(int rate)
 #if BOARD_AUDIO_I2S
     i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     cc.auto_clear        = true;  // underrun = silence, not a repeated buffer
-    cc.dma_desc_num      = 8;  // ~90 ms at 44.1 kHz: rides over Bluetooth packet gaps
+    cc.dma_desc_num      = 8;  // AUDIO_OUT_BUF_FRAMES = 8 x 480
     cc.dma_frame_num     = 480;
     esp_err_t err        = i2s_new_channel(&cc, &s_i2s, NULL);
     if (err != ESP_OK) {

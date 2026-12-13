@@ -34,6 +34,7 @@
 #include "logbuf.h"
 #include "menu.h"
 #include "song.h"
+#include "lights.h"
 #include "settings.h"
 #include "todo.h"
 #include "setup_screen.h"
@@ -276,6 +277,7 @@ void app_main(void)
     lcd_backlight(true);
     gpio_set_level(BOARD_LED, 0);
     button_init();
+    lights_init();
     button_set_fast(g_set.keys);
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());

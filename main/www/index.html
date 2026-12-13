@@ -85,6 +85,13 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Volume changes right away. With repeat off, the song stops after one play; tap "Play again" or long-press the button on the board.</p>
     <button class="btn" id="replay">▶ Play again</button>
   </div>
+  <div class="card"><h2>LED strip</h2>
+    <div class="row"><label>Lights dance to the song</label><label class="sw"><input type="checkbox" id="led_on"><span></span></label></div>
+    <div class="row"><label>Brightness</label><span class="val" id="led_bri_v"></span></div>
+    <input type="range" id="led_bri" min="5" max="100" step="5">
+    <div class="row"><label>Pixels on the strip</label><input type="number" id="led_n" min="1" max="150" style="width:5em"></div>
+    <p class="hint">The strip (GPIO22) flashes with the beat of the Christmas song and goes dark when the music stops. Brightness is capped so the strip never draws more than about 1.2 A.</p>
+  </div>
   <div class="card"><h2>Power on</h2>
     <div class="row"><label>Start Christmas at power on (plays the song)</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
     <p class="hint">Off = power on opens the menu, no music. Other modes: see System.</p>
@@ -206,6 +213,7 @@ function show(s){
   $('now').textContent='Now: '+(MODES[s.mode]||'?');
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
+  if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n}
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;$('keys').value=s.keys||0;
   if(s.city!==undefined){
     const tz=s.tz_off/3600;
@@ -229,6 +237,10 @@ $('xmas_vol').oninput=e=>$('xmas_vol_v').textContent=e.target.value+'%';
 $('xmas_vol').onchange=e=>save({xmas_vol:e.target.value});
 $('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
 $('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
+$('led_on').onchange=e=>save({led_on:e.target.checked?1:0});
+$('led_bri').oninput=e=>$('led_bri_v').textContent=e.target.value+'%';
+$('led_bri').onchange=e=>save({led_bri:e.target.value});
+$('led_n').onchange=e=>save({led_n:Math.max(1,Math.min(150,+e.target.value||1))});
 $('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
 $('boot').onchange=e=>save({boot:e.target.value});
 $('keys').onchange=e=>save({keys:e.target.value});

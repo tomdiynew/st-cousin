@@ -23,6 +23,9 @@ typedef struct {
     uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press
     uint8_t alarm_vol;     // 0..100 %
     uint8_t claude_snd;    // 1 = chime when Claude needs you / is done
+    uint8_t led_on;        // 1 = the LED strip follows the Christmas song
+    uint8_t led_n;         // pixels on the strip (1..150)
+    uint8_t led_bri;       // 0..100 %
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;
 

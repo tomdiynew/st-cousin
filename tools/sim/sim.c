@@ -396,3 +396,4 @@ void sim_alarm_hook(void)
     }
 }
 void logbuf_init(void) {}
+void lights_init(void) {}
