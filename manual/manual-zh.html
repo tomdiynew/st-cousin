@@ -67,6 +67,13 @@
 <li><b>Strip（灯带）</b>：亮度、电源（用来限电流：灯很亮时板子重启，就选低一档或换大电源）、灯珠数量（48）、接线测试（红 / 绿 / 蓝 / 白）。</li>
 </ul>
 <p>开机时会有一颗彩虹彗星从灯带一头跑到另一头。</p>
+<h3>在板子上调（菜单里的 💡 Lights 卡片）</h3>
+<figure class="shot"><img src="/m/lights.png" width="280" height="240" alt="屏幕上的灯光设置" loading="lazy"><figcaption>Lights 卡片：开关、灯效、亮度、什么时候亮、速度</figcaption></figure>
+<ul>
+<li><b>OK</b> = 下一行，<b>◀ ▶</b> = 改这一行的值，<b>返回</b> = 保存并回到菜单。只有一个键时：短按下一行，长按改值，双击结束。</li>
+<li>每改一下，灯带马上演示几秒。</li>
+<li><b>亮度</b>：10 % 到 100 %，每次 10 %。不管调多亮，灯带的电流都不会超过网页上按电源选的<b>安全上限</b>（默认 0.5 A）。底下一行写着这个上限；如果灯带正被它压暗，会用橙色写出实际只亮到多少（例如 "held at 22 %"）。</li>
+</ul>
 </div>
 <div class="card"><h2>4 · 🤖 Claude 状态（Claude Status）</h2>
 <p>如果你在用 <b>Claude Code</b>（Anthropic 的终端编程助手），板子会用一张脸显示它正在做什么。你看板子就知道 Claude 什么时候需要你，不用一直盯着终端。</p>
@@ -139,6 +146,21 @@
 </ul>
 </div>
 
+<div class="card"><h2>🎮 游戏（Games）</h2>
+<figure class="shot"><img src="/m/games.png" width="280" height="240" alt="选游戏" loading="lazy"><figcaption>选游戏：◀ ▶ 选，OK 开始，返回 = 菜单。每个游戏下面是最高分（断电也记得）。</figcaption></figure>
+<p>四个小游戏，最好用前面板 4 个键玩。游戏里按<b>返回</b> = 暂停（再按 OK 继续，再按返回退出）；输了以后按 OK 再来一局。</p>
+<ul>
+<li><b>Snake 贪吃蛇</b>：◀ ▶ 向左 / 向右转（相对蛇头）。吃到苹果 +10 分，越长越快；撞墙或撞到自己就输。</li>
+<li><b>Bricks 打砖块</b>：按住 ◀ ▶ 移动挡板，OK 发球。打掉所有砖块进入下一关（球更快）；三条命。</li>
+<li><b>Blocks 方块</b>：◀ ▶ 左右移动（按住连续移动），<b>点一下 OK 旋转</b>，<b>按住 OK 加速下落</b>。消一行 100 分，一次消四行 800 分，乘以等级；每 10 行升一级。</li>
+<li><b>Jump 跳跃</b>：小机器人一直往前跑，按 OK 跳过水晶；按得越久跳得越高。越跑越快。</li>
+</ul>
+<figure class="shot"><img src="/m/g_snake.png" width="280" height="240" alt="贪吃蛇" loading="lazy"><figcaption>Snake</figcaption></figure>
+<figure class="shot"><img src="/m/g_bricks.png" width="280" height="240" alt="打砖块" loading="lazy"><figcaption>Bricks</figcaption></figure>
+<figure class="shot"><img src="/m/g_blocks.png" width="280" height="240" alt="方块" loading="lazy"><figcaption>Blocks：右边是下一块，灰色影子是落下的位置</figcaption></figure>
+<figure class="shot"><img src="/m/g_jump.png" width="280" height="240" alt="跳跃" loading="lazy"><figcaption>Jump</figcaption></figure>
+<p>只有一个键时：短按 = 下一个游戏，长按 = 开始，双击 = 返回；游戏里按一下键 = 动作（蛇向右转、发球 / 挡板掉头、旋转、跳）。</p>
+</div>
 <div class="card"><h2>7 · ⏰ 闹钟（Alarms）</h2>
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="闹钟在响" loading="lazy"><figcaption>闹钟响了：铃铛摇摆，屏幕闪烁，显示时间和标签</figcaption></figure>
 <p>闹钟在<b>任何模式</b>下都会响，在菜单里也会。铃声是经典的<b>诺基亚铃声</b>（Nokia tune），一遍遍循环，开始很轻，大约 30 秒内越来越响。如果不管它，3 分钟后自动停止。闹钟响时圣诞歌会暂停。</p>
