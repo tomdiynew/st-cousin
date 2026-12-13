@@ -26,6 +26,7 @@ static struct {
 } s_ring[RING];
 static int s_head, s_tail;  // written by the song task, read by the lights task
 static volatile int64_t s_test_until;
+static int64_t          s_intro_t0;  // power-on show: a rainbow comet runs the strip once, then a flash that fades
 
 void lights_test(int ms) { s_test_until = esp_timer_get_time() + (int64_t)ms * 1000; }
 
@@ -61,6 +62,58 @@ static bool heard_now(int64_t now, int* rms, int64_t* last_t)
 typedef struct {
     float r, g, b;
 } rgb_t;
+
+static rgb_t hue(float h)  // 0..1 round the colour wheel, full saturation
+{
+    h = (h - floorf(h)) * 6;
+    const float x = 1 - fabsf(fmodf(h, 2) - 1);
+    switch ((int)h) {
+    case 0: return (rgb_t){1, x, 0};
+    case 1: return (rgb_t){x, 1, 0};
+    case 2: return (rgb_t){0, 1, x};
+    case 3: return (rgb_t){0, x, 1};
+    case 4: return (rgb_t){x, 0, 1};
+    default: return (rgb_t){1, 0, x};
+    }
+}
+
+#define INTRO_RUN_US  1400000  // the comet from the first pixel to the last
+#define INTRO_END_US  2400000  // + the rainbow flash fading out
+
+/* Power-on show; false once it is over */
+static bool intro(int64_t now, int n, rgb_t* px)
+{
+    const int64_t t = now - s_intro_t0;
+    if (t >= INTRO_END_US) {
+        return false;
+    }
+    const int tail = n / 4 + 4;
+    if (t < INTRO_RUN_US) {
+        const float head = (float)t / INTRO_RUN_US * (n + tail) ;  // runs off the end so the tail leaves too
+        for (int i = 0; i < n; i++) {
+            const float d = head - i;  // pixels behind the head
+            if (d < 0 || d > tail) {
+                px[i] = (rgb_t){0, 0, 0};
+            } else if (d < 1) {
+                px[i] = (rgb_t){1, 1, 1};  // white-hot head
+            } else {
+                const float f = 1 - d / tail;
+                const rgb_t c = hue(i / (float)n + t / 2.0e6f);
+                px[i]         = (rgb_t){c.r * f * f, c.g * f * f, c.b * f * f};
+            }
+        }
+    } else {
+        const float f = 1 - (float)(t - INTRO_RUN_US) / (INTRO_END_US - INTRO_RUN_US);  // whole-strip rainbow, fading
+        for (int i = 0; i < n; i++) {
+            const rgb_t c = hue(i / (float)n + t / 1.0e6f);
+            px[i]         = (rgb_t){c.r * f, c.g * f, c.b * f};
+        }
+        if (f > 0.5f) {
+            px[esp_random() % n] = (rgb_t){1, 1, 1};
+        }
+    }
+    return true;
+}
 
 /* Christmas colours: red, green, gold, white, ice blue */
 static const rgb_t PALETTE[] = {{1, 0.05f, 0.02f}, {0.05f, 1, 0.1f}, {1, 0.6f, 0.05f}, {1, 0.9f, 0.75f}, {0.2f, 0.5f, 1}};
@@ -101,6 +154,20 @@ static void lights_task(void* arg)
         flash *= 0.85f;                                               // ~120 ms
         offset += 0.02f + level * 0.15f;                              // colours drift faster when loud
 
+        if (g_set.led_on && intro(now, n, px)) {
+            float       ma = 0;
+            const float bri = g_set.led_bri < 30 ? 0.3f : g_set.led_bri / 100.0f;  // a bit brighter than the music
+            for (int i = 0; i < n; i++) {
+                ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
+            }
+            const float k = bri * (ma > BOARD_LED_STRIP_MA ? BOARD_LED_STRIP_MA / ma : 1);
+            for (int i = 0; i < n; i++) {
+                led_strip_set_pixel(s_strip, i, (uint32_t)(px[i].r * k * 255), (uint32_t)(px[i].g * k * 255), (uint32_t)(px[i].b * k * 255));
+            }
+            led_strip_refresh(s_strip);
+            was_on = true;
+            continue;
+        }
         if (now < s_test_until) {  // wiring test: whole strip in one colour, full set brightness (current cap applies)
             static const rgb_t T[] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 1}};
             const rgb_t        c   = T[(now / 1000000) % 4];
@@ -182,7 +249,7 @@ void lights_init(void)
         return;
     }
     led_strip_clear(s_strip);
-    lights_test(30000);  // power on: 30 s colour test, so the wiring can be checked
+    s_intro_t0 = esp_timer_get_time();
     xTaskCreatePinnedToCore(lights_task, "lights", 3072, NULL, 4, NULL, 1);
     ESP_LOGI(TAG, "WS2812B on GPIO%d, %d pixels, brightness %d%%, %s", BOARD_LED_STRIP, g_set.led_n, g_set.led_bri,
              g_set.led_on ? "on" : "off");

@@ -10,5 +10,5 @@ void lights_init(void);
 /* rms: loudness of a frame (0..32767, before the volume), play_at_us: esp_timer time it reaches the speaker */
 void lights_feed(int rms, int64_t play_at_us);
 
-/* Wiring test: every pixel lit, red / green / blue / white for a second each, for `ms` (also 30 s at power on) */
+/* Wiring test: every pixel lit, red / green / blue / white for a second each, for `ms` (POST /api/action?do=ledtest&s=N) */
 void lights_test(int ms);
