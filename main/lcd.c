@@ -304,7 +304,13 @@ esp_err_t lcd_init(esp_lcd_panel_handle_t* ret_panel, esp_lcd_panel_io_handle_t*
 
 esp_err_t lcd_set_flip(bool flip)
 {
-#if SCREEN_ROTATION
+#if SCREEN_ROTATION && LCD_NATIVE_SCAN
+    /* No MV: main.c sends native rows (= landscape columns), which gives the same picture as MV|BGR (0x28) with
+     * landscape rows: MV alone is a plain transpose. Upside down = both mirrors (MX|MY|BGR), as 0xE8 is for 0x28.
+     * The 20-row GRAM offset is along the native rows now (y gap), the same at both ends (320 - 280 = 2 x 20). */
+    const uint8_t madctl = flip ? 0xC8 : 0x08;
+    return esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1);
+#elif SCREEN_ROTATION
     const uint8_t madctl = flip ? 0xE8 : 0x28;  // the 20-pixel GRAM offset is the same at both ends (320 - 280 = 2 x 20)
     return esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1);
 #else
@@ -323,7 +329,11 @@ esp_err_t lcd_reinit(void)
      * panel's right edge = turned 90 degrees clockwise, MV|MX|MY|BGR (0xE8) = counter-clockwise. The 20-row offset of
      * the 240x280 window in the 240x320 GRAM is now along x. */
     ESP_RETURN_ON_ERROR(lcd_set_flip(g_set.flip ? SCREEN_ROTATION != 2 : SCREEN_ROTATION == 2), TAG, "madctl");
+#if LCD_NATIVE_SCAN
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_X_GAP, BOARD_LCD_Y_GAP), TAG, "gap");
+#else
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_Y_GAP, BOARD_LCD_X_GAP), TAG, "gap");
+#endif
 #else
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_X_GAP, BOARD_LCD_Y_GAP), TAG, "gap");
 #endif

@@ -468,12 +468,15 @@ static inline int eye_dist(const eye_fx_t* f, int x, int y)
     return db + ((heart_dist(f, x, y) - db) * f->heart >> 8);
 }
 
+/* Drawing area of the running re_render_area call (one caller at a time) */
+static int s_x0, s_x1, s_stride;
+
 static void draw_eye(const eye_fx_t* f, int W, uint16_t* strip, int y0, int y1)
 {
     const int ya = imax(f->y0, y0), yb = imin(f->y1, y1);
-    const int xa = imax(f->x0, 0), xb = imin(f->x1, W);
+    const int xa = imax(f->x0, s_x0), xb = imin(f->x1, s_x1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = strip + (py - y0) * s_stride - s_x0;
         const int y   = py * 16 + 8 - f->cy;
         for (int px = xa; px < xb; px++) {
             const int a = 8 - eye_dist(f, px * 16 + 8 - f->cx, y);
@@ -492,9 +495,9 @@ static void draw_circle(float cx, float cy, float r, uint16_t color, int al, int
         return;
     }
     const int ya = imax((int)(cy - r) - 1, y0), yb = imin((int)(cy + r) + 2, y1);
-    const int xa = imax((int)(cx - r) - 1, 0), xb = imin((int)(cx + r) + 2, W);
+    const int xa = imax((int)(cx - r) - 1, s_x0), xb = imin((int)(cx + r) + 2, s_x1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = strip + (py - y0) * s_stride - s_x0;
         const int y   = py * 16 + 8 - cyi;
         for (int px = xa; px < xb; px++) {
             const int a = 8 - d_circle(px * 16 + 8 - cxi, y, ri);
@@ -518,9 +521,9 @@ static void draw_capsule(float ax, float ay, float bx, float by, float r, uint16
     const int len2 = dx * dx + dy * dy;
     const int div  = imax(len2 >> 8, 1);
     const int ya = imax((int)(fminf(ay, by) - r) - 1, y0), yb = imin((int)(fmaxf(ay, by) + r) + 2, y1);
-    const int xa = imax((int)(fminf(ax, bx) - r) - 1, 0), xb = imin((int)(fmaxf(ax, bx) + r) + 2, W);
+    const int xa = imax((int)(fminf(ax, bx) - r) - 1, s_x0), xb = imin((int)(fmaxf(ax, bx) + r) + 2, s_x1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = strip + (py - y0) * s_stride - s_x0;
         const int y   = py * 16 + 8 - ayi;
         for (int px = xa; px < xb; px++) {
             const int x = px * 16 + 8 - axi;
@@ -542,9 +545,9 @@ static void draw_drop(float fx, float fy, float size, uint16_t color, int al, in
         return;
     }
     const int ya = imax((int)(fy - 2.4f * size) - 1, y0), yb = imin((int)(fy + size) + 2, y1);
-    const int xa = imax((int)(fx - size) - 1, 0), xb = imin((int)(fx + size) + 2, W);
+    const int xa = imax((int)(fx - size) - 1, s_x0), xb = imin((int)(fx + size) + 2, s_x1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = strip + (py - y0) * s_stride - s_x0;
         const int y   = py * 16 + 8 - cy;
         for (int px = xa; px < xb; px++) {
             const int x    = px * 16 + 8 - cx;
@@ -605,8 +608,14 @@ static void draw_mark(const robot_eyes_t* c, const re_mark_t* m, uint16_t* strip
 
 void re_render(const robot_eyes_t* c, uint16_t* strip, int y0, int y1)
 {
+    re_render_area(c, strip, y0, y1, 0, c->width, c->width);
+}
+
+void re_render_area(const robot_eyes_t* c, uint16_t* strip, int y0, int y1, int x0, int x1, int stride)
+{
     const int W = c->width;
-    const int n = (y1 - y0) * W;
+    const int n = (y1 - y0) * stride;
+    s_x0 = x0 > 0 ? x0 : 0, s_x1 = x1 < W ? x1 : W, s_stride = stride;
     for (int i = 0; i < n; i++) {
         strip[i] = c->bg;
     }

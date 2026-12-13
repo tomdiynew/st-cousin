@@ -9,6 +9,14 @@
 #define SCREEN_ROTATION 1
 #endif
 
+/* Landscape only: send the picture in the panel's own scan order (its 240-pixel native rows = our landscape columns)
+ * instead of landscape rows, which run across the scan and made moving pictures tear diagonally (no TE pin wired).
+ * The frame is drawn in bands of landscape columns x all 240 rows, turned into native rows (main.c draw_frame) and
+ * sent with MADCTL without the row/column exchange (lcd.c). 0 = the old way: strips of 40 landscape rows. */
+#ifndef LCD_NATIVE_SCAN
+#define LCD_NATIVE_SCAN 1
+#endif
+
 #if SCREEN_ROTATION
 #define SCR_W 280
 #define SCR_H 240

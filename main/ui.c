@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "screen.h"
+#include "gfx.h"
 #include "font_clock_data.h"
 #include "font_ui_data.h"
 #include "ui.h"
@@ -43,13 +44,14 @@ void ui_text(const ui_font_t* font, const char* txt, int x, int y, uint16_t colo
         const int         gy     = y + g->y, gx = x + g->x;
         const int         stride = (g->w + 1) / 2;
         const int         ya = gy > y0 ? gy : y0, yb = gy + g->h < y1 ? gy + g->h : y1;
+        const int         ia = gx < gfx_x0 ? gfx_x0 - gx : 0, ib = gx + g->w > gfx_x1 ? gfx_x1 - gx : g->w;
         for (int py = ya; py < yb; py++) {
             const uint8_t* src = font->bits + g->off + (py - gy) * stride;
-            uint16_t*      row = strip + (py - y0) * W;
-            for (int i = 0; i < g->w; i++) {
+            uint16_t*      row = GFX_ROW(strip, py, y0);
+            for (int i = ia; i < ib; i++) {
                 const int a  = (i & 1) ? src[i / 2] & 0x0F : src[i / 2] >> 4;
                 const int px = gx + i;
-                if (a && px >= 0 && px < W) {
+                if (a) {
                     row[px] = blend(row[px], color, a);
                 }
             }
@@ -81,8 +83,9 @@ void ui_rrect(int x, int y, int w, int h, int r, uint16_t color, uint16_t* strip
     const int ya = y > y0 ? y : y0, yb = y + h < y1 ? y + h : y1;
     for (int py = ya; py < yb; py++) {
         const int inset = corner_inset(py - y, h, r);
-        uint16_t* row   = strip + (py - y0) * W;
-        for (int px = x + inset; px < x + w - inset; px++) {
+        uint16_t* row   = GFX_ROW(strip, py, y0);
+        const int xb    = x + w - inset < gfx_x1 ? x + w - inset : gfx_x1;
+        for (int px = x + inset > gfx_x0 ? x + inset : gfx_x0; px < xb; px++) {
             row[px] = color;
         }
     }
@@ -93,8 +96,9 @@ void ui_dim_rrect(int x, int y, int w, int h, int r, uint16_t* strip, int y0, in
     const int ya = y > y0 ? y : y0, yb = y + h < y1 ? y + h : y1;
     for (int py = ya; py < yb; py++) {
         const int inset = corner_inset(py - y, h, r);
-        uint16_t* row   = strip + (py - y0) * W;
-        for (int px = x + inset; px < x + w - inset; px++) {
+        uint16_t* row   = GFX_ROW(strip, py, y0);
+        const int xb    = x + w - inset < gfx_x1 ? x + w - inset : gfx_x1;
+        for (int px = x + inset > gfx_x0 ? x + inset : gfx_x0; px < xb; px++) {
             const uint16_t v = UI_SWAP16(row[px]);
             row[px]          = UI_SWAP16((uint16_t)((v >> 2) & 0x39E7));  // each channel / 4
         }

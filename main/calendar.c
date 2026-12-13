@@ -462,16 +462,14 @@ void calendar_long(void)
 void calendar_render(int64_t now, uint16_t* s, int y0, int y1)
 {
     s_now = now;
-    if (y0 == 0) {
+    if (GFX_FIRST(y0)) {
         recompute();
         if (g_set.cal_rot && now - s_view_at >= g_set.cal_rot * 1000LL) {
             s_view    = (s_view + 1) % V_COUNT;
             s_view_at = now;
         }
     }
-    for (int i = 0; i < W * (y1 - y0); i++) {
-        s[i] = C_BG;
-    }
+    gfx_fill(C_BG, s, y0, y1);
     gfx_top_bar(C_ACCENT, s, y0, y1);
     switch (s_view) {
     case V_TODAY:

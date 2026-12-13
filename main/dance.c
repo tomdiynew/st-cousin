@@ -638,10 +638,10 @@ void dance_render(uint16_t* strip, int y0, int y1)
         const float lift = clampf((FLOOR_Y - 7 - fmaxf(b->ft_l.y, b->ft_r.y)) / 20, 0, 1);
         const float r    = 44 - 14 * lift;
         for (int py = gfx_max(FLOOR_Y - 2, y0); py < gfx_min(FLOOR_Y + 8, y1); py++) {
-            uint16_t*   row = strip + (py - y0) * W;
+            uint16_t*   row = GFX_ROW(strip, py, y0);
             const float dy  = (py - (FLOOR_Y + 3)) / 5.0f;
             const float hw  = r * sqrtf(fmaxf(0, 1 - dy * dy));
-            for (int px = gfx_max((int)(b->hip.x - hw), 0); px < gfx_min((int)(b->hip.x + hw), W); px++) {
+            for (int px = gfx_max((int)(b->hip.x - hw), gfx_x0); px < gfx_min((int)(b->hip.x + hw), gfx_x1); px++) {
                 row[px] = gfx_blend(row[px], UI_RGB(120, 140, 180), 7);
             }
         }

@@ -60,8 +60,8 @@ static void rrect(int x, int y, int w, int h, int r, uint16_t c, uint16_t* s, in
             const float dy = ly < r ? r - ly - 0.5f : ly - (h - r) + 0.5f;
             in             = r - (int)sqrtf(fmaxf(0, r * r - dy * dy));
         }
-        uint16_t* row = s + (py - y0) * SCR_W;
-        for (int px = gfx_max(x + in, 0); px < gfx_min(x + w - in, SCR_W); px++) {
+        uint16_t* row = GFX_ROW(s, py, y0);
+        for (int px = gfx_max(x + in, gfx_x0); px < gfx_min(x + w - in, gfx_x1); px++) {
             row[px] = c;
         }
     }

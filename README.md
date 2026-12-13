@@ -44,6 +44,8 @@ ESP32-WROOM-32 开发板（CP2102，30/38 针都适用）。
 | 13, 14 | LED_K | N-MOSFET 漏极，栅极接 **GPIO4**（高 = 亮，栅极 100 kΩ 下拉） | 和 C3 眼睛板的背光电路一样；不要背光开关就直接接 GND |
 | VCC / GND | 3.3 V / GND | 3V3 / GND | |
 
+**送图顺序（v0.25.0-native）**：屏本身是竖的 240×280，按自己的行（240 点一行）扫描；横着用时我们的一列 = 屏的一行。以前按横屏的行（40 行一条）发，和扫描方向垂直，动画会斜着撕裂（没接 TE 脚）。现在 `LCD_NATIVE_SCAN 1`（`main/screen.h`）：每帧分 7 条 40 列 × 240 行的竖带画（`gfx_x0/gfx_x1/gfx_stride`，见 `main/gfx.h`，所有绘图函数都只画这个范围），转置成屏的 40 行再发，MADCTL 不再交换行列（0x08，倒过来 0xC8）。改回 0 就是老办法。要是上板后画面镜像了，改 `lcd.c` 里 `lcd_set_flip` 的 MX/MY 位。
+
 ### 声音：首选 MAX98357A（I2S 数字功放）
 
 推荐模块：**MAX98357A**（或国产 NS4168，接法相同）。16 位 I2S 直接进 D 类功放，4 Ω 5 V 约 3.2 W（10 % THD）、几乎不发热，比内置 8 位 DAC 干净得多，蓝牙音箱模式尤其明显。
@@ -198,6 +200,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 
 - `tools/sim/build.sh` → `build/sim/sim`
 - `build/sim/sim 输出目录 起始模式 "3000:short,11000:long" 结束毫秒 [fps]` → 每帧一个 ppm
+- `tools/sim/regress.sh 目录`：用虚拟时钟（`SIM_VCLOCK=1`，每帧正好 33 ms，两次运行画面完全一样）把所有模式和浮层（菜单、设置卡、灯带卡、闹钟、热点设置、提示、三个游戏……）各录一段；改绘图代码前后各跑一次，`diff -r 前 后` 没输出 = 像素完全一样。
 - `tools/sim/run_demo.sh` 录一段完整流程 → `art/sim-demo.mp4`、`art/sim-demo.gif`（关键帧 `art/sim-sheet.png`）：上电圣诞 → 短按出菜单 → 走到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。
 
 ![模拟器](art/sim-demo.gif)

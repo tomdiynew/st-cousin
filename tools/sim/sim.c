@@ -280,10 +280,20 @@ esp_err_t esp_lcd_panel_io_register_event_callbacks(esp_lcd_panel_io_handle_t io
 esp_err_t esp_lcd_panel_draw_bitmap(esp_lcd_panel_handle_t p, int x0, int y0, int x1, int y1, const void* data)
 {
     const uint16_t* src = data;
+#if SCREEN_ROTATION && LCD_NATIVE_SCAN
+    /* native panel rows y0..y1 = landscape columns, each x0..x1 = landscape rows (MADCTL without MV, see lcd.c) */
+    for (int c = y0; c < y1; c++) {
+        for (int r = x0; r < x1; r++) {
+            s_fb[r * SCR_W + c] = src[(c - y0) * (x1 - x0) + r - x0];
+        }
+    }
+    if (y1 == SCR_W) {
+#else
     for (int y = y0; y < y1; y++) {
         memcpy(s_fb + y * SCR_W + x0, src + (y - y0) * (x1 - x0), (size_t)(x1 - x0) * 2);
     }
     if (y1 == SCR_H) {
+#endif
         capture_until(timeline_ms(), s_backlight ? s_fb : NULL);
     }
     s_cbs.on_color_trans_done(NULL, NULL, NULL);

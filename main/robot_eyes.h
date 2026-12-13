@@ -107,6 +107,11 @@ void re_play(robot_eyes_t* e, uint32_t ms);
 /* Draw rows [y0, y1) of the frame into `strip` (width pixels per row). Call re_set/re_show/re_play first. */
 void re_render(const robot_eyes_t* e, uint16_t* strip, int y0, int y1);
 
+/* The same for a part of the strip: screen columns [x0, x1) only, one buffer row = `stride` pixels, pixel (x, y) at
+ * strip[(y - y0) * stride + x - x0]. Fills the whole buffer area (stride * (y1 - y0) pixels) with the background.
+ * Not reentrant: one call at a time. */
+void re_render_area(const robot_eyes_t* e, uint16_t* strip, int y0, int y1, int x0, int x1, int stride);
+
 const char* re_name(re_expr_t expr);  // "neutral", "happy", ...
 
 #ifdef __cplusplus

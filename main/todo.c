@@ -81,9 +81,7 @@ static void fit(const ui_font_t* f, const char* t, int max_w, char* out, int n)
 void todo_render(int64_t now, uint16_t* s, int y0, int y1, uint16_t accent)
 {
     const uint16_t bg = UI_RGB(14, 16, 22), txt = UI_RGB(236, 238, 242), dim = UI_RGB(110, 115, 128);
-    for (int i = 0; i < SCR_W * (y1 - y0); i++) {
-        s[i] = bg;
-    }
+    gfx_fill(bg, s, y0, y1);
     gfx_top_bar(accent, s, y0, y1);
     if (s_page >= pages()) {
         s_page = 0;

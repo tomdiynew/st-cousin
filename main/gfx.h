@@ -10,6 +10,15 @@
 
 #define GFX_W SCR_W
 
+/* Drawing area of the current render call. The frame is drawn in pieces (main.c draw_frame): every render(strip, y0, y1)
+ * covers rows [y0, y1) and only the screen columns [gfx_x0, gfx_x1); one row of the buffer is gfx_stride pixels.
+ * Pixel (x, y) lives at GFX_ROW(strip, y, y0)[x]. Draw nothing outside [gfx_x0, gfx_x1): that memory belongs to the
+ * next row. Full-width strips (x 0..W, stride W) are the special case the code was first written for. */
+extern int gfx_x0, gfx_x1, gfx_stride;
+#define GFX_ROW(strip, y, y0) ((strip) + ((y) - (y0)) * gfx_stride - gfx_x0)
+/* true for the first piece of a frame (per-frame work done once, in the render call that starts the frame) */
+#define GFX_FIRST(y0) ((y0) == 0 && gfx_x0 == 0)
+
 static inline int gfx_max(int a, int b) { return a > b ? a : b; }
 static inline int gfx_min(int a, int b) { return a < b ? a : b; }
 static inline int gfx_abs(int a) { return a < 0 ? -a : a; }
@@ -42,6 +51,9 @@ static inline uint16_t gfx_rgb(int r, int g, int b)
 {
     return UI_SWAP16((uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)));
 }
+
+/* Whole drawing area of this call in one colour */
+void gfx_fill(uint16_t color, uint16_t* strip, int y0, int y1);
 
 /* Vertical gradient over rows [ya, yb), full width: 0xRRGGBB c0 at ya to c1 at yb. Interpolated in 8 bits per
  * channel and dithered (4x4 ordered) down to RGB565, so it shows no bands */

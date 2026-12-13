@@ -7,7 +7,8 @@
  *    per boot, no PSRAM). Opening the running mode just closes the menu.
  *  - Long press outside the menu: the mode's own action (none yet).
  *
- * Frames are composed strip by strip into two DMA buffers (same scheme as esp32-c3-eyes).
+ * Frames are composed piece by piece into two DMA buffers: bands of landscape columns sent as the panel's native
+ * rows (LCD_NATIVE_SCAN, screen.h), else strips of landscape rows (the scheme of esp32-c3-eyes).
  */
 #include <stdio.h>
 
@@ -125,7 +126,85 @@ static void half_task(void* arg)
 }
 
 static int64_t s_t_draw, s_t_wait;  // time spent drawing / waiting for the SPI, since the last fps line
-static void    draw_frame(uint16_t* bufs[2], int64_t now)
+
+/* Everything on screen, for rows [y0, y1) of the current drawing area (columns gfx_x0..gfx_x1, see gfx.h) */
+static void render_area(int64_t now, uint16_t* buf, int y0, int y1)
+{
+    if (alarm_ringing()) {
+        alarm_render(now, buf, y0, y1);
+    } else if (s_setup_show) {
+        setup_screen_render(buf, y0, y1);
+    } else if (s_lights_show) {
+        lights_ui_render(buf, y0, y1);
+        alarm_badge_render(buf, y0, y1);
+    } else if (s_info_show) {
+        settings_screen_render(button_held_ms(), buf, y0, y1);
+        alarm_badge_render(buf, y0, y1);
+    } else {
+        if (g_modes[s_mode].frame && s_half_go) {
+            const int ym = (y0 + y1) / 2;
+            s_half.now = now, s_half.buf = buf + (ym - y0) * gfx_stride, s_half.y0 = ym, s_half.y1 = y1;
+            xSemaphoreGive(s_half_go);
+            g_modes[s_mode].render(now, buf, y0, ym);
+            xSemaphoreTake(s_half_done, portMAX_DELAY);
+        } else {
+            g_modes[s_mode].render(now, buf, y0, y1);
+        }
+        if (s_menu >= 0) {
+            menu_render(s_started ? s_mode : -1, g_set.keys, buf, y0, y1);
+        }
+        toast_render(now, buf, y0, y1);
+        alarm_badge_render(buf, y0, y1);
+    }
+}
+
+#if SCREEN_ROTATION && LCD_NATIVE_SCAN
+/* Bands of BAND_W landscape columns x all H rows. bufs[0] is drawn (landscape layout, BAND_W px per row), then turned
+ * into bufs[1] as BAND_W native panel rows of H px each and sent; the next band is drawn while that one goes out. */
+#define BAND_W LINES_PER_CHUNK
+_Static_assert(BAND_W * H <= W * LINES_PER_CHUNK, "a band must fit in a DMA buffer");
+_Static_assert(W % BAND_W == 0, "whole bands");
+
+static void transpose_band(const uint16_t* restrict in, uint16_t* restrict out)
+{
+    for (int c = 0; c < BAND_W; c++) {
+        const uint16_t* src = in + c;
+        uint16_t*       dst = out + c * H;
+        for (int y = 0; y < H; y++) {
+            dst[y] = src[y * BAND_W];
+        }
+    }
+}
+
+static void draw_frame(uint16_t* bufs[2], int64_t now)
+{
+    int64_t     tA      = esp_timer_get_time();
+    static bool pending = false;  // bufs[1] still going out (at the start: the last band of the previous frame)
+    if (s_menu >= 0) {
+        menu_tick(now);
+    }
+    if (g_modes[s_mode].frame) {
+        g_modes[s_mode].frame(now);
+    }
+    for (int x0 = 0; x0 < W; x0 += BAND_W) {
+        gfx_x0 = x0, gfx_x1 = x0 + BAND_W, gfx_stride = BAND_W;
+        render_area(now, bufs[0], 0, H);
+        int64_t tB = esp_timer_get_time();
+        s_t_draw += tB - tA;
+        if (pending) {
+            xSemaphoreTake(s_trans_done, portMAX_DELAY);
+        }
+        tA = esp_timer_get_time();
+        s_t_wait += tA - tB;
+        transpose_band(bufs[0], bufs[1]);
+        /* native panel coordinates: x = landscape row 0..H, y = landscape column */
+        esp_lcd_panel_draw_bitmap(s_panel, 0, x0, H, x0 + BAND_W, bufs[1]);
+        pending = true;
+    }
+    gfx_x0 = 0, gfx_x1 = W, gfx_stride = W;
+}
+#else
+static void draw_frame(uint16_t* bufs[2], int64_t now)
 {
     int64_t tA = esp_timer_get_time();
     /* The last strip of a frame is still going out while the first strip of the next one is drawn: the other
@@ -140,32 +219,7 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
     }
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
-        if (alarm_ringing()) {
-            alarm_render(now, bufs[cur], y0, y1);
-        } else if (s_setup_show) {
-            setup_screen_render(bufs[cur], y0, y1);
-        } else if (s_lights_show) {
-            lights_ui_render(bufs[cur], y0, y1);
-            alarm_badge_render(bufs[cur], y0, y1);
-        } else if (s_info_show) {
-            settings_screen_render(button_held_ms(), bufs[cur], y0, y1);
-            alarm_badge_render(bufs[cur], y0, y1);
-        } else {
-            if (g_modes[s_mode].frame && s_half_go) {
-                const int ym = (y0 + y1) / 2;
-                s_half.now = now, s_half.buf = bufs[cur] + (ym - y0) * W, s_half.y0 = ym, s_half.y1 = y1;
-                xSemaphoreGive(s_half_go);
-                g_modes[s_mode].render(now, bufs[cur], y0, ym);
-                xSemaphoreTake(s_half_done, portMAX_DELAY);
-            } else {
-                g_modes[s_mode].render(now, bufs[cur], y0, y1);
-            }
-            if (s_menu >= 0) {
-                menu_render(s_started ? s_mode : -1, g_set.keys, bufs[cur], y0, y1);
-            }
-            toast_render(now, bufs[cur], y0, y1);
-            alarm_badge_render(bufs[cur], y0, y1);
-        }
+        render_area(now, bufs[cur], y0, y1);
         int64_t tB = esp_timer_get_time();
         s_t_draw += tB - tA;
         if (pending) {
@@ -178,6 +232,7 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
         cur ^= 1;
     }
 }
+#endif
 
 /* A short message over everything for 1.5 s */
 static char    s_toast[32];

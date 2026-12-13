@@ -5,6 +5,16 @@
 
 #define W GFX_W
 
+int gfx_x0 = 0, gfx_x1 = GFX_W, gfx_stride = GFX_W;
+
+void gfx_fill(uint16_t color, uint16_t* strip, int y0, int y1)
+{
+    const int n = (y1 - y0) * gfx_stride;
+    for (int i = 0; i < n; i++) {
+        strip[i] = color;
+    }
+}
+
 void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16_t* strip, int y0, int y1)
 {
     const int al = (int)(alpha * 16 + 0.5f);
@@ -13,11 +23,14 @@ void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16
     }
     const int ri = (int)(r * 16), cxi = (int)(cx * 16), cyi = (int)(cy * 16);
     const int ya = gfx_max((int)(cy - r) - 1, y0), yb = gfx_min((int)(cy + r) + 2, y1);
-    const int xa = gfx_max((int)(cx - r) - 1, 0), xb = gfx_min((int)(cx + r) + 2, W);
+    const int xa = gfx_max((int)(cx - r) - 1, gfx_x0), xb = gfx_min((int)(cx + r) + 2, gfx_x1);
+    if (xa >= xb) {
+        return;  // not in this band
+    }
     const int r2 = ri * ri, r16 = 16 * ri;
     const bool full = al >= 16;
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = GFX_ROW(strip, py, y0);
         const int y   = py * 16 + 8 - cyi;
         const int y2  = y * y;
         for (int px = xa; px < xb; px++) {
@@ -48,9 +61,12 @@ void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color
     const int r2 = ri * ri, r16 = 16 * ri;
     const bool full = al >= 16;
     const int ya   = gfx_max((int)(fminf(ay, by) - r) - 1, y0), yb = gfx_min((int)(fmaxf(ay, by) + r) + 2, y1);
-    const int xa   = gfx_max((int)(fminf(ax, bx) - r) - 1, 0), xb = gfx_min((int)(fmaxf(ax, bx) + r) + 2, W);
+    const int xa   = gfx_max((int)(fminf(ax, bx) - r) - 1, gfx_x0), xb = gfx_min((int)(fmaxf(ax, bx) + r) + 2, gfx_x1);
+    if (xa >= xb) {
+        return;
+    }
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = GFX_ROW(strip, py, y0);
         const int y   = py * 16 + 8 - ayi;
         for (int px = xa; px < xb; px++) {
             const int x = px * 16 + 8 - axi;
@@ -71,9 +87,9 @@ void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color
 void gfx_rect(int x, int y, int w, int h, uint16_t color, uint16_t* strip, int y0, int y1)
 {
     const int ya = gfx_max(y, y0), yb = gfx_min(y + h, y1);
-    const int xa = gfx_max(x, 0), xb = gfx_min(x + w, W);
+    const int xa = gfx_max(x, gfx_x0), xb = gfx_min(x + w, gfx_x1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = strip + (py - y0) * W;
+        uint16_t* row = GFX_ROW(strip, py, y0);
         for (int px = xa; px < xb; px++) {
             row[px] = color;
         }
@@ -86,6 +102,9 @@ void gfx_tri(float ax, float ay, float bx, float by, float cx, float cy, uint16_
     const int al = (int)(alpha * 16 + 0.5f);
     if (al <= 0) {
         return;
+    }
+    if ((int)fmaxf(ax, fmaxf(bx, cx)) + 2 <= gfx_x0 || (int)fminf(ax, fminf(bx, cx)) - 1 >= gfx_x1) {
+        return;  // not in this band
     }
     /* make the winding counter-clockwise in screen space, so every edge's outward normal is (dy, -dx) */
     if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0) {
@@ -112,10 +131,10 @@ void gfx_tri(float ax, float ay, float bx, float by, float cx, float cy, uint16_
     }
     const int ya = gfx_max((int)fminf(ay, fminf(by, cy)) - 1, y0);
     const int yb = gfx_min((int)fmaxf(ay, fmaxf(by, cy)) + 2, y1);
-    const int xa = gfx_max((int)fminf(ax, fminf(bx, cx)) - 1, 0);
-    const int xb = gfx_min((int)fmaxf(ax, fmaxf(bx, cx)) + 2, W);
+    const int xa = gfx_max((int)fminf(ax, fminf(bx, cx)) - 1, gfx_x0);
+    const int xb = gfx_min((int)fmaxf(ax, fmaxf(bx, cx)) + 2, gfx_x1);
     for (int y = ya; y < yb; y++) {
-        uint16_t* row = strip + (y - y0) * W;
+        uint16_t* row = GFX_ROW(strip, y, y0);
         const int Y   = y * 16 + 8;
         for (int x = xa; x < xb; x++) {
             const int X = x * 16 + 8;
@@ -148,11 +167,9 @@ void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0
             const int B = gfx_min((b + d * 8) >> 7, 31);
             pat[i]      = UI_SWAP16((uint16_t)(R << 11 | G << 5 | B));
         }
-        uint32_t* row = (uint32_t*)(strip + (y - y0) * W);  // W is a multiple of 4: two pixels per store
-        const uint32_t p01 = pat[0] | (uint32_t)pat[1] << 16, p23 = pat[2] | (uint32_t)pat[3] << 16;
-        for (int x = 0; x < W / 2; x += 2) {
-            row[x]     = p01;
-            row[x + 1] = p23;
+        uint16_t* row = GFX_ROW(strip, y, y0);
+        for (int x = gfx_x0; x < gfx_x1; x++) {
+            row[x] = pat[x & 3];
         }
     }
 }
@@ -179,10 +196,14 @@ void gfx_round_frame(int t, uint16_t color, uint16_t* strip, int y0, int y1)
         const int d  = gfx_min(y, bottom - 1 - y);
         const int xo = corner_in(R, d);
         const int xi = d < t ? W / 2 : t + corner_in(R - t, d - t);  // whole row inside the top / bottom band
-        uint16_t* row = strip + (y - y0) * W;
+        uint16_t* row = GFX_ROW(strip, y, y0);
         for (int x = xo; x < gfx_min(xi, W / 2); x++) {
-            row[x] = color;
-            row[W - 1 - x] = color;
+            if (x >= gfx_x0 && x < gfx_x1) {
+                row[x] = color;
+            }
+            if (W - 1 - x >= gfx_x0 && W - 1 - x < gfx_x1) {
+                row[W - 1 - x] = color;
+            }
         }
     }
 }

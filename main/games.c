@@ -48,9 +48,9 @@ static uint32_t s_score, s_best[NGAMES];
 /* Solid box clipped to the screen and the strip */
 static void box(int x, int y, int w, int h, uint16_t c, uint16_t* s, int y0, int y1)
 {
-    const int xa = gfx_max(x, 0), xb = gfx_min(x + w, W), ya = gfx_max(y, y0), yb = gfx_min(y + h, y1);
+    const int xa = gfx_max(x, gfx_x0), xb = gfx_min(x + w, gfx_x1), ya = gfx_max(y, y0), yb = gfx_min(y + h, y1);
     for (int py = ya; py < yb; py++) {
-        uint16_t* row = s + (py - y0) * W;
+        uint16_t* row = GFX_ROW(s, py, y0);
         for (int px = xa; px < xb; px++) {
             row[px] = c;
         }
@@ -776,7 +776,7 @@ void games_start(void)
 
 void games_render(int64_t now, uint16_t* s, int y0, int y1)
 {
-    if (y0 == 0) {
+    if (GFX_FIRST(y0)) {
         int dt = s_last ? (int)(now - s_last) : 0;
         s_last = now;
         if (dt > 50) {

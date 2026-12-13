@@ -242,7 +242,7 @@ void claude_render(int64_t now, uint16_t* strip, int y0, int y1)
             ex = t - s->since > SLEEP_MS ? RE_SLEEPY : RE_NEUTRAL, head = "Ready", col = UI_RGB(200, 204, 214);
         }
     }
-    if (y0 == 0) {
+    if (GFX_FIRST(y0)) {
         if ((int)ex != s_expr) {
             s_prev    = s_expr;
             s_expr    = ex;
@@ -251,12 +251,10 @@ void claude_render(int64_t now, uint16_t* strip, int y0, int y1)
         re_set(&s_eyes, (re_expr_t)s_expr, s_prev, (uint32_t)(now - s_expr_t0), 0);
     }
     if (y0 < EYES_H) {
-        re_render(&s_eyes, strip, y0, y1 < EYES_H ? y1 : EYES_H);
+        re_render_area(&s_eyes, strip, y0, y1 < EYES_H ? y1 : EYES_H, gfx_x0, gfx_x1, gfx_stride);
     }
     const int from = y0 > EYES_H ? y0 : EYES_H;
-    for (int i = (from - y0) * SCR_W; i < SCR_W * (y1 - y0); i++) {
-        strip[i] = 0;
-    }
+    gfx_rect(0, from, SCR_W, y1 - from, 0, strip, y0, y1);
     /* waiting: a flashing frame round the screen */
     if (s && s->st == CS_WAITING && (now / 400) % 2 == 0) {
         gfx_round_frame(5, col, strip, y0, y1);

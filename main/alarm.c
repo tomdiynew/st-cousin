@@ -243,9 +243,7 @@ void alarm_render(int64_t now, uint16_t* s, int y0, int y1)
     const int64_t  t     = now - s_ring_t0;
     const bool     flash = (t / 500) % 2;
     const uint16_t bg    = flash ? UI_RGB(60, 24, 10) : UI_RGB(14, 16, 22);
-    for (int i = 0; i < SCR_W * (y1 - y0); i++) {
-        s[i] = bg;
-    }
+    gfx_fill(bg, s, y0, y1);
     gfx_top_bar(UI_RGB(255, 150, 40), s, y0, y1);
     const float tilt = (t / 120) % 2 ? 0.18f : -0.18f;
     bell(SCR_W / 2, 56, 56, UI_RGB(255, 194, 74), tilt, s, y0, y1);
