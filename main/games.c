@@ -91,7 +91,7 @@ static void game_over(void)
         s_best[s_cur] = s_score;
         s_newbest     = true;
         nvs_handle_t h;
-        char         key[4] = {'g', 'b', (char)('0' + s_cur), 0};
+        char         key[4] = {'g', 'b', (char)('0' + (s_cur == 3 ? 4 : s_cur)), 0};  // gb3 was the old Jump
         if (nvs_open("buddy", NVS_READWRITE, &h) == ESP_OK) {
             nvs_set_u32(h, key, s_score);
             nvs_commit(h);
@@ -671,117 +671,214 @@ static void bk_render(uint16_t* s, int y0, int y1)
     }
 }
 
-/* ---------------------------------------------------------------- 4 Jump: OK jumps (hold = higher) */
+/* ---------------------------------------------------------------- 4 Dino: OK jumps (hold = higher), hold < or > ducks */
 
-#define JP_GROUND 206
-#define JP_X      50
-#define JP_NOB    5
+#define DN_GROUND 200
+#define DN_X      46
+#define DN_NOB    4
 
+enum { OB_CACTUS, OB_BIRD_LOW, OB_BIRD_HIGH };
 static struct {
     float x;
-    int   w, h;
+    int   kind, w, h, arms;
     bool  on;
-} jp_ob[JP_NOB];
-static float jp_y, jp_vy, jp_speed, jp_dist, jp_gap;
+} dn_ob[DN_NOB];
+static float dn_y, dn_vy, dn_speed, dn_dist, dn_gap;
+static bool  dn_duck;
 
-static void jp_reset(void)
+static void dn_reset(void)
 {
-    jp_y = jp_vy = 0;
-    jp_speed     = 170;
-    jp_dist      = 0;
-    jp_gap       = 260;
-    memset(jp_ob, 0, sizeof jp_ob);
+    dn_y = dn_vy = 0;
+    dn_speed     = 165;
+    dn_dist      = 0;
+    dn_gap       = 240;
+    dn_duck      = false;
+    memset(dn_ob, 0, sizeof dn_ob);
 }
 
-static void jp_tick(int dt)
+/* Hit box of the dino: x from..to, top (feet at DN_GROUND - dn_y) */
+static void dn_box(float* l, float* r, float* t, float* b)
+{
+    *b = DN_GROUND - dn_y;
+    if (dn_duck && dn_y == 0) {
+        *l = DN_X - 12, *r = DN_X + 24, *t = *b - 17;
+    } else {
+        *l = DN_X - 9, *r = DN_X + 17, *t = *b - 33;
+    }
+}
+
+static void dn_tick(int dt)
 {
     const float sec = dt / 1000.f;
-    jp_speed        = fminf(430, jp_speed + 5 * sec);
-    jp_dist += jp_speed * sec;
-    s_score = (uint32_t)(jp_dist / 12);
-    jp_vy -= 1700 * sec;
-    jp_y += jp_vy * sec;
-    if (jp_y <= 0) {
-        jp_y  = 0;
-        jp_vy = 0;
+    dn_duck         = g_set.keys && (button_is_down(BUTTON_LEFT) || button_is_down(BUTTON_RIGHT));
+    dn_speed        = fminf(440, dn_speed + 5 * sec);
+    dn_dist += dn_speed * sec;
+    s_score = (uint32_t)(dn_dist / 12);
+    dn_vy -= (dn_duck ? 4200 : 1700) * sec;  // ducking in the air pulls it down fast
+    dn_y += dn_vy * sec;
+    if (dn_y <= 0) {
+        dn_y  = 0;
+        dn_vy = 0;
     }
-    jp_gap -= jp_speed * sec;
-    for (int i = 0; i < JP_NOB; i++) {
-        if (jp_ob[i].on) {
-            jp_ob[i].x -= jp_speed * sec;
-            if (jp_ob[i].x + jp_ob[i].w < 0) {
-                jp_ob[i].on = false;
+    dn_gap -= dn_speed * sec;
+    for (int i = 0; i < DN_NOB; i++) {
+        if (dn_ob[i].on) {
+            dn_ob[i].x -= dn_speed * sec * (dn_ob[i].kind == OB_CACTUS ? 1.f : 1.12f);  // birds fly toward you
+            if (dn_ob[i].x + dn_ob[i].w < 0) {
+                dn_ob[i].on = false;
             }
-        } else if (jp_gap <= 0) {
-            jp_ob[i].on = true;
-            jp_ob[i].x  = W + 4;
-            jp_ob[i].w  = rnd_in(0, 4) == 0 ? rnd_in(34, 44) : rnd_in(12, 24);  // now and then a wide one
-            jp_ob[i].h  = rnd_in(18, 40);
-            jp_gap      = jp_speed * 0.8f + 70 + rnd_in(0, 230);
+        } else if (dn_gap <= 0) {
+            dn_ob[i].on = true;
+            dn_ob[i].x  = W + 4;
+            const int roll = rnd_in(0, 9);
+            if (s_score > 120 && roll < 3) {  // birds after a while; high ones (duck under) only with the front keys
+                dn_ob[i].kind = g_set.keys && roll < 2 ? OB_BIRD_HIGH : OB_BIRD_LOW;
+                dn_ob[i].w    = 26;
+                dn_ob[i].h    = 14;
+            } else {
+                dn_ob[i].kind = OB_CACTUS;
+                dn_ob[i].arms = rnd_in(1, 3);  // 1..3 cacti side by side
+                dn_ob[i].w    = dn_ob[i].arms * 13 - 2;
+                dn_ob[i].h    = rnd_in(22, 38);
+            }
+            dn_gap = dn_speed * 0.8f + 80 + rnd_in(0, 220);
         }
     }
-    // hit test (a little forgiving)
-    const float rl = JP_X - 9, rr = JP_X + 9, rb = JP_GROUND - jp_y, rt = rb - 24;
-    for (int i = 0; i < JP_NOB; i++) {
-        if (jp_ob[i].on && rr > jp_ob[i].x + 3 && rl < jp_ob[i].x + jp_ob[i].w - 3 && rb > JP_GROUND - jp_ob[i].h + 3 &&
-            rt < JP_GROUND) {
+    float l, r, t, b;
+    dn_box(&l, &r, &t, &b);
+    for (int i = 0; i < DN_NOB; i++) {
+        if (!dn_ob[i].on) {
+            continue;
+        }
+        const float ox = dn_ob[i].x, ow = dn_ob[i].w;
+        const float ob = dn_ob[i].kind == OB_CACTUS ? DN_GROUND : dn_ob[i].kind == OB_BIRD_LOW ? DN_GROUND - 6 : DN_GROUND - 22;
+        const float ot = ob - dn_ob[i].h;
+        if (r > ox + 3 && l < ox + ow - 3 && b > ot + 3 && t < ob - 2) {
             game_over();
             return;
         }
     }
 }
 
-static void jp_key(int ev)
+static void dn_key(int ev)
 {
-    if (ev == BUTTON_DOWN && jp_y == 0) {
-        jp_vy = 560;
-    } else if (ev == BUTTON_UP && jp_vy > 220) {
-        jp_vy = 220;  // let go early = a lower jump
+    if (ev == BUTTON_DOWN && dn_y == 0) {
+        dn_vy = 560;
+    } else if (ev == BUTTON_UP && dn_vy > 220) {
+        dn_vy = 220;  // let go early = a lower jump
     }
 }
 
-static void jp_render(uint16_t* s, int y0, int y1)
+/* The dino, facing right, feet at (x, by) */
+static void dn_draw(float x, float by, bool duck, int step, bool dead, uint16_t* s, int y0, int y1)
 {
-    for (int y = gfx_max(y0, TOP); y < gfx_min(y1, JP_GROUND); y++) {  // night sky, lighter toward the ground
-        const uint16_t c   = gfx_blend(UI_RGB(14, 16, 40), UI_RGB(70, 50, 100), (y - TOP) * 16 / (JP_GROUND - TOP));
+    const uint16_t body = UI_RGB(86, 180, 96), dark = UI_RGB(52, 130, 66), belly = UI_RGB(200, 236, 170);
+    const uint16_t spike = UI_RGB(245, 160, 60);
+    if (duck) {
+        gfx_tri(x - 22, by - 12, x - 8, by - 16, x - 8, by - 7, body, 1, s, y0, y1);  // tail
+        gfx_capsule(x - 4, by - 4, x - 6 + (step ? 3 : -2), by, 2.4f, dark, 1, s, y0, y1);
+        gfx_capsule(x + 6, by - 4, x + 6 + (step ? -2 : 3), by, 2.4f, dark, 1, s, y0, y1);
+        ui_rrect((int)x - 12, (int)by - 17, 26, 13, 6, body, s, y0, y1);
+        for (int i = 0; i < 3; i++) {
+            gfx_tri(x - 8 + i * 7, by - 16, x - 4 + i * 7, by - 21, x + i * 7, by - 16, spike, 1, s, y0, y1);
+        }
+        ui_rrect((int)x + 10, (int)by - 19, 16, 12, 5, body, s, y0, y1);
+        gfx_circle(x + 19, by - 15, 2.6f, C_WHITE, 1, s, y0, y1);
+        gfx_circle(x + 20, by - 15, 1.3f, UI_RGB(20, 20, 20), 1, s, y0, y1);
+        return;
+    }
+    gfx_tri(x - 20, by - 20, x - 4, by - 26, x - 4, by - 13, body, 1, s, y0, y1);  // tail
+    gfx_capsule(x - 3, by - 9, x - 3 + (step ? 3 : -2), by - 1, 2.6f, dark, 1, s, y0, y1);
+    gfx_capsule(x + 5, by - 9, x + 5 + (step ? -2 : 3), by - 1, 2.6f, dark, 1, s, y0, y1);
+    ui_rrect((int)x - 10, (int)by - 27, 20, 20, 8, body, s, y0, y1);
+    gfx_circle(x + 1, by - 14, 5.5f, belly, 1, s, y0, y1);
+    for (int i = 0; i < 3; i++) {  // back spikes
+        gfx_tri(x - 9 + i * 5, by - 24 + i * 2, x - 6 + i * 5, by - 30 + i * 2, x - 3 + i * 5, by - 24 + i * 2, spike, 1, s, y0, y1);
+    }
+    gfx_capsule(x + 4, by - 34, x + 4, by - 22, 5, body, 1, s, y0, y1);  // neck
+    ui_rrect((int)x + 1, (int)by - 39, 18, 13, 6, body, s, y0, y1);      // head
+    gfx_capsule(x + 8, by - 18, x + 12, by - 15, 1.6f, dark, 1, s, y0, y1);  // little arm
+    if (dead) {
+        gfx_capsule(x + 9, by - 36, x + 14, by - 31, 0.9f, UI_RGB(20, 20, 20), 1, s, y0, y1);
+        gfx_capsule(x + 9, by - 31, x + 14, by - 36, 0.9f, UI_RGB(20, 20, 20), 1, s, y0, y1);
+    } else {
+        gfx_circle(x + 11, by - 34, 3, C_WHITE, 1, s, y0, y1);
+        gfx_circle(x + 12.2f, by - 34, 1.5f, UI_RGB(20, 20, 20), 1, s, y0, y1);
+    }
+    gfx_capsule(x + 13, by - 29, x + 18, by - 29, 0.8f, dark, 1, s, y0, y1);  // smile
+}
+
+static void dn_cactus(int x, int gy, int h, int n, uint16_t* s, int y0, int y1)
+{
+    const uint16_t g = UI_RGB(60, 150, 84), hi = UI_RGB(110, 196, 120);
+    for (int k = 0; k < n; k++) {
+        const int cx = x + k * 13 + 5, hh = h - (k == 1 ? 0 : 6 + k * 2);
+        ui_rrect(cx - 5, gy - hh, 11, hh + 2, 5, g, s, y0, y1);
+        box(cx - 2, gy - hh + 4, 2, hh - 8, hi, s, y0, y1);
+        const float ay = gy - hh * 0.55f;
+        gfx_capsule(cx - 5, ay, cx - 9, ay, 2.6f, g, 1, s, y0, y1);
+        gfx_capsule(cx - 9, ay, cx - 9, ay - 8, 2.6f, g, 1, s, y0, y1);
+        if (hh > 26) {
+            const float by = gy - hh * 0.4f;
+            gfx_capsule(cx + 5, by, cx + 9, by, 2.6f, g, 1, s, y0, y1);
+            gfx_capsule(cx + 9, by, cx + 9, by - 7, 2.6f, g, 1, s, y0, y1);
+        }
+    }
+}
+
+static void dn_bird(float x, float bottom, int flap, uint16_t* s, int y0, int y1)
+{
+    const uint16_t c = UI_RGB(150, 90, 200), wing = UI_RGB(190, 140, 235);
+    const float    cy = bottom - 7;
+    ui_rrect((int)x + 4, (int)cy - 4, 18, 9, 4, c, s, y0, y1);
+    gfx_tri(x + 1, cy, x + 6, cy - 3, x + 6, cy + 3, UI_RGB(250, 190, 70), 1, s, y0, y1);  // beak, facing the dino
+    gfx_circle(x + 8, cy - 1, 1.4f, C_WHITE, 1, s, y0, y1);
+    if (flap) {
+        gfx_tri(x + 9, cy - 2, x + 19, cy - 2, x + 15, cy - 12, wing, 1, s, y0, y1);
+    } else {
+        gfx_tri(x + 9, cy + 2, x + 19, cy + 2, x + 15, cy + 11, wing, 1, s, y0, y1);
+    }
+}
+
+static void dn_render(uint16_t* s, int y0, int y1)
+{
+    for (int y = gfx_max(y0, TOP); y < gfx_min(y1, DN_GROUND); y++) {  // day sky, paler toward the horizon
+        const uint16_t c   = gfx_blend(UI_RGB(90, 170, 235), UI_RGB(255, 226, 190), (y - TOP) * 16 / (DN_GROUND - TOP));
         uint16_t*      row = s + (y - y0) * W;
         for (int x = 0; x < W; x++) {
             row[x] = c;
         }
     }
-    for (int i = 0; i < 9; i++) {  // stars drifting slowly
-        const float x = fmodf(i * 97 + 400 - jp_dist * 0.05f, W + 20) - 10, y = TOP + 14 + (i * 53) % 90;
-        gfx_circle(x, y, i % 3 ? 1.1f : 1.6f, UI_RGB(200, 200, 230), 1, s, y0, y1);
+    gfx_circle(226, 62, 15, UI_RGB(255, 236, 140), 1, s, y0, y1);  // sun
+    for (int i = 0; i < 3; i++) {  // clouds drifting slowly
+        const float x = fmodf(i * 110 + 600 - dn_dist * 0.12f, W + 80) - 40, y = TOP + 26 + i * 22;
+        gfx_circle(x, y, 8, C_WHITE, 0.9f, s, y0, y1);
+        gfx_circle(x + 10, y - 4, 10, C_WHITE, 0.9f, s, y0, y1);
+        gfx_circle(x + 21, y, 8, C_WHITE, 0.9f, s, y0, y1);
     }
-    const float mx = fmodf(W + 60 - jp_dist * 0.02f, W + 120) - 60;  // the moon
-    gfx_circle(mx, 64, 14, UI_RGB(240, 232, 200), 1, s, y0, y1);
-    box(0, JP_GROUND, W, H - JP_GROUND, UI_RGB(46, 36, 54), s, y0, y1);
-    box(0, JP_GROUND, W, 3, UI_RGB(150, 110, 170), s, y0, y1);
-    for (int i = 0; i < 8; i++) {  // ground dashes
-        const int x = (int)fmodf(i * 40 + 1000 - fmodf(jp_dist, 1000), W + 40) - 20;
-        box(x, JP_GROUND + 12 + (i % 3) * 7, 10, 2, UI_RGB(90, 70, 100), s, y0, y1);
+    for (int i = 0; i < 3; i++) {  // far dunes
+        const float x = fmodf(i * 140 + 900 - dn_dist * 0.3f, W + 160) - 80;
+        gfx_circle(x, DN_GROUND + 34, 60, UI_RGB(235, 200, 140), 1, s, y0, y1);
     }
-    for (int i = 0; i < JP_NOB; i++) {  // crystals
-        if (!jp_ob[i].on) {
+    box(0, DN_GROUND, W, H - DN_GROUND, UI_RGB(226, 186, 120), s, y0, y1);
+    box(0, DN_GROUND, W, 2, UI_RGB(170, 120, 70), s, y0, y1);
+    for (int i = 0; i < 9; i++) {  // pebbles
+        const int x = (int)fmodf(i * 37 + 1000 - fmodf(dn_dist, 1000), W + 40) - 20;
+        box(x, DN_GROUND + 6 + (i % 3) * 5, 3 + i % 2 * 3, 2, UI_RGB(180, 136, 84), s, y0, y1);
+    }
+    const int flap = (int)(dn_dist / 40) & 1;
+    for (int i = 0; i < DN_NOB; i++) {
+        if (!dn_ob[i].on) {
             continue;
         }
-        const int x = (int)jp_ob[i].x, w = jp_ob[i].w, h = jp_ob[i].h;
-        ui_rrect(x, JP_GROUND - h, w, h + 3, gfx_min(5, w / 3), UI_RGB(60, 200, 190), s, y0, y1);
-        box(x + 3, JP_GROUND - h + 4, 3, h - 6, UI_RGB(170, 245, 235), s, y0, y1);
+        if (dn_ob[i].kind == OB_CACTUS) {
+            dn_cactus((int)dn_ob[i].x, DN_GROUND, dn_ob[i].h, dn_ob[i].arms, s, y0, y1);
+        } else {
+            dn_bird(dn_ob[i].x, dn_ob[i].kind == OB_BIRD_LOW ? DN_GROUND - 6 : DN_GROUND - 22, flap, s, y0, y1);
+        }
     }
-    // the runner: a little orange robot
-    const float by = JP_GROUND - jp_y;
-    const int   leg = jp_y > 0 ? 0 : ((int)(jp_dist / 14) & 1);
-    gfx_capsule(JP_X - 5, by - 7, JP_X - 5 - (leg ? 3 : -2), by - 1, 2.4f, UI_RGB(200, 90, 60), 1, s, y0, y1);
-    gfx_capsule(JP_X + 5, by - 7, JP_X + 5 + (leg ? 2 : -3), by - 1, 2.4f, UI_RGB(200, 90, 60), 1, s, y0, y1);
-    ui_rrect(JP_X - 11, (int)by - 27, 22, 20, 6, UI_RGB(235, 120, 80), s, y0, y1);
-    gfx_circle(JP_X - 1, by - 19, 3, C_WHITE, 1, s, y0, y1);
-    gfx_circle(JP_X + 6, by - 19, 3, C_WHITE, 1, s, y0, y1);
-    gfx_circle(JP_X, by - 19, 1.4f, UI_RGB(30, 30, 30), 1, s, y0, y1);
-    gfx_circle(JP_X + 7, by - 19, 1.4f, UI_RGB(30, 30, 30), 1, s, y0, y1);
-    gfx_capsule(JP_X, by - 27, JP_X + 2, by - 32, 1.2f, UI_RGB(235, 120, 80), 1, s, y0, y1);
-    gfx_circle(JP_X + 2, by - 33, 2, UI_RGB(255, 210, 90), 1, s, y0, y1);
-    topbar(NULL, s, y0, y1);
+    dn_draw(DN_X, DN_GROUND - dn_y, dn_duck && dn_y == 0, dn_y > 0 ? 0 : ((int)(dn_dist / 14) & 1), s_over, s, y0, y1);
+    topbar(g_set.keys && s_score < 40 ? "OK jump   hold < > duck" : NULL, s, y0, y1);
 }
 
 /* ---------------------------------------------------------------- picker */
@@ -795,11 +892,13 @@ typedef struct {
     void (*key)(int ev);
 } game_t;
 
+static const int ORDER[NGAMES] = {3, 0, 1, 2};  // picker tiles: Dino first
+
 static const game_t G[NGAMES] = {
     {"Snake", UI_RGB(90, 200, 110), sn_reset, sn_tick, sn_render, sn_key},
     {"Bricks", UI_RGB(240, 150, 60), br_reset, br_tick, br_render, br_key},
     {"Blocks", UI_RGB(70, 160, 240), bk_reset, bk_tick, bk_render, bk_key},
-    {"Jump", UI_RGB(235, 120, 80), jp_reset, jp_tick, jp_render, jp_key},
+    {"Dino", UI_RGB(86, 180, 96), dn_reset, dn_tick, dn_render, dn_key},
 };
 
 static void game_icon(int g, float x, float y, uint16_t* s, int y0, int y1)
@@ -833,11 +932,9 @@ static void game_icon(int g, float x, float y, uint16_t* s, int y0, int y1)
             }
         }
         break;
-    default:  // robot over a crystal
-        ui_rrect((int)x + 8, (int)y - 2, 12, 20, 3, UI_RGB(60, 200, 190), s, y0, y1);
-        ui_rrect((int)x - 20, (int)y - 18, 20, 18, 5, UI_RGB(235, 120, 80), s, y0, y1);
-        gfx_circle(x - 12, y - 11, 2.6f, C_WHITE, 1, s, y0, y1);
-        gfx_circle(x - 5, y - 11, 2.6f, C_WHITE, 1, s, y0, y1);
+    default:  // the dino by a cactus
+        dn_cactus((int)x + 12, (int)y + 22, 26, 1, s, y0, y1);
+        dn_draw(x - 10, y + 22, false, 0, false, s, y0, y1);
         break;
     }
 }
@@ -846,12 +943,13 @@ static void picker_render(uint16_t* s, int y0, int y1)
 {
     box(0, 0, W, H, C_BG, s, y0, y1);
     ui_text_center(&ui_font_s, "Games", W / 2, 16, UI_RGB(170, 174, 184), s, y0, y1);
-    for (int g = 0; g < NGAMES; g++) {
-        const int x = 10 + (g & 1) * 134, y = 30 + (g >> 1) * 86;
+    for (int t = 0; t < NGAMES; t++) {
+        const int g = ORDER[t];
+        const int x = 10 + (t & 1) * 134, y = 30 + (t >> 1) * 86;
         if (y >= y1 || y + 84 <= y0) {
             continue;
         }
-        const bool sel = g == s_sel;
+        const bool sel = t == s_sel;
         if (sel) {
             ui_rrect(x - 3, y - 3, 132, 84, 14, G[g].color, s, y0, y1);
         }
@@ -885,7 +983,7 @@ void games_start(void)
     nvs_handle_t h;
     if (nvs_open("buddy", NVS_READONLY, &h) == ESP_OK) {
         for (int g = 0; g < NGAMES; g++) {
-            char key[4] = {'g', 'b', (char)('0' + g), 0};
+            char key[4] = {'g', 'b', (char)('0' + (g == 3 ? 4 : g)), 0};
             nvs_get_u32(h, key, &s_best[g]);
         }
         nvs_close(h);
@@ -930,7 +1028,7 @@ bool games_key(int ev)
             return true;
         }
         if (four ? ev == BUTTON_SHORT : ev == BUTTON_LONG) {
-            play(s_sel);
+            play(ORDER[s_sel]);
             return true;
         }
         return ev == BUTTON_DOWN || ev == BUTTON_UP;  // back / double: the main menu

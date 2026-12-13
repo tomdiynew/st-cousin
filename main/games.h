@@ -1,6 +1,6 @@
 #pragma once
 
-/* Games mode: a 2x2 picker with four small games (Snake, Bricks, Blocks, Jump).
+/* Games mode: a 2x2 picker with four small games (Dino, Snake, Bricks, Blocks).
  * Four keys: < > choose / steer, OK play / action, Back pause -> games -> menu.
  * One key: short = next game, long = play, press = action, double click = back. Best scores in NVS. */
 #include <stdbool.h>
