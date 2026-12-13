@@ -115,3 +115,24 @@ void gfx_tri(float ax, float ay, float bx, float by, float cx, float cy, uint16_
         }
     }
 }
+
+void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0, int y1)
+{
+    static const uint8_t BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+    const int r0 = c0 >> 16 & 255, g0 = c0 >> 8 & 255, b0 = c0 & 255;
+    const int r1 = c1 >> 16 & 255, g1 = c1 >> 8 & 255, b1 = c1 & 255;
+    const int span = yb - ya > 1 ? yb - ya - 1 : 1;
+    for (int y = gfx_max(ya, y0); y < gfx_min(yb, y1); y++) {
+        const int t = (y - ya) * 256 / span;  // 0..256
+        const int r = r0 * 16 + ((r1 - r0) * 16 * t >> 8), g = g0 * 16 + ((g1 - g0) * 16 * t >> 8),
+                  b = b0 * 16 + ((b1 - b0) * 16 * t >> 8);  // 1/16 steps
+        uint16_t* row = strip + (y - y0) * W;
+        for (int x = 0; x < W; x++) {
+            const int d  = BAYER[y & 3][x & 3];  // 0..15
+            const int R  = gfx_min((r + d * 8) >> 7, 31);  // 8-bit * 16, plus up to one 5-bit step
+            const int G  = gfx_min((g + d * 4) >> 6, 63);
+            const int B  = gfx_min((b + d * 8) >> 7, 31);
+            row[x]       = UI_SWAP16((uint16_t)(R << 11 | G << 5 | B));
+        }
+    }
+}

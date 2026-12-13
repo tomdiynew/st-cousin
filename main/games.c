@@ -842,13 +842,7 @@ static void dn_bird(float x, float bottom, int flap, uint16_t* s, int y0, int y1
 
 static void dn_render(uint16_t* s, int y0, int y1)
 {
-    for (int y = gfx_max(y0, TOP); y < gfx_min(y1, DN_GROUND); y++) {  // day sky, paler toward the horizon
-        const uint16_t c   = gfx_blend(UI_RGB(90, 170, 235), UI_RGB(255, 226, 190), (y - TOP) * 16 / (DN_GROUND - TOP));
-        uint16_t*      row = s + (y - y0) * W;
-        for (int x = 0; x < W; x++) {
-            row[x] = c;
-        }
-    }
+    gfx_vgrad(TOP, DN_GROUND, 0x5AAAEB, 0xFFE2BE, s, y0, y1);  // day sky, paler toward the horizon (dithered)
     gfx_circle(226, 62, 15, UI_RGB(255, 236, 140), 1, s, y0, y1);  // sun
     for (int i = 0; i < 3; i++) {  // clouds drifting slowly
         const float x = fmodf(i * 110 + 600 - dn_dist * 0.12f, W + 80) - 40, y = TOP + 26 + i * 22;

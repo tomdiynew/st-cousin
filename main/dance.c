@@ -609,14 +609,7 @@ void dance_render(uint16_t* strip, int y0, int y1)
     const body_t* b     = &s_body;
 
     /* night sky: deep blue gradient */
-    for (int py = y0; py < y1 && py < FLOOR_Y; py++) {
-        const int      k   = py * 255 / FLOOR_Y;
-        uint16_t*      row = strip + (py - y0) * W;
-        const uint16_t c   = gfx_rgb(8 + k * 16 / 255, 14 + k * 30 / 255, 40 + k * 50 / 255);
-        for (int px = 0; px < W; px++) {
-            row[px] = c;
-        }
-    }
+    gfx_vgrad(0, FLOOR_Y, 0x080E28, 0x182C5A, strip, y0, y1);  // dithered: no bands
     /* stars and the moon */
     for (int i = 0; i < 14; i++) {
         const float x = 6 + hash1(i) * (W - 12), y = 78 + TY + hash1(i + 100) * (FLOOR_Y - 176);

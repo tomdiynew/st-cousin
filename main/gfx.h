@@ -43,6 +43,10 @@ static inline uint16_t gfx_rgb(int r, int g, int b)
     return UI_SWAP16((uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)));
 }
 
+/* Vertical gradient over rows [ya, yb), full width: 0xRRGGBB c0 at ya to c1 at yb. Interpolated in 8 bits per
+ * channel and dithered (4x4 ordered) down to RGB565, so it shows no bands */
+void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0, int y1);
+
 /* Filled disc */
 void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16_t* strip, int y0, int y1);
 
