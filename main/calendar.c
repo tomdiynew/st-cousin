@@ -307,34 +307,27 @@ static void view_today(uint16_t* s, int y0, int y1)
     if (!g_set.cal_24h) {
         txt(&ui_font_m, S.hh < 12 ? "AM" : "PM", W - 14, 98, 2, C_DIM, C_BG, s, y0, y1);
     }
-    snprintf(buf, sizeof buf, "%d %s %d", S.d, MONTHS[S.m - 1], S.y);
-    txt(&ui_font_m, buf, 14, 98, 0, C_TXT, C_BG, s, y0, y1);
-    gfx_rect(14, 120, W - 28, 1, UI_RGB(42, 46, 58), s, y0, y1);
+    snprintf(buf, sizeof buf, "%d %.3s %d", S.d, MONTHS[S.m - 1], S.y);  // "13 Dec 2026": bold, bright
+    txt(&ui_font_lb, buf, 12, 95, 0, C_GREEN, C_BG, s, y0, y1);
+    gfx_rect(14, 124, W - 28, 1, UI_RGB(42, 46, 58), s, y0, y1);
 
-    /* left: week number and day of the year */
-    txt(&ui_font_s, "WEEK", 14, 128, 0, C_DIM, C_BG, s, y0, y1);
-    snprintf(buf, sizeof buf, "Week %d", S.week);
-    txt(&ui_font_m, buf, 14, 143, 0, C_TXT, C_BG, s, y0, y1);
-    const int doy = (int)(cal_day_number(S.y, S.m, S.d) - cal_day_number(S.y, 1, 1)) + 1;
-    const int yl  = (int)(cal_day_number(S.y + 1, 1, 1) - cal_day_number(S.y, 1, 1));
-    snprintf(buf, sizeof buf, "Day %d of %d", doy, yl);
-    txt(&ui_font_s, buf, 14, 164, 0, C_DIM, C_BG, s, y0, y1);
-    /* right: today's weather */
+    /* today's weather, centred */
     if (S.w_ok) {
-        icon(S.w.now_code, 188, 146, 38, s, y0, y1);
+        const int dx = -85;
+        icon(S.w.now_code, 188 + dx, 148, 38, s, y0, y1);
         temp_str(buf, sizeof buf, S.w.now_t);
-        txt(&ui_font_lb, buf, 212, 128, 0, C_TXT, C_BG, s, y0, y1);
+        txt(&ui_font_lb, buf, 212 + dx, 130, 0, C_TXT, C_BG, s, y0, y1);
         char lo[8], hi[8];
         temp_str(lo, sizeof lo, S.w.lo[0]);
         temp_str(hi, sizeof hi, S.w.hi[0]);
         snprintf(buf, sizeof buf, "%s - %s", lo, hi);
-        txt(&ui_font_s, buf, 212, 156, 0, C_DIM, C_BG, s, y0, y1);
+        txt(&ui_font_s, buf, 212 + dx, 158, 0, C_DIM, C_BG, s, y0, y1);
         if (S.w.pop[0] >= 0) {
             snprintf(buf, sizeof buf, "Rain %d%%", S.w.pop[0]);
-            txt(&ui_font_s, buf, 212, 172, 0, C_RAIN, C_BG, s, y0, y1);
+            txt(&ui_font_s, buf, 212 + dx, 174, 0, C_RAIN, C_BG, s, y0, y1);
         }
     } else {
-        txt(&ui_font_s, "Weather...", W - 14, 150, 2, C_FAINT, C_BG, s, y0, y1);
+        txt(&ui_font_s, "Weather...", W / 2, 150, 1, C_FAINT, C_BG, s, y0, y1);
     }
     bottom_bar(s, y0, y1);
     holiday_line(s, y0, y1);
