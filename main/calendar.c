@@ -54,7 +54,6 @@ static time_t s_calc_at = -1;
 
 static const char* const MONTHS[] = {"January", "February", "March",     "April",   "May",      "June",
                                      "July",    "August",   "September", "October", "November", "December"};
-static const char* const DAYS[]   = {"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"};
 static const char* const DAY3[]   = {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"};
 static const char* const DAYS3[]  = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
