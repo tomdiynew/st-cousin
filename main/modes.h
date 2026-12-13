@@ -1,8 +1,9 @@
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 
 /* One mode runs per boot (no PSRAM: BLE and Wi-Fi are not kept together). Switching = NVS + restart. */
-typedef enum { MODE_XMAS, MODE_CLAUDE, MODE_CAL, MODE_TODO, MODE_COUNT } buddy_mode_t;
+typedef enum { MODE_XMAS, MODE_CLAUDE, MODE_CAL, MODE_TODO, MODE_GAMES, MODE_COUNT } buddy_mode_t;
 
 typedef struct {
     const char* name;                                       // ASCII, for the log
@@ -12,6 +13,7 @@ typedef struct {
     void (*render)(int64_t now_ms, uint16_t* strip, int y0, int y1);
     void (*on_long)(void);                                  // long press inside the mode (may be NULL)
     void (*on_step)(int dir);                               // left -1 / right +1 / back 0 = home (may be NULL)
+    bool (*on_key)(int ev);                                 // every key first (incl. DOWN/UP); true = used (may be NULL)
 } mode_def_t;
 
 extern const mode_def_t g_modes[MODE_COUNT];

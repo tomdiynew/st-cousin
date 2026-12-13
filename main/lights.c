@@ -140,10 +140,17 @@ void lights_preview(int ms) { s_preview_until = esp_timer_get_time() + (int64_t)
 
 static volatile uint32_t s_frames, s_shown;  // lights task loops / frames sent to the strip
 static volatile int      s_dbg_fx = -1, s_dbg_playing, s_dbg_bri;
+static volatile float    s_lim = 1;       // share of the wanted brightness the current cap let through (last frame)
+static volatile int64_t  s_lim_at;        // when that frame was sent
 int lights_status(char* out, int n)
 {
     return snprintf(out, n, "{\"fx\":%d,\"playing\":%d,\"bri_pct\":%d,\"loops\":%lu,\"shown\":%lu}", s_dbg_fx,
                     s_dbg_playing, s_dbg_bri, (unsigned long)s_frames, (unsigned long)s_shown);
+}
+
+int lights_limit_pct(void)
+{
+    return esp_timer_get_time() - s_lim_at > 1000000 ? -1 : (int)(s_lim * 100 + 0.5f);
 }
 
 /* Brightness setting, current cap (about 20 mA per colour at full), gamma 2; then send */
@@ -157,7 +164,9 @@ static void show(const rgb_t* px, int n, float bri)
         g2[i]         = (rgb_t){r * r, g * g, b * b};
         ma += (g2[i].r + g2[i].g + g2[i].b) * bri * 20;
     }
-    const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
+    s_lim    = ma > LIMIT_MA ? LIMIT_MA / ma : 1;
+    s_lim_at = esp_timer_get_time();
+    const float k = bri * s_lim;
     for (int i = 0; i < n; i++) {
         led_strip_set_pixel(s_strip, i, (uint32_t)(g2[i].r * k * 255), (uint32_t)(g2[i].g * k * 255), (uint32_t)(g2[i].b * k * 255));
     }

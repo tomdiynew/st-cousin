@@ -101,14 +101,14 @@ void settings_screen_render(uint32_t held_ms, uint16_t* strip, int y0, int y1)
     if (!ip) {
         ui_text(&ui_font_s, "Not on Wi-Fi.", tx, 68, dim, strip, y0, y1);
     } else {
-        ui_text(&ui_font_s, "Scan with the", tx, 68, dim, strip, y0, y1);
-        ui_text(&ui_font_s, "phone camera,", tx, 86, dim, strip, y0, y1);
-        ui_text(&ui_font_s, "or open:", tx, 104, dim, strip, y0, y1);
-        ui_text(&ui_font_s, "st-cousin.local", tx, 128, acc, strip, y0, y1);
-        ui_text(&ui_font_s, ip, tx, 148, acc, strip, y0, y1);
-        ui_text(&ui_font_s, "(same Wi-Fi)", tx, 166, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "Scan with the", tx, 66, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "phone camera,", tx, 82, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "or open:", tx, 98, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "st-cousin.local", tx, 118, acc, strip, y0, y1);
+        ui_text(&ui_font_s, ip, tx, 136, acc, strip, y0, y1);
+        ui_text(&ui_font_s, "(same Wi-Fi)", tx, 152, dim, strip, y0, y1);
     }
-    ui_text(&ui_font_s, "Hold OK 8 s:", tx, 188, dim, strip, y0, y1);
-    ui_text(&ui_font_s, "new Wi-Fi", tx, 206, dim, strip, y0, y1);
-    ui_text(&ui_font_s, "Other key: back", tx, 228, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "Hold OK 8 s:", tx, 172, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "new Wi-Fi", tx, 188, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "Other key: back", tx, 206, dim, strip, y0, y1);
 }

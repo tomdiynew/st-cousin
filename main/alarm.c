@@ -253,7 +253,7 @@ void alarm_render(int64_t now, uint16_t* s, int y0, int y1)
     snprintf(buf, sizeof buf, "%02d:%02d", s_ring_hh, s_ring_mi);
     ui_text_center(&ui_font_clock, buf, SCR_W / 2, 132, UI_RGB(255, 255, 255), s, y0, y1);
     ui_text_center(&ui_font_m, s_ring_label, SCR_W / 2, 182, UI_RGB(255, 210, 160), s, y0, y1);
-    ui_text_center(&ui_font_s, "Short press: stop    Long press: snooze 5 min", SCR_W / 2, 222,
+    ui_text_center(&ui_font_s, "Short press: stop    Long press: snooze 5 min", SCR_W / 2, 222 - SCR_CUT_B,
                    UI_RGB(170, 174, 184), s, y0, y1);
 }
 

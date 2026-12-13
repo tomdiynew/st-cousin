@@ -19,6 +19,10 @@ void lights_preview(int ms);
 /* For /api/info: what the strip shows now, e.g. {"fx":2,"playing":1,"on":1,"fps":50,"frames":1234} */
 int lights_status(char* out, int n);
 
+/* How much of the brightness setting the current cap (g_set.led_ma) lets through in the last second, in %;
+ * 100 = not limited, -1 = the strip is not being drawn now */
+int lights_limit_pct(void);
+
 /* Effects (settings led_fx); colours = settings led_col[0..2] */
 enum { LED_FX_MUSIC, LED_FX_SOLID, LED_FX_BREATHE, LED_FX_RAINBOW, LED_FX_COMET, LED_FX_TWINKLE, LED_FX_WAVE, LED_FX_FIRE,
        LED_FX_THEATER, LED_FX_COUNT };

@@ -21,7 +21,7 @@ static int    s_n;
 static int    s_page;
 
 #define ROWS  7
-#define ROW_H 24
+#define ROW_H 22
 #define TOP   44
 
 static void save(void)
@@ -134,7 +134,7 @@ void todo_render(int64_t now, uint16_t* s, int y0, int y1, uint16_t accent)
     }
     if (pages() > 1) {
         snprintf(buf, sizeof buf, "Page %d/%d  -  long press: next", s_page + 1, pages());
-        ui_text_center(&ui_font_s, buf, SCR_W / 2, 228, UI_RGB(141, 147, 160), s, y0, y1);
+        ui_text_center(&ui_font_s, buf, SCR_W / 2, 228 - SCR_CUT_B, UI_RGB(141, 147, 160), s, y0, y1);
     }
 }
 

@@ -317,6 +317,7 @@ void           button_init(void) {}
 void           button_flush(void) {}
 void           button_set_fast(bool f) { (void)f; }
 uint32_t       button_held_ms(void) { return 0; }
+bool           button_is_down(button_event_t k) { (void)k; return false; }
 button_event_t button_get(TickType_t timeout)
 {
     const int64_t t = timeline_ms();
@@ -344,6 +345,8 @@ static void parse_script(const char* s)
                              : strcmp(c + 1, "left") == 0   ? BUTTON_LEFT
                              : strcmp(c + 1, "right") == 0  ? BUTTON_RIGHT
                              : strcmp(c + 1, "back") == 0   ? BUTTON_BACK
+                             : strcmp(c + 1, "down") == 0   ? BUTTON_DOWN
+                             : strcmp(c + 1, "up") == 0     ? BUTTON_UP
                                                             : BUTTON_SHORT;  // "short" / "ok"
         s_nkeys++;
     }
@@ -352,7 +355,7 @@ static void parse_script(const char* s)
 int main(int argc, char** argv)
 {
     if (argc < 5) {
-        fprintf(stderr, "usage: %s OUTDIR MODE(1-4) SCRIPT END_MS [FPS]\n", argv[0]);
+        fprintf(stderr, "usage: %s OUTDIR MODE(1-5) SCRIPT END_MS [FPS]\n", argv[0]);
         return 1;
     }
     s_argv   = argv;
@@ -398,4 +401,6 @@ void sim_alarm_hook(void)
 }
 void logbuf_init(void) {}
 void lights_init(void) {}
+void lights_preview(int ms) { (void)ms; }
+int  lights_limit_pct(void) { return getenv("SIM_LEDLIM") ? atoi(getenv("SIM_LEDLIM")) : -1; }
 esp_err_t lcd_set_flip(bool flip) { (void)flip; return ESP_OK; }

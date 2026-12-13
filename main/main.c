@@ -33,6 +33,7 @@
 #include "alarm.h"
 #include "logbuf.h"
 #include "menu.h"
+#include "lights_ui.h"
 #include "song.h"
 #include "lights.h"
 #include "settings.h"
@@ -57,6 +58,7 @@ static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
 static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
+static bool    s_lights_show;   // menu card "Lights": strip settings on the screen (lights_ui.c)
 static bool    s_info_show;     // menu card "Settings" opened: QR code of the web page (any key: back to the menu)
 static bool    s_setup_show;    // Wi-Fi setup card on screen (own hotspot open; any key hides it)
 static bool    s_started;       // the running mode's start() ran (power-on: not yet, the menu is open first)
@@ -117,6 +119,9 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
             alarm_render(now, bufs[cur], y0, y1);
         } else if (s_setup_show) {
             setup_screen_render(bufs[cur], y0, y1);
+        } else if (s_lights_show) {
+            lights_ui_render(bufs[cur], y0, y1);
+            alarm_badge_render(bufs[cur], y0, y1);
         } else if (s_info_show) {
             settings_screen_render(button_held_ms(), bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
@@ -153,8 +158,8 @@ static void toast_render(int64_t now, uint16_t* strip, int y0, int y1)
         return;
     }
     const int w = ui_text_width(&ui_font_m, s_toast) + 32;
-    ui_rrect((W - w) / 2, H - 52, w, 36, 18, UI_RGB(40, 44, 56), strip, y0, y1);
-    ui_text_center(&ui_font_m, s_toast, W / 2, H - 34, UI_RGB(255, 255, 255), strip, y0, y1);
+    ui_rrect((W - w) / 2, SCR_VIS_H - 52, w, 36, 18, UI_RGB(40, 44, 56), strip, y0, y1);
+    ui_text_center(&ui_font_m, s_toast, W / 2, SCR_VIS_H - 34, UI_RGB(255, 255, 255), strip, y0, y1);
 }
 
 /* Four-key mode starts the first time left / right / back is pressed (saved; the System tab can reset it) */
@@ -193,6 +198,11 @@ static void open_picked(void)
         s_info_show = true;
         return;
     }
+    if (s_menu == MENU_LIGHTS) {
+        lights_ui_open();
+        s_lights_show = true;
+        return;
+    }
     if (s_menu == s_mode) {
         if (!s_started) {  // it only sat behind the power-on menu: start it
             s_menu = -1;
@@ -217,6 +227,9 @@ static void handle_key(button_event_t ev)
 {
     const bool four = g_set.keys;
     const int  dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
+    if (s_menu < 0 && g_modes[s_mode].on_key && g_modes[s_mode].on_key(ev)) {
+        return;
+    }
     if (s_menu < 0) {
         if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || ev == BUTTON_BACK) {
             menu_show();  // back = always the menu (Christmas music stops)
@@ -304,6 +317,9 @@ void app_main(void)
                 four_keys_seen();
             }
             if (ev == BUTTON_DOWN || ev == BUTTON_UP) {
+                if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && s_menu < 0 && g_modes[s_mode].on_key) {
+                    g_modes[s_mode].on_key(ev);  // games react on the press itself
+                }
                 continue;
             }
             if (alarm_ringing()) {
@@ -312,6 +328,10 @@ void app_main(void)
             }
             if (s_setup_show) {
                 s_setup_show = false;  // hide the setup card (the hotspot stays open)
+                continue;
+            }
+            if (s_lights_show) {
+                s_lights_show = lights_ui_key(ev);  // back: to the menu, on the Lights card
                 continue;
             }
             if (s_info_show) {
@@ -324,7 +344,7 @@ void app_main(void)
         }
         /* hold the key 8 s: open the setup hotspot now */
         const uint32_t held = button_held_ms();
-        if (held >= 8000 && !hold_done) {
+        if (held >= 8000 && !hold_done && !(s_mode == MODE_GAMES && s_menu < 0)) {  // not while playing
             hold_done = true;
             wifi_setup_now();
         } else if (held == 0) {
@@ -334,6 +354,7 @@ void app_main(void)
         if (ap && !ap_was) {
             s_setup_show = true;  // the hotspot just opened: show how to join it
             s_info_show  = false;
+            s_lights_show = false;
             s_menu       = -1;
         } else if (!ap) {
             s_setup_show = false;

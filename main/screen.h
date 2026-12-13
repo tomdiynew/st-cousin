@@ -16,3 +16,8 @@
 #define SCR_W 240
 #define SCR_H 280
 #endif
+
+/* Rows at the bottom hidden by the enclosure (user, 2026-12-13: the calendar's holiday line was half covered,
+ * about 14 px). Everything that matters is laid out above SCR_VIS_H; backgrounds still fill to SCR_H. */
+#define SCR_CUT_B 14
+#define SCR_VIS_H (SCR_H - SCR_CUT_B)

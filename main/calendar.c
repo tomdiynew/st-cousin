@@ -255,7 +255,7 @@ static void icon(int code, float cx, float cy, float z, uint16_t* s, int y0, int
 
 /* ------------------------------------------------------------------ views ---------------------------------- */
 
-#define BAR_Y 212
+#define BAR_Y (212 - SCR_CUT_B)  // the bar is drawn to SCR_H, its text centred in the visible part
 
 static void bottom_bar(uint16_t* s, int y0, int y1) { gfx_rect(0, BAR_Y, W, H - BAR_Y, C_BAR, s, y0, y1); }
 
@@ -281,7 +281,7 @@ static void holiday_line(uint16_t* s, int y0, int y1)
         f = &ui_font_s;
     }
     const int x   = (W - tw(f, a) - tw(f, b)) / 2;
-    const int cy  = BAR_Y + (H - BAR_Y - cap_h(f)) / 2;
+    const int cy  = BAR_Y + (SCR_VIS_H - BAR_Y - cap_h(f)) / 2;
     const int wa  = txt(f, a, x, cy, 0, C_TXT, C_BAR, s, y0, y1);
     txt(f, b, x + wa, cy, 0, C_RED, C_BAR, s, y0, y1);
 }
@@ -335,8 +335,8 @@ static void view_today(uint16_t* s, int y0, int y1)
 
 #define GRID_X  7
 #define GRID_W  38
-#define GRID_Y  60
-#define GRID_RH 25
+#define GRID_Y  58
+#define GRID_RH 23
 
 static void view_month(uint16_t* s, int y0, int y1)
 {
@@ -356,7 +356,7 @@ static void view_month(uint16_t* s, int y0, int y1)
         txt(&ui_font_s, DAY3[wd], GRID_X + GRID_W * c + GRID_W / 2, 45, 1, wd == 6 ? C_RED : C_DIM, C_BG, s, y0, y1);
     }
     /* rows are fitted to 5 or 6 weeks */
-    const int rh = S.rows > 5 ? GRID_RH : GRID_RH + 5;
+    const int rh = S.rows > 5 ? GRID_RH : GRID_RH + 4;
     for (int r = 0; r < S.rows; r++) {
         const int top = GRID_Y + r * rh;
         if (!in_rows(top, rh, y0, y1)) {
@@ -379,7 +379,7 @@ static void view_month(uint16_t* s, int y0, int y1)
             snprintf(buf, sizeof buf, "%d", dn);
             txt(&ui_font_m, buf, cx, top + 4, 1, col, bg, s, y0, y1);
             if (!other && S.hol[idx]) {
-                gfx_circle(cx, top + 23.5f, 1.8f, C_RED, 1, s, y0, y1);
+                gfx_circle(cx, top + 21.5f, 1.8f, C_RED, 1, s, y0, y1);
             }
         }
     }
@@ -394,7 +394,7 @@ static void view_month(uint16_t* s, int y0, int y1)
         }
         const ui_font_t* f = tw(&ui_font_m, line) + 12 > W - 16 ? &ui_font_s : &ui_font_m;
         const int        w = tw(f, line) + 10;
-        const int        x = (W - w) / 2, cy = BAR_Y + (H - BAR_Y - cap_h(f)) / 2;
+        const int        x = (W - w) / 2, cy = BAR_Y + (SCR_VIS_H - BAR_Y - cap_h(f)) / 2;
         gfx_circle(x + 3, cy + cap_h(f) / 2.0f, 3, C_RED, 1, s, y0, y1);
         txt(f, line, x + 10, cy, 0, C_TXT, C_BAR, s, y0, y1);
     }
@@ -416,7 +416,7 @@ static void view_weather(uint16_t* s, int y0, int y1)
     const ui_font_t* f = 12 + cw + 12 + tw(&ui_font_m, buf) <= W - 12 ? &ui_font_m : &ui_font_s;
     txt(f, buf, W - 12, f == &ui_font_m ? 19 : 22, 2, C_DIM, C_BG, s, y0, y1);
     for (int i = 0; i < CAL_DAYS; i++) {
-        const int x = 7 + i * 54, top = 48, h = 158;
+        const int x = 7 + i * 54, top = 46, h = 146;
         if (!in_rows(top, h, y0, y1)) {
             continue;
         }

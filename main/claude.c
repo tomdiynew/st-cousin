@@ -260,18 +260,18 @@ void claude_render(int64_t now, uint16_t* strip, int y0, int y1)
     /* waiting: a flashing frame round the screen */
     if (s && s->st == CS_WAITING && (now / 400) % 2 == 0) {
         gfx_rect(0, 0, SCR_W, 4, col, strip, y0, y1);
-        gfx_rect(0, SCR_H - 4, SCR_W, 4, col, strip, y0, y1);
+        gfx_rect(0, SCR_VIS_H - 4, SCR_W, 4, col, strip, y0, y1);
         gfx_rect(0, 0, 4, SCR_H, col, strip, y0, y1);
         gfx_rect(SCR_W - 4, 0, 4, SCR_H, col, strip, y0, y1);
     }
-    ui_text_center(&ui_font_lb, head, SCR_W / 2, EYES_H + 8, col, strip, y0, y1);
+    ui_text_center(&ui_font_lb, head, SCR_W / 2, EYES_H + 4, col, strip, y0, y1);
     char fitted[64];
     snprintf(fitted, sizeof fitted, "%s", sub);
     while (ui_text_width(&ui_font_m, fitted) > SCR_W - 24 && strlen(fitted) > 4) {
         fitted[strlen(fitted) - 4] = 0;
         strcat(fitted, "...");
     }
-    ui_text_center(&ui_font_m, fitted, SCR_W / 2, EYES_H + 40, UI_RGB(170, 174, 184), strip, y0, y1);
+    ui_text_center(&ui_font_m, fitted, SCR_W / 2, EYES_H + 30, UI_RGB(170, 174, 184), strip, y0, y1);
     if (count > 1) {
         char n[16];
         snprintf(n, sizeof n, "+%d", count - 1);

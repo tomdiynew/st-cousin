@@ -41,3 +41,6 @@ void button_flush(void);
 
 /* How long the key has been held down, 0 when up (or when the press is being ignored) */
 uint32_t button_held_ms(void);
+
+/* Is the key down right now (debounced)? BUTTON_LEFT / BUTTON_RIGHT / BUTTON_BACK, anything else = OK */
+bool button_is_down(button_event_t key);

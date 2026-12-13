@@ -16,6 +16,7 @@ static QueueHandle_t     s_events;
 static volatile uint32_t s_held_ms;
 static volatile bool     s_flush_req;
 static volatile bool     s_fast;
+static volatile bool     s_down[4];  // left, right, back, OK
 
 void button_set_fast(bool fast) { s_fast = fast; }
 
@@ -64,6 +65,7 @@ static void button_task(void* arg)
             x_stable[i]  = r != x_down[i] ? x_stable[i] + 1 : 0;
             if (x_stable[i] >= DEBOUNCE_SAMPLES) {
                 x_down[i]   = r;
+                s_down[i]   = r;
                 x_stable[i] = 0;
                 if (r && !s_flush_req) {
                     emit(EXTRA[i].ev);
@@ -119,6 +121,7 @@ static void button_task(void* arg)
             }
         }
         s_held_ms = pressed && !ignore ? held : 0;
+        s_down[3] = pressed && !ignore;
     }
 }
 
@@ -155,6 +158,11 @@ void button_flush(void)
         vTaskDelay(1);
     }
     xQueueReset(s_events);
+}
+
+bool button_is_down(button_event_t key)
+{
+    return s_down[key == BUTTON_LEFT ? 0 : key == BUTTON_RIGHT ? 1 : key == BUTTON_BACK ? 2 : 3];
 }
 
 uint32_t button_held_ms(void)

@@ -100,6 +100,17 @@ static void icon(int m, float x, float y, float k, uint16_t fg, uint16_t acc, fl
         }
         break;
     }
+    case MENU_LIGHTS:  // light bulb with rays
+        gfx_circle(x, y - 4 * k, 13 * k, fg, a, s, y0, y1);
+        gfx_tri(x - 9 * k, y + 3 * k, x + 9 * k, y + 3 * k, x, y + 14 * k, fg, a, s, y0, y1);
+        rrect((int)(x - 7 * k), (int)(y + 10 * k), (int)(14 * k), (int)(8 * k), (int)(2 * k), fg, s, y0, y1);
+        gfx_capsule(x - 5 * k, y + 14 * k, x + 5 * k, y + 14 * k, 1.2f * k, acc, a, s, y0, y1);
+        for (int i = 0; i < 5; i++) {
+            const float t = (float)M_PI * (1.0f + i / 4.f);
+            gfx_capsule(x + 18 * k * cosf(t), y - 4 * k + 18 * k * sinf(t), x + 23 * k * cosf(t), y - 4 * k + 23 * k * sinf(t),
+                        1.8f * k, fg, a, s, y0, y1);
+        }
+        break;
     case MENU_SETTINGS:  // gear
         for (int i = 0; i < 8; i++) {
             const float t = i * (float)M_PI / 4;
@@ -108,6 +119,14 @@ static void icon(int m, float x, float y, float k, uint16_t fg, uint16_t acc, fl
         gfx_circle(x, y, 15 * k, fg, a, s, y0, y1);
         gfx_circle(x, y, 6.5f * k, acc, a, s, y0, y1);
         break;
+    case MODE_GAMES: {  // game pad
+        rrect((int)(x - 24 * k), (int)(y - 12 * k), (int)(48 * k), (int)(26 * k), (int)(12 * k), fg, s, y0, y1);
+        gfx_capsule(x - 15 * k, y + 1 * k, x - 7 * k, y + 1 * k, 2.2f * k, acc, a, s, y0, y1);
+        gfx_capsule(x - 11 * k, y - 3 * k, x - 11 * k, y + 5 * k, 2.2f * k, acc, a, s, y0, y1);
+        gfx_circle(x + 10 * k, y + 4 * k, 3 * k, acc, a, s, y0, y1);
+        gfx_circle(x + 16 * k, y - 2 * k, 3 * k, acc, a, s, y0, y1);
+        break;
+    }
     default:  // to-do: three ticked / open rows
         for (int r = 0; r < 3; r++) {
             const float ry = y - 14 * k + r * 14 * k;
@@ -154,7 +173,8 @@ void menu_render(int running, bool four, uint16_t* s, int y0, int y1)
         }
         const int               m   = wrap(order[i]);
         static const mode_def_t set = {.title = "Settings", .accent = UI_RGB(255, 170, 60)};
-        const mode_def_t*       md  = m == MENU_SETTINGS ? &set : &g_modes[m];
+        static const mode_def_t lit_ = {.title = "Lights", .accent = UI_RGB(225, 170, 30)};
+        const mode_def_t*       md  = m == MENU_SETTINGS ? &set : m == MENU_LIGHTS ? &lit_ : &g_modes[m];
         const int               lit = (int)(16 - 9 * fminf(d, 1.f));  // 16 = full colour, 7 = dim
         const uint16_t          bg  = gfx_blend(UI_RGB(10, 11, 15), card, lit);
         const uint16_t          acc = gfx_blend(UI_RGB(10, 11, 15), md->accent, lit);
@@ -176,8 +196,8 @@ void menu_render(int running, bool four, uint16_t* s, int y0, int y1)
     const int sel = menu_sel();
     for (int i = 0; i < MENU_COUNT; i++) {
         const float dx = SCR_W / 2 + (i - (MENU_COUNT - 1) / 2.f) * 14;
-        const uint16_t ac = i == MENU_SETTINGS ? UI_RGB(255, 170, 60) : g_modes[i].accent;
-        gfx_circle(dx, 194, i == sel ? 4 : 2.6f, i == sel ? ac : UI_RGB(90, 94, 106), 1, s, y0, y1);
+        const uint16_t ac = i == MENU_SETTINGS ? UI_RGB(255, 170, 60) : i == MENU_LIGHTS ? UI_RGB(225, 170, 30) : g_modes[i].accent;
+        gfx_circle(dx, 190, i == sel ? 4 : 2.6f, i == sel ? ac : UI_RGB(90, 94, 106), 1, s, y0, y1);
     }
-    ui_text_center(&ui_font_s, four ? "< >  choose          OK  open" : "Short: next   Long: open", SCR_W / 2, 222, UI_RGB(150, 154, 162), s, y0, y1);
+    ui_text_center(&ui_font_s, four ? "< >  choose          OK  open" : "Short: next   Long: open", SCR_W / 2, 222 - SCR_CUT_B, UI_RGB(150, 154, 162), s, y0, y1);
 }

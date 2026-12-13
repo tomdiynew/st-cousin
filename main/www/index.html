@@ -236,7 +236,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="sys">
   <div class="card"><h2>At power on</h2>
-    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option></select>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option></select>
   </div>
   <div class="card"><h2>Screen</h2>
     <div class="row"><label>Turn the picture upside down</label><label class="sw"><input type="checkbox" id="flip"><span></span></label></div>
@@ -247,7 +247,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Switches to four keys by itself the first time ◀, ▶ or Back is pressed.</p>
   </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button></div>
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
@@ -262,7 +262,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['Christmas','Claude','Calendar','To-do'];
+const MODES=['Christmas','Claude','Calendar','To-do','Games'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{

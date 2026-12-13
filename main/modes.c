@@ -7,6 +7,7 @@
 #include "calendar.h"
 #include "claude.h"
 #include "todo.h"
+#include "games.h"
 #include "dance.h"
 #include "gfx.h"
 #include "screen.h"
@@ -50,4 +51,5 @@ const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), claude_start, claude_render, claude_long, claude_step},
     [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, calendar_render, calendar_long, calendar_step},
     [MODE_TODO]    = {"todo", "To-do", UI_RGB(70, 120, 230), NULL, todo_mode_render, todo_next_page, todo_step},
+    [MODE_GAMES]   = {"games", "Games", UI_RGB(150, 90, 220), games_start, games_render, NULL, NULL, games_key},
 };
