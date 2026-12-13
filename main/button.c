@@ -43,6 +43,20 @@ static void button_task(void* arg)
     bool     x_down[N_EXTRA] = {0};
     int      x_stable[N_EXTRA] = {0};
 
+    /* A key that is already down at start (held, or a stuck / miswired line) does nothing until it is released */
+    vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+    pressed = gpio_get_level(BOARD_BTN) == BOARD_BTN_ACTIVE_LEVEL
+#if BOARD_BTN2 >= 0
+              || gpio_get_level(BOARD_BTN2) == 0
+#endif
+        ;
+    ignore = pressed;
+    for (int i = 0; i < (int)N_EXTRA; i++) {
+        x_down[i] = gpio_get_level(EXTRA[i].pin) == 0;  // no event for it until it goes up and down again
+    }
+    ESP_LOGI(TAG, "keys down at start: BOOT %d  OK %d  left %d  right %d  back %d%s", gpio_get_level(BOARD_BTN) == 0,
+             gpio_get_level(BOARD_BTN2) == 0, x_down[0], x_down[1], x_down[2], pressed ? "  (OK ignored until released)" : "");
+
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
         for (int i = 0; i < (int)N_EXTRA; i++) {
@@ -58,7 +72,7 @@ static void button_task(void* arg)
         }
         if (s_flush_req) {
             clicks      = 0;
-            ignore      = pressed;
+            ignore      = ignore || pressed;
             s_held_ms   = 0;
             s_flush_req = false;  // last: button_flush() returns once this is seen
         }
