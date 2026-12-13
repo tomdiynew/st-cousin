@@ -20,7 +20,7 @@ static const char* TAG = "alarm";
 static alarm_t s_al[ALARM_MAX];
 static int     s_n;
 static int     s_ringing = -1;     // index ringing (ALARM_MAX = test / snooze), -1 = none
-static long    s_ring_at;          // local minute it started (day * 1440 + minute)
+static int64_t s_ring_at;          // esp_timer time it started ringing (monotonic: clock jumps can't affect it)
 static long    s_last_fired = -1;  // local minute last checked as fired (no double ring in one minute)
 static long    s_snooze_min = -1;  // local minute a snoozed alarm rings again
 static char    s_ring_label[24];
@@ -52,10 +52,10 @@ void alarm_init(void)
     }
 }
 
-static void ring(int idx, int hh, int mi, const char* label, long minute)
+static void ring(int idx, int hh, int mi, const char* label)
 {
     s_ringing = idx;
-    s_ring_at = minute;
+    s_ring_at = esp_timer_get_time();
     s_ring_hh = hh, s_ring_mi = mi;
     snprintf(s_ring_label, sizeof s_ring_label, "%s", label && *label ? label : "Alarm");
     s_ring_t0 = 0;
@@ -117,28 +117,27 @@ void alarm_tick(void)
     const bool have_clock = clock_local(&t);
     if (s_timer_end && esp_timer_get_time() >= s_timer_end && s_ringing < 0) {
         s_timer_end = 0;
-        ring(ALARM_MAX, have_clock ? t.hh : 0, have_clock ? t.mi : 0, s_timer_label,
-             have_clock ? t.day * 1440 + t.hh * 60 + t.mi : 0);
+        ring(ALARM_MAX, have_clock ? t.hh : 0, have_clock ? t.mi : 0, s_timer_label);
         return;
     }
-    if (!have_clock) {
-        return;
-    }
-    const long minute = t.day * 1440 + t.hh * 60 + t.mi;
     if (s_ringing >= 0) {
-        if (minute - s_ring_at >= RING_MAX_MIN) {
+        if (esp_timer_get_time() - s_ring_at >= (int64_t)RING_MAX_MIN * 60 * 1000000) {
             ESP_LOGI(TAG, "not answered, stopped");
             stop();
         }
         return;
     }
+    if (!have_clock) {
+        return;
+    }
+    const long minute = t.day * 1440 + t.hh * 60 + t.mi;  // day = days since 1970: no wrap at month/year end
     if (minute == s_last_fired) {
         return;
     }
-    if (minute == s_snooze_min) {
+    if (s_snooze_min >= 0 && minute >= s_snooze_min) {  // >=: a clock step forward must not skip it
         s_last_fired = minute;
         s_snooze_min = -1;
-        ring(ALARM_MAX, t.hh, t.mi, s_ring_label, minute);
+        ring(ALARM_MAX, t.hh, t.mi, s_ring_label);
         return;
     }
     for (int i = 0; i < s_n; i++) {
@@ -151,7 +150,7 @@ void alarm_tick(void)
             a->on = 0;  // a one-off alarm
             save();
         }
-        ring(i, a->hh, a->mi, a->label, minute);
+        ring(i, a->hh, a->mi, a->label);
         return;
     }
 }
@@ -180,7 +179,7 @@ void alarm_test(void)
 {
     local_t t;
     const bool ok = clock_local(&t);
-    ring(ALARM_MAX, ok ? t.hh : 0, ok ? t.mi : 0, "Test", ok ? t.day * 1440 + t.hh * 60 + t.mi : 0);
+    ring(ALARM_MAX, ok ? t.hh : 0, ok ? t.mi : 0, "Test");
 }
 
 bool alarm_next(char* out, int n)
