@@ -178,15 +178,17 @@ static esp_err_t info_get(httpd_req_t* req)
     esp_ota_get_state_partition(run, &st);
     wifi_ap_record_t ap = {0};
     esp_wifi_sta_get_ap_info(&ap);
-    char m[400];
+    char lights[120];
+    lights_status(lights, sizeof lights);
+    char m[520];
     snprintf(m, sizeof m,
              "{\"version\":\"%s\",\"built\":\"%s %s\",\"mode\":%d,\"partition\":\"%s\",\"state\":\"%s\","
-             "\"free_heap\":%u,\"min_free_heap\":%u,\"uptime_s\":%lld,\"ssid\":\"%s\",\"rssi\":%d,\"ip\":\"%s\",\"setup_hotspot\":%s}",
+             "\"free_heap\":%u,\"min_free_heap\":%u,\"uptime_s\":%lld,\"ssid\":\"%s\",\"rssi\":%d,\"ip\":\"%s\",\"setup_hotspot\":%s,\"lights\":%s}",
              app->version, app->date, app->time, s_mode + 1, run ? run->label : "?",
              st == ESP_OTA_IMG_PENDING_VERIFY ? "pending" : (st == ESP_OTA_IMG_VALID ? "valid" : "factory"),
              (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(),
              (long long)(esp_timer_get_time() / 1000000), (const char*)ap.ssid, ap.rssi, wifi_ip() ? wifi_ip() : "",
-             wifi_ap_active() ? "true" : "false");
+             wifi_ap_active() ? "true" : "false", lights);
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
 }

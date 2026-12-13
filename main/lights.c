@@ -1,6 +1,7 @@
 #include "lights.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "board.h"
@@ -136,22 +137,34 @@ static rgb_t cycle3(float x)
 static volatile int64_t s_preview_until;
 void lights_preview(int ms) { s_preview_until = esp_timer_get_time() + (int64_t)ms * 1000; }
 
+static volatile uint32_t s_frames, s_shown;  // lights task loops / frames sent to the strip
+static volatile int      s_dbg_fx = -1, s_dbg_playing, s_dbg_bri;
+int lights_status(char* out, int n)
+{
+    return snprintf(out, n, "{\"fx\":%d,\"playing\":%d,\"bri_pct\":%d,\"loops\":%lu,\"shown\":%lu}", s_dbg_fx,
+                    s_dbg_playing, s_dbg_bri, (unsigned long)s_frames, (unsigned long)s_shown);
+}
+
 /* Brightness setting, current cap (about 20 mA per colour at full), gamma 2; then send */
 static void show(const rgb_t* px, int n, float bri)
 {
-    float ma = 0;
+    /* gamma 2 on the colours (soft shades look right), the brightness setting stays linear */
+    static rgb_t g2[MAX_PIXELS];
+    float        ma = 0;
     for (int i = 0; i < n; i++) {
-        ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
+        const float r = fminf(fmaxf(px[i].r, 0), 1), g = fminf(fmaxf(px[i].g, 0), 1), b = fminf(fmaxf(px[i].b, 0), 1);
+        g2[i]         = (rgb_t){r * r, g * g, b * b};
+        ma += (g2[i].r + g2[i].g + g2[i].b) * bri * 20;
     }
     const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
     for (int i = 0; i < n; i++) {
-        const float r = fminf(px[i].r * k, 1), g = fminf(px[i].g * k, 1), b = fminf(px[i].b * k, 1);
-        led_strip_set_pixel(s_strip, i, (uint32_t)(r * r * 255), (uint32_t)(g * g * 255), (uint32_t)(b * b * 255));
+        led_strip_set_pixel(s_strip, i, (uint32_t)(g2[i].r * k * 255), (uint32_t)(g2[i].g * k * 255), (uint32_t)(g2[i].b * k * 255));
     }
     for (int i = n; i < MAX_PIXELS && i < n + 8; i++) {  // pixels just past a lowered count go dark
         led_strip_set_pixel(s_strip, i, 0, 0, 0);
     }
     led_strip_refresh(s_strip);
+    s_shown++;
 }
 
 /* One frame of effect fx into px; t = seconds scaled by the speed setting; level / flash / beat from the music */
@@ -267,6 +280,7 @@ static void lights_task(void* arg)
     bool         was_on = false;
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(FRAME_MS));
+        s_frames++;
         const int64_t now     = esp_timer_get_time();
         const int     n       = g_set.led_n < 1 ? 1 : g_set.led_n > MAX_PIXELS ? MAX_PIXELS : g_set.led_n;
         const bool    fresh   = heard_now(now, &rms, &last_t);
@@ -324,8 +338,9 @@ static void lights_task(void* arg)
         effect(fx, t, dt, n, px, level, flash, beat, playing);
         float bri = g_set.led_bri / 100.0f * env;
         if (fx != LED_FX_MUSIC && playing) {  // every effect pulses with the song
-            bri *= fminf(1, 0.45f + 0.45f * level + 0.6f * flash);
+            bri *= fminf(1, 0.65f + 0.35f * level + 0.5f * flash);
         }
+        s_dbg_fx = fx, s_dbg_playing = playing, s_dbg_bri = (int)(bri * 100);
         show(px, n, bri);
     }
 }
