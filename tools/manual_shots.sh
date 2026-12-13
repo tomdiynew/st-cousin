@@ -25,10 +25,9 @@ r todo_empty 4 "" 1200 SIM_TIME=$T
 r alarm 3 "" 1700 SIM_TIME=$T SIM_ALARM=1
 r setup 3 "" 1200 SIM_TIME=$T SIM_SETUP=1
 r games 5 "300:right" 1000
-r g_snake 5 "200:right,300:left,350:right,400:ok,1300:right" 2500
-r g_bricks 5 "200:right,300:right,400:ok,700:down" 1800
-r g_blocks 5 "200:right,300:right,350:right,400:ok,900:left" 3500
-r g_dino 5 "200:right,250:left,400:ok,1500:down,1700:up" 1750
+r g_snake 5 "200:right,300:left,400:ok,1300:right" 2500
+r g_bricks 5 "200:right,400:ok,700:down" 1800
+r g_blocks 5 "200:right,300:right,400:ok,900:left" 3500
 r lights 3 "300:short,400:left,500:left,600:left,800:ok,1000:ok,1200:ok" 1600 SIM_TIME=$T
 IP=$(cat .board_ip)
 cat > "$O/proxy.py" <<PY
