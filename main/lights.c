@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "led_strip.h"
+#include "claude.h"
 #include "settings.h"
 
 static const char* TAG = "lights";
@@ -271,6 +272,50 @@ static void effect(int fx, float t, float dt, int n, rgb_t* px, float level, flo
     }
 }
 
+/* Claude mode: the strip shows the state in the screen's colours. false = nothing to show (strip off) */
+static bool claude_fx(int st, int64_t since_ms, float t, int n, rgb_t* px)
+{
+    const float  ts = (esp_timer_get_time() / 1000 - since_ms) / 1000.0f;  // seconds in this state
+    const rgb_t  blue = {0.25f, 0.6f, 1}, orange = {1, 0.45f, 0.05f}, green = {0.1f, 1, 0.35f}, violet = {0.6f, 0.45f, 1};
+    switch (st) {
+    case CL_LIGHT_WORKING: {  // a blue scanner sweeps back and forth over a faint blue
+        const float ph = fmodf(t * 0.5f, 2), pos = (ph < 1 ? ph : 2 - ph) * (n - 1);
+        for (int i = 0; i < n; i++) {
+            const float d = fabsf(i - pos), f = d < 6 ? 1 - d / 6 : 0;
+            px[i]         = mix(scale(blue, 0.08f), (rgb_t){0.7f, 0.9f, 1}, f * f);
+        }
+        return true;
+    }
+    case CL_LIGHT_WAITING: {  // needs you: orange, pulsing fast, white sparks
+        const float v = 0.25f + 0.75f * powf(0.5f + 0.5f * sinf(ts * 2 * (float)M_PI * 1.4f), 2);
+        for (int i = 0; i < n; i++) {
+            px[i] = scale(orange, v);
+        }
+        if (v > 0.9f) {
+            px[esp_random() % n] = (rgb_t){1, 1, 1};
+        }
+        return true;
+    }
+    case CL_LIGHT_DONE: {  // done: a green wipe from the middle, then a slow green glow that fades over a minute
+        const float half = n / 2.0f, reach = ts * n;  // the wipe takes ~0.5 s
+        const float glow = ts < 2 ? 1 : fmaxf(0.06f, 1 - (ts - 2) / 60) * (0.75f + 0.25f * sinf(ts * 1.5f));
+        for (int i = 0; i < n; i++) {
+            const float d = fabsf(i + 0.5f - half);
+            px[i]         = d < reach ? scale(green, glow) : (rgb_t){0, 0, 0};
+        }
+        return true;
+    }
+    case CL_LIGHT_QUIET: {  // working but no news for 5 min: slow violet breathing
+        const float v = 0.1f + 0.4f * (0.5f - 0.5f * cosf(ts * 0.8f));
+        for (int i = 0; i < n; i++) {
+            px[i] = scale(violet, v);
+        }
+        return true;
+    }
+    default: return false;
+    }
+}
+
 static void lights_task(void* arg)
 {
     static rgb_t px[MAX_PIXELS];
@@ -318,6 +363,30 @@ static void lights_task(void* arg)
             }
             show(px, n, g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f);
             was_on = true;
+            continue;
+        }
+        int64_t   cl_since = 0;
+        const int cl       = g_set.led_on && g_set.led_claude ? claude_light(&cl_since) : -1;
+        if (cl >= 0) {  // Claude mode with Claude lights: the state decides (dark when idle)
+            const float dt = FRAME_MS / 1000.0f;
+            t += dt;
+            const bool on = claude_fx(cl, cl_since, t, n, px);
+            env += ((on ? 1.0f : 0.0f) - env) * 0.08f;
+            if (!on && env < 0.01f) {
+                env = 0;
+                if (was_on) {
+                    led_strip_clear(s_strip);
+                    was_on = false;
+                }
+                continue;
+            }
+            if (!on) {
+                for (int i = 0; i < n; i++) {
+                    px[i] = scale(px[i], 0.9f);  // fade what was there
+                }
+            }
+            was_on = true;
+            show(px, n, g_set.led_bri / 100.0f * env);
             continue;
         }
         /* on: always, or while the song plays (fades in and out over ~0.5 s), or during a preview */

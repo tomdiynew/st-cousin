@@ -139,6 +139,8 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <div class="card"><h2>Claude Code sessions</h2><div id="cl_list" class="hint" style="margin:0">…</div></div>
   <div class="card"><h2>Sound</h2>
     <div class="row"><label>Chime when Claude needs you or is done</label><label class="sw"><input type="checkbox" id="cl_snd"><span></span></label></div>
+    <div class="row"><label>LED strip shows Claude's state</label><label class="sw"><input type="checkbox" id="cl_led"><span></span></label></div>
+    <p class="hint">In Claude mode: <b style="color:#6ebeff">blue scanner</b> = working · <b style="color:#ff9628">orange pulsing</b> = needs you · <b style="color:#1ee664">green wipe, then a glow that fades</b> = done · <b style="color:#a08cff">violet breathing</b> = quiet for 5 min · dark = idle. Brightness and power: 💡 Lights tab (the strip must be on there).</p>
     <p class="hint">Only in Claude mode. Volume follows the alarm volume (half of it).</p>
   </div>
   <div class="card"><h2>Set up a computer</h2>
@@ -435,13 +437,14 @@ al();
 const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['Done','#1e9664'],ready:['Ready','#5a606e']};
 async function cl(kv){
   try{const r=await fetch('/api/claude',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
-    const j=await r.json();$('cl_snd').checked=!!j.sound;
+    const j=await r.json();$('cl_snd').checked=!!j.sound;$('cl_led').checked=!!j.lights;
     $('cl_list').innerHTML=j.sessions.length?j.sessions.map(x=>'<div class="item"><span class="t"><b>'+esc(x.project||'Claude')+'</b>'+(x.tool&&x.state=='working'?' · '+esc(x.tool):'')+
       '<br><span class="hint">'+(x.ago_s<60?x.ago_s+' s':Math.round(x.ago_s/60)+' min')+' ago</span></span><span class="pill" style="background:'+CL[x.state][1]+'">'+CL[x.state][0]+'</span></div>').join(''):
       'No session yet. Set up a computer (below) and start Claude Code.';
   }catch(e){}
 }
 $('cl_snd').onchange=e=>cl({sound:e.target.checked?1:0});
+$('cl_led').onchange=e=>cl({lights:e.target.checked?1:0});
 cl();setInterval(()=>{if($('claude').classList.contains('sel'))cl()},4000);$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
 
 /* ---- Wi-Fi ---- */

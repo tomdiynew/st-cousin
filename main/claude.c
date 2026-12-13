@@ -115,6 +115,28 @@ void claude_event(const char* sid, const char* ev, const char* proj, const char*
 }
 
 /* The session to show: the pinned one, else the most urgent (newest on a tie) */
+static sess_t* pick(int64_t t, int* count);
+
+int claude_light(int64_t* since_ms)
+{
+    if (!s_active) {
+        return -1;
+    }
+    int           count;
+    const int64_t t = now_ms();
+    sess_t*       s = pick(t, &count);
+    *since_ms       = s ? s->since : 0;
+    if (!s) {
+        return CL_LIGHT_OFF;
+    }
+    switch (s->st) {
+    case CS_WAITING: return CL_LIGHT_WAITING;
+    case CS_WORKING: return t - s->last > WORK_IDLE ? CL_LIGHT_QUIET : CL_LIGHT_WORKING;
+    case CS_DONE: return t - s->since > SLEEP_MS ? CL_LIGHT_OFF : CL_LIGHT_DONE;
+    default: return CL_LIGHT_OFF;
+    }
+}
+
 static sess_t* pick(int64_t t, int* count)
 {
     sess_t* best = NULL;
@@ -293,7 +315,7 @@ static esp_err_t claude_get(httpd_req_t* req)
 {
     static const char* const ST[] = {"ready", "done", "working", "waiting"};
     char                     out[600];
-    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"sessions\":[", g_set.claude_snd);
+    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"lights\":%d,\"sessions\":[", g_set.claude_snd, g_set.led_claude);
     const int64_t            t = now_ms();
     bool                     first = true;
     for (int i = 0; i < CLAUDE_MAX; i++) {
@@ -325,6 +347,11 @@ static esp_err_t claude_post(httpd_req_t* req)
     char sid[16] = "", ev[24] = "", proj[64] = "", tool[64] = "", kind[32] = "", v[8];
     if (httpd_query_key_value(body, "sound", v, sizeof v) == ESP_OK) {
         g_set.claude_snd = atoi(v) ? 1 : 0;
+        settings_save();
+        return claude_get(req);
+    }
+    if (httpd_query_key_value(body, "lights", v, sizeof v) == ESP_OK) {
+        g_set.led_claude = atoi(v) ? 1 : 0;
         settings_save();
         return claude_get(req);
     }

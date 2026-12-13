@@ -14,3 +14,8 @@ void claude_long(void);   // show the next session
 void claude_register_http(void* server);
 void claude_event(const char* sid, const char* event, const char* project, const char* tool, const char* kind);
 void claude_step(int dir);  // left -1 / right +1 / back 0 = home
+
+/* For the LED strip: -1 = Claude mode is not on screen; else CL_LIGHT_* of the most urgent session, since_ms = when
+ * that state began (esp_timer ms) */
+enum { CL_LIGHT_OFF, CL_LIGHT_DONE, CL_LIGHT_WORKING, CL_LIGHT_WAITING, CL_LIGHT_QUIET };
+int claude_light(int64_t* since_ms);
