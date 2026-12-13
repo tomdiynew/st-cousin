@@ -1,7 +1,7 @@
 <div class="card"><h2>st-cousin · user manual</h2>
 <p>st-cousin is a small desk screen (280 × 240 pixels) with <b>one button</b> and a <b>speaker</b>. It has four modes — <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b> and <b>To-do</b> — and <b>alarms</b> that ring in any mode.</p>
 <p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The screen and this page use English; this manual explains every English word you will see.</p>
-<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 4 Claude status · 5 Calendar · 6 To-do · 7 Alarms · 8 Wi-Fi · 9 System · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
+<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 💡 Lights · 4 Claude status · 5 Calendar · 6 To-do · 7 Alarms · 8 Wi-Fi · 9 System · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
 </div>
 
 <div class="card"><h2>1 · First start</h2>
@@ -40,13 +40,13 @@
 <figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="The menu with four modes" loading="lazy"><figcaption>The menu: one card per mode, side by side. The picked one is big in the middle, its neighbours peek in at the edges; the dots show where you are. "now" marks the mode that is running.</figcaption></figure>
 <p>In the menu, a <b>short press</b> slides the cards to the next mode (after the last one it comes round to the first again) and a <b>long press</b> opens it. Opening the mode that is already running just closes the menu. Opening another mode restarts the board into it (about 2 seconds of black screen — that is normal).</p>
 <p>Which mode starts at power on is set in the ⚙️ System tab (default: the menu).</p>
-<p>The last card, <b>⚙️ Settings</b>, is not a mode: it shows a QR code of this settings page. Scan it with the phone camera (the phone must be on the same Wi-Fi), or type the address shown next to it. Any key goes back to the menu.</p>
+<p>The last card, <b>⚙️ Settings</b>, is not a mode: it shows a QR code of this settings page. Scan it with the phone camera (the phone must be on the same Wi-Fi), or type the address shown next to it. Hold OK for 8 seconds there (a bar fills up) to open the Wi-Fi setup for a new network (see 8). Any other key goes back to the menu.</p>
 </div>
 
 <div class="card"><h2>3 · 🎄 Christmas</h2>
 <figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="Santa playing the guitar" loading="lazy"><figcaption>Santa plays the guitar and dances; the greeting changes</figcaption></figure>
 <p>A dancing Santa with the Christmas song. <b>Long press</b> = play the song again from the start. Opening the menu or pressing <b>Back</b> stops the music; it starts from the top when you come back to Christmas.</p>
-<p><b>Lights</b>: with a WS2812B strip on GPIO22, the strip dances to the song: red and green spread out from the middle with the loudness, and every beat flashes gold, white or blue with sparkles. When the music stops the lights fade out. Switch them, set the brightness and the number of pixels in the 🎄 tab.</p>
+<p><b>Lights</b>: with a WS2812B strip on GPIO22 the lights dance to the song. Effects, colours and when they are on are set in the <b>💡 Lights</b> tab (see below).</p>
 <figure class="page"><img src="/m/page_xmas.webp" alt="Christmas tab of the settings page" loading="lazy"><figcaption>🎄 Christmas tab</figcaption></figure>
 <ul>
 <li><b>Volume</b>: 0–100 %, changes at once (default 30 %).</li>
@@ -56,6 +56,18 @@
 </ul>
 </div>
 
+<div class="card"><h2>💡 Lights (LED strip)</h2>
+<p>Everything is in the <b>💡 Lights</b> tab of the settings page; changes apply at once.</p>
+<ul>
+<li><b>When</b>: <i>Only while the Christmas song plays</i> (default), or <i>Always, in every mode</i>.</li>
+<li><b>Effect</b> (9): 🎵 Music (bands that grow with the loudness, flashes on the beat) · ● Solid · 🌙 Breathe · 🌈 Rainbow · ☄️ Comet · ✨ Twinkle · 🌊 Wave · 🔥 Fire · 🎭 Chase. While the song plays, every effect also pulses with the music.</li>
+<li><b>Speed</b>: 1 (slow) to 10 (fast).</li>
+<li><b>Colours</b>: three colours of your own (tap a colour box to pick), or a ready set: Christmas, Ice, Sunset, Ocean, Candy, Warm white, Fire. Which effect uses which colour is written under the effects.</li>
+<li><b>▶ Preview 10 s</b>: shows the effect now, without music. Changing the effect or a colour also shows it for a few seconds.</li>
+<li><b>Strip</b>: brightness, the power supply (limits the current: if the board restarts when the lights are bright, pick a lower one or use a bigger adapter), the number of pixels (48), and a wiring test (red / green / blue / white).</li>
+</ul>
+<p>At power on a rainbow comet runs along the strip once.</p>
+</div>
 <div class="card"><h2>4 · 🤖 Claude status</h2>
 <p>If you use <b>Claude Code</b> (Anthropic's coding assistant in the terminal), the board shows what it is doing, as a face. You can look at the board instead of the terminal and see when Claude needs you.</p>
 <figure class="shot"><img src="/m/cl_work.png" width="280" height="240" alt="Working face" loading="lazy"><figcaption><b>Working</b>: the eyes look around. Below: the project folder and the tool Claude is using (Bash = running a command, Edit = changing a file, Read = reading one…)</figcaption></figure>
@@ -144,6 +156,7 @@
 </ol>
 <p><b>Volume</b> (default 60 %) is for alarms; <b>Ring now (test)</b> rings at once so you can hear it; <b>Stop ringing</b> stops it from the page.</p>
 <p>The board takes the time from the internet. After a power cut it knows the time again a few seconds after it is back on Wi-Fi; an alarm that fell inside the power cut does not ring later.</p>
+<p><b>Timer</b> ("remind me in 30 minutes"): in the ⏰ Alarms tab, tap 5 min … 1.5 h or type the minutes, optionally a label, then Start. The time left shows at the top right of the screen; when it ends it rings like an alarm (short press stops, long press snoozes 5 min). One timer at a time; it is lost if the board restarts. Cancel it in the same tab.</p>
 </div>
 
 <div class="card"><h2>8 · 🌐 Wi-Fi</h2>

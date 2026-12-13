@@ -77,7 +77,7 @@ void setup_screen_render(uint16_t* strip, int y0, int y1)
     ui_text(&ui_font_s, "(or 192.168.4.1)", tx, 196, dim, strip, y0, y1);
 }
 
-void settings_screen_render(uint16_t* strip, int y0, int y1)
+void settings_screen_render(uint32_t held_ms, uint16_t* strip, int y0, int y1)
 {
     const uint16_t txt = UI_RGB(235, 235, 235), dim = UI_RGB(140, 144, 152), acc = UI_RGB(255, 170, 60);
     const char*    ip  = wifi_ip();
@@ -86,10 +86,20 @@ void settings_screen_render(uint16_t* strip, int y0, int y1)
     qr_card(url, acc, strip, y0, y1);
     const int tx = 168;
     ui_text(&ui_font_m, "Settings", tx, 30, txt, strip, y0, y1);
+    if (held_ms >= 600) {  // holding OK: progress to the Wi-Fi setup
+        const int  w = SCR_W - tx - 14, fill = (int)(w * (held_ms > 8000 ? 8000 : held_ms) / 8000);
+        char       b[24];
+        snprintf(b, sizeof b, "Keep holding: %lu s", (unsigned long)((8000 - (held_ms > 8000 ? 8000 : held_ms) + 999) / 1000));
+        ui_text(&ui_font_s, "Wi-Fi setup", tx, 80, txt, strip, y0, y1);
+        ui_rrect(tx, 110, w, 14, 7, UI_RGB(50, 54, 66), strip, y0, y1);
+        if (fill > 14) {
+            ui_rrect(tx, 110, fill, 14, 7, acc, strip, y0, y1);
+        }
+        ui_text(&ui_font_s, b, tx, 140, dim, strip, y0, y1);
+        return;
+    }
     if (!ip) {
         ui_text(&ui_font_s, "Not on Wi-Fi.", tx, 68, dim, strip, y0, y1);
-        ui_text(&ui_font_s, "Hold OK 8 s to", tx, 86, dim, strip, y0, y1);
-        ui_text(&ui_font_s, "set up Wi-Fi.", tx, 104, dim, strip, y0, y1);
     } else {
         ui_text(&ui_font_s, "Scan with the", tx, 68, dim, strip, y0, y1);
         ui_text(&ui_font_s, "phone camera,", tx, 86, dim, strip, y0, y1);
@@ -98,5 +108,7 @@ void settings_screen_render(uint16_t* strip, int y0, int y1)
         ui_text(&ui_font_s, ip, tx, 148, acc, strip, y0, y1);
         ui_text(&ui_font_s, "(same Wi-Fi)", tx, 166, dim, strip, y0, y1);
     }
-    ui_text(&ui_font_s, "Any key: back", tx, 204, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "Hold OK 8 s:", tx, 188, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "new Wi-Fi", tx, 206, dim, strip, y0, y1);
+    ui_text(&ui_font_s, "Other key: back", tx, 228, dim, strip, y0, y1);
 }

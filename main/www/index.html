@@ -161,6 +161,17 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 </section>
 
 <section id="alarm">
+  <div class="card"><h2>Timer (remind me in …)</h2>
+    <div id="tm_run" style="display:none"><div class="row" style="border:0"><label id="tm_label"></label><span class="val" id="tm_left" style="font-size:22px"></span></div>
+      <button class="btn gray" id="tm_cancel">Cancel the timer</button></div>
+    <div id="tm_new">
+      <div class="sets" id="tm_quick"></div>
+      <div class="row"><label>Minutes</label><input type="number" id="tm_min" min="1" max="1440" value="30" style="width:6em"></div>
+      <div class="row"><label>Label</label><input type="text" id="tm_lab" maxlength="23" placeholder="optional, e.g. Tea" style="flex:1"></div>
+      <button class="btn" id="tm_go">Start</button>
+    </div>
+    <p class="hint">One timer at a time; the time left shows at the top right of the screen. It rings like an alarm (short press stops, long press snoozes 5 min). Not kept if the board restarts.</p>
+  </div>
   <div class="card"><h2>Alarms (any mode; short press stops, long press snoozes 5 min)</h2><div id="al_list"></div>
     <button class="btn gray" id="al_add">+ Add an alarm</button>
   </div>
@@ -384,7 +395,7 @@ const DN=['M','T','W','T','F','S','S'];
 let AL=[];
 async function al(kv){
   try{const r=await fetch('/api/alarms',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
-    const j=await r.json();AL=j.list;$('al_vol').value=j.vol;$('al_vol_v').textContent=j.vol+'%';
+    const j=await r.json();AL=j.list;tmShow(j);$('al_vol').value=j.vol;$('al_vol_v').textContent=j.vol+'%';
     $('al_list').innerHTML=AL.length?'':'<p class="hint" style="margin:0">No alarms.</p>';
     AL.forEach((a,i)=>{
       const d=document.createElement('div');d.className='al';
@@ -402,6 +413,17 @@ async function al(kv){
     $('al_add').style.display=AL.length>=6?'none':'';
   }catch(e){}
 }
+let TM=null;
+function tmShow(j){TM=j.timer_left>=0?{end:Date.now()+j.timer_left*1000,label:j.timer_label}:null;
+  $('tm_run').style.display=TM?'':'none';$('tm_new').style.display=TM?'none':'';if(TM)$('tm_label').textContent=TM.label;tmTick()}
+function tmTick(){if(!TM)return;const l=Math.max(0,Math.round((TM.end-Date.now())/1000));
+  $('tm_left').textContent=(l>=3600?Math.floor(l/3600)+':'+String(Math.floor(l/60)%60).padStart(2,'0'):Math.floor(l/60))+':'+String(l%60).padStart(2,'0');
+  if(l==0)setTimeout(()=>al(),1500)}
+setInterval(tmTick,1000);
+$('tm_quick').innerHTML=[5,10,15,20,30,45,60,90].map(m=>'<button data-m="'+m+'">'+(m<60?m+' min':m/60+' h')+'</button>').join('');
+$('tm_quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{al({op:'timer',min:b.dataset.m,label:ascii($('tm_lab').value).slice(0,23)});toast('Timer: '+b.textContent)});
+$('tm_go').onclick=()=>{const m=Math.max(1,Math.min(1440,+$('tm_min').value||0));al({op:'timer',min:m,label:ascii($('tm_lab').value).slice(0,23)});toast('Timer: '+m+' min')};
+$('tm_cancel').onclick=()=>al({op:'timer',min:0});
 $('al_add').onclick=()=>al({op:'set',i:AL.length,time:'07:30',days:31,on:1});
 $('al_vol').oninput=e=>$('al_vol_v').textContent=e.target.value+'%';
 $('al_vol').onchange=e=>al({vol:e.target.value});

@@ -21,5 +21,11 @@ void alarm_render(int64_t now_ms, uint16_t* strip, int y0, int y1);
 bool alarm_next(char* out, int n);         // "Mon 07:30" of the next one, false if none
 void alarm_test(void);                     // ring now (web page)
 
+/* Countdown timer ("remind me in 30 min"): one at a time, not kept over a restart, rings like an alarm */
+void alarm_timer_start(int seconds, const char* label);
+void alarm_timer_cancel(void);
+int  alarm_timer_left(void);               // seconds, -1 = no timer
+void alarm_badge_render(uint16_t* strip, int y0, int y1);  // small "12:34" at the top right while one runs
+
 struct httpd_req;
 void alarm_register_http(void* server);    // GET/POST /api/alarms

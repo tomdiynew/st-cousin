@@ -8,6 +8,7 @@
 #include "beeper.h"
 #include "clock.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "gfx.h"
 #include "nvs.h"
 #include "screen.h"
@@ -68,10 +69,59 @@ static void stop(void)
     beeper_stop();
 }
 
+static int64_t s_timer_end;  // esp_timer time the countdown ends, 0 = none
+static char    s_timer_label[24];
+
+void alarm_timer_start(int seconds, const char* label)
+{
+    s_timer_end = esp_timer_get_time() + (int64_t)seconds * 1000000;
+    if (label && *label) {
+        snprintf(s_timer_label, sizeof s_timer_label, "%s", label);
+    } else {
+        snprintf(s_timer_label, sizeof s_timer_label, "Timer %d min", (seconds + 30) / 60);
+    }
+    ESP_LOGI(TAG, "timer %d s: %s", seconds, s_timer_label);
+}
+
+void alarm_timer_cancel(void) { s_timer_end = 0; }
+
+int alarm_timer_left(void)
+{
+    if (!s_timer_end) {
+        return -1;
+    }
+    const int64_t left = s_timer_end - esp_timer_get_time();
+    return left > 0 ? (int)((left + 999999) / 1000000) : 0;
+}
+
+void alarm_badge_render(uint16_t* s, int y0, int y1)
+{
+    const int left = alarm_timer_left();
+    if (left < 0 || s_ringing >= 0 || y0 > 30) {
+        return;
+    }
+    char buf[40];
+    if (left >= 3600) {
+        snprintf(buf, sizeof buf, "%d:%02d:%02d", left / 3600, left / 60 % 60, left % 60);
+    } else {
+        snprintf(buf, sizeof buf, "%d:%02d", left / 60, left % 60);
+    }
+    const int w = ui_text_width(&ui_font_s, buf) + 16;
+    ui_rrect(SCR_W - w - 4, 4, w, 22, 11, UI_RGB(255, 150, 40), s, y0, y1);
+    ui_text_center(&ui_font_s, buf, SCR_W - 4 - w / 2, 15, UI_RGB(20, 20, 24), s, y0, y1);
+}
+
 void alarm_tick(void)
 {
     local_t t;
-    if (!clock_local(&t)) {
+    const bool have_clock = clock_local(&t);
+    if (s_timer_end && esp_timer_get_time() >= s_timer_end && s_ringing < 0) {
+        s_timer_end = 0;
+        ring(ALARM_MAX, have_clock ? t.hh : 0, have_clock ? t.mi : 0, s_timer_label,
+             have_clock ? t.day * 1440 + t.hh * 60 + t.mi : 0);
+        return;
+    }
+    if (!have_clock) {
         return;
     }
     const long minute = t.day * 1440 + t.hh * 60 + t.mi;
@@ -215,8 +265,9 @@ void alarm_render(int64_t now, uint16_t* s, int y0, int y1)
 static esp_err_t alarms_get(httpd_req_t* req)
 {
     char out[900];
-    int  o = snprintf(out, sizeof out, "{\"vol\":%d,\"ringing\":%s,\"list\":[", g_set.alarm_vol,
-                      s_ringing >= 0 ? "true" : "false");
+    int  o = snprintf(out, sizeof out, "{\"vol\":%d,\"ringing\":%s,\"timer_left\":%d,\"timer_label\":\"%s\",\"list\":[",
+                      g_set.alarm_vol, s_ringing >= 0 ? "true" : "false", alarm_timer_left(),
+                      s_timer_end ? s_timer_label : "");
     for (int i = 0; i < s_n; i++) {
         o += snprintf(out + o, sizeof out - o, "%s{\"on\":%d,\"time\":\"%02d:%02d\",\"days\":%d,\"label\":\"%s\"}",
                       i ? "," : "", s_al[i].on, s_al[i].hh, s_al[i].mi, s_al[i].days, s_al[i].label);
@@ -299,6 +350,30 @@ static esp_err_t alarms_post(httpd_req_t* req)
         memmove(&s_al[i], &s_al[i + 1], sizeof(alarm_t) * (s_n - i - 1));
         s_n--;
         save();
+    } else if (!strcmp(op, "timer")) {  // op=timer&min=30[&sec=0][&label=Tea]; min=0&sec=0 cancels
+        int sec = 0;
+        if (httpd_query_key_value(body, "min", v, sizeof v) == ESP_OK) {
+            sec += atoi(v) * 60;
+        }
+        if (httpd_query_key_value(body, "sec", v, sizeof v) == ESP_OK) {
+            sec += atoi(v);
+        }
+        char label[24] = "";
+        if (httpd_query_key_value(body, "label", v, sizeof v) == ESP_OK) {
+            url_dec(v);
+            int o = 0;
+            for (const char* p = v; *p && o < (int)sizeof label - 1; p++) {
+                if (*p >= 32 && *p < 127 && *p != '"' && *p != '\\') {
+                    label[o++] = *p;
+                }
+            }
+            label[o] = 0;
+        }
+        if (sec > 0 && sec <= 24 * 3600) {
+            alarm_timer_start(sec, label);
+        } else {
+            alarm_timer_cancel();
+        }
     } else if (!strcmp(op, "test")) {
         alarm_test();
     } else if (!strcmp(op, "stop")) {

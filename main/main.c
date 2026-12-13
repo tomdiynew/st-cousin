@@ -118,13 +118,15 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
         } else if (s_setup_show) {
             setup_screen_render(bufs[cur], y0, y1);
         } else if (s_info_show) {
-            settings_screen_render(bufs[cur], y0, y1);
+            settings_screen_render(button_held_ms(), bufs[cur], y0, y1);
+            alarm_badge_render(bufs[cur], y0, y1);
         } else {
             g_modes[s_mode].render(now, bufs[cur], y0, y1);
             if (s_menu >= 0) {
                 menu_render(s_started ? s_mode : -1, g_set.keys, bufs[cur], y0, y1);
             }
             toast_render(now, bufs[cur], y0, y1);
+            alarm_badge_render(bufs[cur], y0, y1);
         }
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
@@ -313,7 +315,9 @@ void app_main(void)
                 continue;
             }
             if (s_info_show) {
-                s_info_show = false;  // back to the menu, on the Settings card
+                if (ev != BUTTON_LONG) {  // a long press keeps it: held on to 8 s it opens the Wi-Fi setup
+                    s_info_show = false;  // back to the menu, on the Settings card
+                }
                 continue;
             }
             handle_key(ev);
@@ -329,6 +333,7 @@ void app_main(void)
         const bool ap = wifi_ap_active();
         if (ap && !ap_was) {
             s_setup_show = true;  // the hotspot just opened: show how to join it
+            s_info_show  = false;
             s_menu       = -1;
         } else if (!ap) {
             s_setup_show = false;
