@@ -312,7 +312,7 @@ static esp_err_t claude_get(httpd_req_t* req)
 {
     static const char* const ST[] = {"ready", "done", "working", "waiting"};
     char                     out[600];
-    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"lights\":%d,\"sessions\":[", g_set.claude_snd, g_set.led_claude);
+    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"lights\":%d,\"bri\":%d,\"sessions\":[", g_set.claude_snd, g_set.led_claude, g_set.led_clbri);
     const int64_t            t = now_ms();
     bool                     first = true;
     for (int i = 0; i < CLAUDE_MAX; i++) {
@@ -349,6 +349,12 @@ static esp_err_t claude_post(httpd_req_t* req)
     }
     if (httpd_query_key_value(body, "lights", v, sizeof v) == ESP_OK) {
         g_set.led_claude = atoi(v) ? 1 : 0;
+        settings_save();
+        return claude_get(req);
+    }
+    if (httpd_query_key_value(body, "bri", v, sizeof v) == ESP_OK) {  // strip brightness in Claude mode
+        const int b     = atoi(v);
+        g_set.led_clbri = (uint8_t)(b < 5 ? 5 : b > 100 ? 100 : b);
         settings_save();
         return claude_get(req);
     }

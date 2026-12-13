@@ -11,7 +11,7 @@ settings_t g_set = {
     .city = "Lisbon", .lat = "38.7167", .lon = "-9.1333",
     .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_hol = 1 /* Italy */, .cal_rot = 0,
     .alarm_vol = 60, .claude_snd = 1, .tz_off = 0,
-    .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5, .flip = 1, .led_spd = 5, .led_claude = 1, .led_col = {0xFF1A0A, 0x10FF20, 0xFFA010},
+    .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5, .flip = 1, .led_spd = 5, .led_claude = 1, .led_clbri = 40, .led_col = {0xFF1A0A, 0x10FF20, 0xFFA010},
 };
 
 static void get_str(nvs_handle_t h, const char* k, char* v, size_t n)
@@ -56,6 +56,7 @@ void settings_load(void)
     get_u8(h, "lwhen", &g_set.led_when);
     get_u8(h, "lspd", &g_set.led_spd);
     get_u8(h, "lcl", &g_set.led_claude);
+    get_u8(h, "lclb", &g_set.led_clbri);
     for (int i = 0; i < 3; i++) {
         const char k[] = {'l', 'c', (char)('1' + i), 0};
         nvs_get_u32(h, k, &g_set.led_col[i]);
@@ -95,6 +96,7 @@ esp_err_t settings_save(void)
     nvs_set_u8(h, "lwhen", g_set.led_when);
     nvs_set_u8(h, "lspd", g_set.led_spd);
     nvs_set_u8(h, "lcl", g_set.led_claude);
+    nvs_set_u8(h, "lclb", g_set.led_clbri);
     for (int i = 0; i < 3; i++) {
         const char k[] = {'l', 'c', (char)('1' + i), 0};
         nvs_set_u32(h, k, g_set.led_col[i]);

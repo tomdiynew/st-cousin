@@ -395,7 +395,7 @@ static void lights_task(void* arg)
                 }
             }
             was_on = true;
-            show(px, n, g_set.led_bri / 100.0f * env);
+            show(px, n, (g_set.led_clbri < 5 ? 5 : g_set.led_clbri) / 100.0f * env);  // own brightness (Claude tab)
             continue;
         }
         /* on: always, or while the song plays (fades in and out over ~0.5 s), or during a preview */

@@ -32,6 +32,7 @@ typedef struct {
     uint8_t led_when;      // 0 = only while the Christmas song plays, 1 = always (every mode)
     uint8_t led_spd;       // effect speed 1..10
     uint8_t led_claude;    // 1 = in Claude mode the strip shows Claude's state
+    uint8_t led_clbri;     // strip brightness in Claude mode, 5..100 % (the current cap still applies)
     uint32_t led_col[3];   // the user's colours, 0xRRGGBB
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;

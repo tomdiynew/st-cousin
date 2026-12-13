@@ -149,7 +149,9 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <div class="card"><h2>Sound</h2>
     <div class="row"><label>Chime when Claude needs you or is done</label><label class="sw"><input type="checkbox" id="cl_snd"><span></span></label></div>
     <div class="row"><label>LED strip shows Claude's state</label><label class="sw"><input type="checkbox" id="cl_led"><span></span></label></div>
-    <p class="hint">In Claude mode: <b style="color:#6ebeff">blue scanner</b> = working · <b style="color:#ff9628">orange pulsing</b> = needs you · <b style="color:#1ee664">green wipe, then a glow that fades</b> = done · <b style="color:#a08cff">violet breathing</b> = quiet for 5 min · dark = idle. Brightness and power: 💡 Lights tab (the strip must be on there).</p>
+    <div class="row"><label>Strip brightness in Claude mode</label><span class="val" id="cl_bri_v"></span></div>
+    <input type="range" id="cl_bri" min="5" max="100" step="5">
+    <p class="hint">In Claude mode: <b style="color:#6ebeff">blue scanner</b> = working · <b style="color:#ff9628">orange pulsing</b> = needs you · <b style="color:#1ee664">green wipe, then a glow that fades</b> = done · <b style="color:#a08cff">violet breathing</b> = quiet for 5 min · dark = idle. The safe current limit (power supply) on the 💡 Lights tab still applies, and the strip must be on there.</p>
     <p class="hint">Only in Claude mode. Volume follows the alarm volume (half of it).</p>
   </div>
   <div class="card"><h2>Set up a computer</h2>
@@ -448,6 +450,7 @@ const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['D
 async function cl(kv){
   try{const r=await fetch('/api/claude',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
     const j=await r.json();$('cl_snd').checked=!!j.sound;$('cl_led').checked=!!j.lights;
+    if(j.bri!==undefined&&document.activeElement!==$('cl_bri')){$('cl_bri').value=j.bri;$('cl_bri_v').textContent=j.bri+'%'}
     $('cl_list').innerHTML=j.sessions.length?j.sessions.map(x=>'<div class="item"><span class="t"><b>'+esc(x.project||'Claude')+'</b>'+(x.tool&&x.state=='working'?' · '+esc(x.tool):'')+
       '<br><span class="hint">'+(x.ago_s<60?x.ago_s+' s':Math.round(x.ago_s/60)+' min')+' ago</span></span><span class="pill" style="background:'+CL[x.state][1]+'">'+CL[x.state][0]+'</span></div>').join(''):
       'No session yet. Set up a computer (below) and start Claude Code.';
@@ -462,6 +465,8 @@ $('cl_copy').onclick=async()=>{const t=$('cl_cmd').textContent;
   try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('cl_cmd'));
     const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast(document.execCommand('copy')?'Copied':'Select and copy it by hand')}};
 $('cl_led').onchange=e=>cl({lights:e.target.checked?1:0});
+$('cl_bri').oninput=e=>$('cl_bri_v').textContent=e.target.value+'%';
+$('cl_bri').onchange=e=>cl({bri:e.target.value});
 cl();setInterval(()=>{if($('claude').classList.contains('sel'))cl()},4000);$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
 
 /* ---- Wi-Fi ---- */
