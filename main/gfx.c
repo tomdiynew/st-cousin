@@ -142,3 +142,33 @@ void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0
         }
     }
 }
+
+void gfx_top_bar(uint16_t color, uint16_t* strip, int y0, int y1)
+{
+    ui_rrect(SCR_CORNER_R + 12, 0, W - 2 * (SCR_CORNER_R + 12), 5, 2, color, strip, y0, y1);
+}
+
+/* x inset of a quarter circle of radius r at `d` rows from the edge (0 = on the edge row) */
+static int corner_in(int r, int d)
+{
+    if (d >= r) {
+        return 0;
+    }
+    const float dy = r - d - 0.5f;
+    return r - (int)sqrtf((float)(r * r) - dy * dy);
+}
+
+void gfx_round_frame(int t, uint16_t color, uint16_t* strip, int y0, int y1)
+{
+    const int R = SCR_CORNER_R, bottom = SCR_VIS_H;
+    for (int y = gfx_max(y0, 0); y < gfx_min(y1, bottom); y++) {
+        const int d  = gfx_min(y, bottom - 1 - y);
+        const int xo = corner_in(R, d);
+        const int xi = d < t ? W / 2 : t + corner_in(R - t, d - t);  // whole row inside the top / bottom band
+        uint16_t* row = strip + (y - y0) * W;
+        for (int x = xo; x < gfx_min(xi, W / 2); x++) {
+            row[x] = color;
+            row[W - 1 - x] = color;
+        }
+    }
+}

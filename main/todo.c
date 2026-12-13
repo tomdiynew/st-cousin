@@ -84,18 +84,18 @@ void todo_render(int64_t now, uint16_t* s, int y0, int y1, uint16_t accent)
     for (int i = 0; i < SCR_W * (y1 - y0); i++) {
         s[i] = bg;
     }
-    gfx_rect(0, 0, SCR_W, 6, accent, s, y0, y1);
+    gfx_top_bar(accent, s, y0, y1);
     if (s_page >= pages()) {
         s_page = 0;
     }
-    ui_text(&ui_font_lb, "To-do", 12, 14 - ui_font_lb.cap, txt, s, y0, y1);
+    ui_text(&ui_font_lb, "To-do", SCR_EDGE - 2, 14 - ui_font_lb.cap, txt, s, y0, y1);
     char buf[64];
     const int open = todo_open_count();
     buf[0] = 0;
     if (s_n) {
         snprintf(buf, sizeof buf, "%d left", open);
     }
-    ui_text(&ui_font_s, buf, SCR_W - 12 - ui_text_width(&ui_font_s, buf), 24 - ui_font_s.cap, UI_RGB(141, 147, 160), s,
+    ui_text(&ui_font_s, buf, SCR_W - SCR_EDGE - ui_text_width(&ui_font_s, buf), 24 - ui_font_s.cap, UI_RGB(141, 147, 160), s,
             y0, y1);
     if (!s_n) {
         ui_text_center(&ui_font_m, "Nothing to do", SCR_W / 2, 110, dim, s, y0, y1);

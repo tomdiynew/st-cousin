@@ -43,7 +43,7 @@ static void qr_card(const char* text, uint16_t acc, uint16_t* strip, int y0, int
     for (int i = 0; i < SCR_W * (y1 - y0); i++) {
         strip[i] = bg;
     }
-    gfx_rect(0, 0, SCR_W, 6, acc, strip, y0, y1);
+    gfx_top_bar(acc, strip, y0, y1);
     if (s_n && s_n <= 25) {
         const int m = 5, quiet = 2, side = (s_n + 2 * quiet) * m;  // 145 px for version 2
         const int qx = 12, qy = (SCR_H - side) / 2 + 3;

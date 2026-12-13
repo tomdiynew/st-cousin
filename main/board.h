@@ -17,7 +17,7 @@
 #define BOARD_LCD_BL_ON_LEVEL 1
 
 #define BOARD_LCD_SPI_HOST  SPI3_HOST  // VSPI
-#define BOARD_LCD_SPI_HZ    (40 * 1000 * 1000)
+#define BOARD_LCD_SPI_HZ    (80 * 1000 * 1000)  // 80 MHz halves the frame write (less tearing); 40 if the picture breaks up
 
 #define BOARD_LCD_H_RES  240
 #define BOARD_LCD_V_RES  280

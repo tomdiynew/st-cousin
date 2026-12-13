@@ -289,7 +289,7 @@ static void holiday_line(uint16_t* s, int y0, int y1)
 static void view_today(uint16_t* s, int y0, int y1)
 {
     char buf[48];
-    txt(&ui_font_s, g_set.city, W - 14, 16, 2, C_DIM, C_BG, s, y0, y1);
+    txt(&ui_font_s, g_set.city, W - SCR_EDGE - 2, 18, 2, C_DIM, C_BG, s, y0, y1);
     if (!S.synced) {
         txt(&ui_font_clock, "--:--", 12, 40, 0, C_FAINT, C_BG, s, y0, y1);
         txt(&ui_font_m, "Waiting for the time", 14, 94, 0, C_DIM, C_BG, s, y0, y1);
@@ -297,7 +297,7 @@ static void view_today(uint16_t* s, int y0, int y1)
         txt(&ui_font_s, "Needs Wi-Fi (see the settings page)", W / 2, BAR_Y + 10, 1, C_DIM, C_BAR, s, y0, y1);
         return;
     }
-    txt(&ui_font_lb, DAY3[S.wd], 12, 12, 0, S.wd == 6 ? C_RED : C_SUN, C_BG, s, y0, y1);  // bold, bright; Sunday red
+    txt(&ui_font_lb, DAY3[S.wd], SCR_EDGE - 2, 12, 0, S.wd == 6 ? C_RED : C_SUN, C_BG, s, y0, y1);  // bold, bright; Sunday red
     int hh = S.hh;
     if (!g_set.cal_24h) {
         hh = hh % 12 ? hh % 12 : 12;
@@ -346,10 +346,10 @@ static void view_month(uint16_t* s, int y0, int y1)
         return;
     }
     snprintf(buf, sizeof buf, "%s %d", MONTHS[S.m - 1], S.y);
-    const int tw0 = txt(&ui_font_lb, buf, 12, 14, 0, C_TXT, C_BG, s, y0, y1);
+    const int tw0 = txt(&ui_font_lb, buf, SCR_EDGE - 2, 14, 0, C_TXT, C_BG, s, y0, y1);
     snprintf(buf, sizeof buf, "Week %d", S.week);
-    if (12 + tw0 + 10 + tw(&ui_font_s, buf) <= W - 12) {  // only where the month name leaves room
-        txt(&ui_font_s, buf, W - 12, 24, 2, C_DIM, C_BG, s, y0, y1);
+    if (SCR_EDGE + tw0 + 10 + tw(&ui_font_s, buf) <= W - SCR_EDGE) {  // only where the month name leaves room
+        txt(&ui_font_s, buf, W - SCR_EDGE, 24, 2, C_DIM, C_BG, s, y0, y1);
     }
     for (int c = 0; c < 7; c++) {
         const int wd = g_set.cal_week ? (c + 6) % 7 : c;  // weekday shown in column c
@@ -403,7 +403,7 @@ static void view_month(uint16_t* s, int y0, int y1)
 static void view_weather(uint16_t* s, int y0, int y1)
 {
     char buf[48];
-    const int cw = txt(&ui_font_lb, g_set.city, 12, 14, 0, C_TXT, C_BG, s, y0, y1);
+    const int cw = txt(&ui_font_lb, g_set.city, SCR_EDGE - 2, 14, 0, C_TXT, C_BG, s, y0, y1);
     if (!S.w_ok) {
         txt(&ui_font_m, "Waiting for the weather", W / 2, 110, 1, C_DIM, C_BG, s, y0, y1);
         bottom_bar(s, y0, y1);
@@ -413,8 +413,8 @@ static void view_weather(uint16_t* s, int y0, int y1)
     char t[8];
     temp_str(t, sizeof t, S.w.now_t);
     snprintf(buf, sizeof buf, "Now %s  %s", t, weather_name(S.w.now_code));
-    const ui_font_t* f = 12 + cw + 12 + tw(&ui_font_m, buf) <= W - 12 ? &ui_font_m : &ui_font_s;
-    txt(f, buf, W - 12, f == &ui_font_m ? 19 : 22, 2, C_DIM, C_BG, s, y0, y1);
+    const ui_font_t* f = SCR_EDGE + cw + 10 + tw(&ui_font_m, buf) <= W - SCR_EDGE ? &ui_font_m : &ui_font_s;
+    txt(f, buf, W - SCR_EDGE, f == &ui_font_m ? 19 : 22, 2, C_DIM, C_BG, s, y0, y1);
     for (int i = 0; i < CAL_DAYS; i++) {
         const int x = 7 + i * 54, top = 46, h = 146;
         if (!in_rows(top, h, y0, y1)) {
@@ -472,7 +472,7 @@ void calendar_render(int64_t now, uint16_t* s, int y0, int y1)
     for (int i = 0; i < W * (y1 - y0); i++) {
         s[i] = C_BG;
     }
-    gfx_rect(0, 0, W, 6, C_ACCENT, s, y0, y1);
+    gfx_top_bar(C_ACCENT, s, y0, y1);
     switch (s_view) {
     case V_TODAY:
         view_today(s, y0, y1);
@@ -486,8 +486,8 @@ void calendar_render(int64_t now, uint16_t* s, int y0, int y1)
     default:
         view_weather(s, y0, y1);
     }
-    /* view dots, top right of the bar */
+    /* view dots, in the middle of the bar (the corners are rounded off) */
     for (int v = 0; v < V_COUNT; v++) {
-        gfx_circle(W - 38 + v * 9, 3, 2, v == s_view ? UI_RGB(255, 255, 255) : UI_RGB(20, 90, 60), 1, s, y0, y1);
+        gfx_circle(W / 2 - 13.5f + v * 9, 2.5f, 2, v == s_view ? UI_RGB(255, 255, 255) : UI_RGB(20, 90, 60), 1, s, y0, y1);
     }
 }

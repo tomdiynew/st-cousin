@@ -75,9 +75,9 @@ static void topbar(const char* mid, uint16_t* s, int y0, int y1)
     box(0, 0, W, TOP, C_BAR, s, y0, y1);
     char t[24];
     snprintf(t, sizeof t, "%lu", (unsigned long)s_score);
-    text_left(&ui_font_m, t, 8, 13, C_WHITE, s, y0, y1);
+    text_left(&ui_font_m, t, SCR_EDGE, 13, C_WHITE, s, y0, y1);
     snprintf(t, sizeof t, "Best %lu", (unsigned long)s_best[s_cur]);
-    text_right(&ui_font_s, t, W - 8, 13, C_GREY, s, y0, y1);
+    text_right(&ui_font_s, t, W - SCR_EDGE, 13, C_GREY, s, y0, y1);
     if (mid) {
         ui_text_center(&ui_font_s, mid, W / 2, 13, C_GREY, s, y0, y1);
     }
@@ -104,9 +104,9 @@ static void game_over(void)
 /* ---------------------------------------------------------------- 1 Snake: < > turn left / right */
 
 #define SN_CELL 16
-#define SN_COLS 17
+#define SN_COLS 16
 #define SN_ROWS 12
-#define SN_OX   4
+#define SN_OX   12
 #define SN_OY   (TOP + 6)
 #define SN_MAX  (SN_COLS * SN_ROWS)
 
@@ -401,7 +401,7 @@ static void br_render(uint16_t* s, int y0, int y1)
     snprintf(mid, sizeof mid, "Level %d", br_level);
     topbar(mid, s, y0, y1);
     for (int i = 0; i < br_lives; i++) {
-        gfx_circle(W / 2 + 44 + i * 11, 13, 3.5f, UI_RGB(240, 84, 84), 1, s, y0, y1);
+        gfx_circle(W / 2 + 36 + i * 10, 13, 3.5f, UI_RGB(240, 84, 84), 1, s, y0, y1);
     }
 }
 
@@ -872,7 +872,7 @@ static void dn_render(uint16_t* s, int y0, int y1)
         }
     }
     dn_draw(DN_X, DN_GROUND - dn_y, dn_duck && dn_y == 0, dn_y > 0 ? 0 : ((int)(dn_dist / 14) & 1), s_over, s, y0, y1);
-    topbar(g_set.keys && s_score < 40 ? "OK jump   hold < > duck" : NULL, s, y0, y1);
+    topbar(g_set.keys && s_score < 40 ? "OK jump  < > duck" : NULL, s, y0, y1);
 }
 
 /* ---------------------------------------------------------------- picker */

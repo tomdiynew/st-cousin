@@ -246,14 +246,14 @@ void alarm_render(int64_t now, uint16_t* s, int y0, int y1)
     for (int i = 0; i < SCR_W * (y1 - y0); i++) {
         s[i] = bg;
     }
-    gfx_rect(0, 0, SCR_W, 6, UI_RGB(255, 150, 40), s, y0, y1);
+    gfx_top_bar(UI_RGB(255, 150, 40), s, y0, y1);
     const float tilt = (t / 120) % 2 ? 0.18f : -0.18f;
     bell(SCR_W / 2, 56, 56, UI_RGB(255, 194, 74), tilt, s, y0, y1);
     char buf[8];
     snprintf(buf, sizeof buf, "%02d:%02d", s_ring_hh, s_ring_mi);
     ui_text_center(&ui_font_clock, buf, SCR_W / 2, 132, UI_RGB(255, 255, 255), s, y0, y1);
     ui_text_center(&ui_font_m, s_ring_label, SCR_W / 2, 182, UI_RGB(255, 210, 160), s, y0, y1);
-    ui_text_center(&ui_font_s, "Short press: stop    Long press: snooze 5 min", SCR_W / 2, 222 - SCR_CUT_B,
+    ui_text_center(&ui_font_s, "Short: stop      Long: snooze 5 min", SCR_W / 2, 222 - SCR_CUT_B,
                    UI_RGB(170, 174, 184), s, y0, y1);
 }
 

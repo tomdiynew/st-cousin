@@ -80,7 +80,7 @@ bool lights_ui_key(int ev)
 void lights_ui_render(uint16_t* s, int y0, int y1)
 {
     gfx_rect(0, y0, SCR_W, y1 - y0, UI_RGB(14, 16, 22), s, y0, y1);
-    gfx_rect(0, 0, SCR_W, 6, ACC, s, y0, y1);
+    gfx_top_bar(ACC, s, y0, y1);
     ui_text_center(&ui_font_m, "Lights", SCR_W / 2, 24, UI_RGB(235, 235, 235), s, y0, y1);
     char v[NROWS][24];
     snprintf(v[R_ON], sizeof v[0], "%s", g_set.led_on ? "On" : "Off");

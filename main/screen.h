@@ -21,3 +21,8 @@
  * about 14 px). Everything that matters is laid out above SCR_VIS_H; backgrounds still fill to SCR_H. */
 #define SCR_CUT_B 14
 #define SCR_VIS_H (SCR_H - SCR_CUT_B)
+
+/* The panel's corners are rounded (radius ~44 px, user 2026-12-13: the calendar's "WED" just touched it).
+ * Keep text near the top corners SCR_EDGE px in from the sides; edge bars: gfx_top_bar / gfx_round_frame. */
+#define SCR_CORNER_R 44
+#define SCR_EDGE     24

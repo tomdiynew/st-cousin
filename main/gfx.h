@@ -47,6 +47,12 @@ static inline uint16_t gfx_rgb(int r, int g, int b)
  * channel and dithered (4x4 ordered) down to RGB565, so it shows no bands */
 void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0, int y1);
 
+/* Accent bar at the top edge, kept clear of the rounded corners (a short pill in the middle) */
+void gfx_top_bar(uint16_t color, uint16_t* strip, int y0, int y1);
+
+/* A frame `t` px thick along the visible screen edge, rounded like the panel's corners */
+void gfx_round_frame(int t, uint16_t color, uint16_t* strip, int y0, int y1);
+
 /* Filled disc */
 void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16_t* strip, int y0, int y1);
 
