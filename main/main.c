@@ -202,17 +202,17 @@ static void open_picked(void)
  *  one key  : short = menu / next card, long = the mode's action / open the card
  *  four keys: OK short = menu / open, OK long = the mode's action; left/right = the mode's previous/next
  *             (calendar view, to-do page, Claude session, Christmas volume), in the menu: slide;
- *             back = the mode's home view, in the menu: close it */
+ *             back = the menu, from anywhere (in the menu it does nothing) */
 static void handle_key(button_event_t ev)
 {
     const bool four = g_set.keys;
     const int  dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
     if (s_menu < 0) {
-        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || (ev == BUTTON_BACK && s_mode == MODE_XMAS)) {
-            menu_show();  // Christmas: back = stop the music and leave
+        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || ev == BUTTON_BACK) {
+            menu_show();  // back = always the menu (Christmas music stops)
         } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
-        } else if ((ev == BUTTON_LEFT || ev == BUTTON_RIGHT || ev == BUTTON_BACK) && g_modes[s_mode].on_step) {
+        } else if ((ev == BUTTON_LEFT || ev == BUTTON_RIGHT) && g_modes[s_mode].on_step) {
             g_modes[s_mode].on_step(dir);
         }
         return;
@@ -221,9 +221,7 @@ static void handle_key(button_event_t ev)
         menu_step(dir);
         s_menu = menu_sel();
     } else if (ev == BUTTON_BACK) {
-        if (s_started) {
-            menu_close();  // the running mode carries on
-        }
+        // already in the menu: stay there
     } else if ((ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) && !four) {
         menu_step(ev == BUTTON_DOUBLE ? 2 : 1);
         s_menu = menu_sel();

@@ -169,5 +169,5 @@ void menu_render(int running, bool four, uint16_t* s, int y0, int y1)
         const float dx = SCR_W / 2 + (i - (MODE_COUNT - 1) / 2.f) * 14;
         gfx_circle(dx, 194, i == sel ? 4 : 2.6f, i == sel ? g_modes[i].accent : UI_RGB(90, 94, 106), 1, s, y0, y1);
     }
-    ui_text_center(&ui_font_s, four ? "< >  choose     OK  open     Back  close" : "Short: next   Long: open", SCR_W / 2, 222, UI_RGB(150, 154, 162), s, y0, y1);
+    ui_text_center(&ui_font_s, four ? "< >  choose          OK  open" : "Short: next   Long: open", SCR_W / 2, 222, UI_RGB(150, 154, 162), s, y0, y1);
 }
