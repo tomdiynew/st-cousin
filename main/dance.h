@@ -9,7 +9,7 @@
 #define DANCE_W SCR_W
 #define DANCE_H SCR_H
 
-/* ms since the dance started */
+/* ms since the dance started (rounded down to the stop-motion step, DANCE_STEP_MS in dance.c) */
 void dance_set_time(int64_t ms);
 
 /* Draw rows [y0, y1) into `strip` (DANCE_W pixels per row, RGB565 in panel byte order) */

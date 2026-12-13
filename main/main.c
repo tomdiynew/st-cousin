@@ -125,6 +125,24 @@ static void half_task(void* arg)
 }
 
 static int64_t s_t_draw, s_t_wait;  // time spent drawing / waiting for the SPI, since the last fps line
+static int     s_frames_sent;       // frames with at least one strip sent, since the last fps line
+
+/* A strip that looks the same as when it was last sent is not sent again: a still picture (stop-motion Christmas
+ * between steps, calendar, to-do ...) causes no SPI traffic and so cannot tear. Hash per strip position. */
+#define N_STRIPS ((H + LINES_PER_CHUNK - 1) / LINES_PER_CHUNK)
+static uint32_t s_sent_hash[N_STRIPS];
+static bool     s_sent_valid;  // false: send every strip of the next frame (first frame, after a MADCTL change)
+
+static uint32_t strip_hash(const uint16_t* p, int n_px)
+{
+    const uint32_t* w = (const uint32_t*)p;  // FNV-1a over 32-bit words (W is even: whole pixel pairs)
+    uint32_t        h = 2166136261u;
+    for (int i = 0; i < n_px / 2; i++) {
+        h = (h ^ w[i]) * 16777619u;
+    }
+    return h;
+}
+
 static void    draw_frame(uint16_t* bufs[2], int64_t now)
 {
     int64_t tA = esp_timer_get_time();
@@ -132,6 +150,7 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
      * buffer is free by then. So cur and pending carry over from frame to frame. */
     static int  cur     = 0;
     static bool pending = false;
+    bool        sent    = false;
     if (s_menu >= 0) {
         menu_tick(now);
     }
@@ -166,8 +185,16 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
             toast_render(now, bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
         }
-        int64_t tB = esp_timer_get_time();
+        const int      si   = y0 / LINES_PER_CHUNK;
+        const uint32_t hash = strip_hash(bufs[cur], W * (y1 - y0));
+        int64_t        tB   = esp_timer_get_time();
         s_t_draw += tB - tA;
+        if (s_sent_valid && hash == s_sent_hash[si]) {
+            tA = tB;
+            continue;  // unchanged: bufs[cur] is not going out, draw the next strip into it
+        }
+        s_sent_hash[si] = hash;
+        sent            = true;
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
         }
@@ -177,6 +204,8 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
         pending = true;
         cur ^= 1;
     }
+    s_sent_valid = true;
+    s_frames_sent += sent;
 }
 
 /* A short message over everything for 1.5 s */
@@ -404,14 +433,16 @@ void app_main(void)
         if (flipped != g_set.flip) {
             flipped = g_set.flip;
             lcd_set_flip(flipped);
+            s_sent_valid = false;  // the panel shows the old picture turned round: send all of it again
         }
         draw_frame(bufs, t0);
         frames++;
         if (t0 - fps_t >= 10000) {
-            ESP_LOGI(TAG, "%.1f fps, draw %lld ms + wait %lld ms per frame, free heap %u", frames * 1000.0 / (t0 - fps_t), s_t_draw / 1000 / (frames ? frames : 1), s_t_wait / 1000 / (frames ? frames : 1), (unsigned)esp_get_free_heap_size());
+            ESP_LOGI(TAG, "%.1f fps, draw %lld ms + wait %lld ms per frame, %.1f frames/s changed (sent), free heap %u", frames * 1000.0 / (t0 - fps_t), s_t_draw / 1000 / (frames ? frames : 1), s_t_wait / 1000 / (frames ? frames : 1), s_frames_sent * 1000.0 / (t0 - fps_t), (unsigned)esp_get_free_heap_size());
             fps_t  = t0;
             frames = 0;
             s_t_draw = s_t_wait = 0;
+            s_frames_sent       = 0;
         }
         const int64_t spent = now_ms() - t0;
         vTaskDelay(pdMS_TO_TICKS(spent < FRAME_MS ? FRAME_MS - spent : 1));

@@ -142,6 +142,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 - MP3：Helix 定点解码（C3 上实测 6.2 % CPU，ESP32 更快），歌来自 `song` 分区。
 - 声音：I2S 标准模式送 MAX98357A（DMA，16 kHz）；备选 `dac_continuous` 在 GPIO25。
 - 双核：核 0 画动画，核 1 解码 + 送 DAC，互不影响。
+- **定格动画（v0.25.0-steps）**：屏没接 TE 脚，横屏时送图方向和屏的扫描方向垂直，动画会斜着撕裂。现在圣诞老人、S/T、小怪物、雪花、星星都只在每 `DANCE_STEP_MS`（125 ms，每拍 4 个姿势，拍子落在台阶上）变一次，中间画面完全不动；`main.c` 每条（40 行）算个哈希，和上次送出去的一样就不送，所以静止时没有 SPI 传输，也就不会撕裂，只在变的那一下可能闪一次。所有模式都受益（日历、待办这种静态画面基本不送）。日志多了一项 `frames/s changed (sent)`。`DANCE_STEP_MS 0` = 以前的连续动画。
 
 ### ~~蓝牙音箱~~（v0.5.0–v0.6.0 做过，v0.7.0 按用户要求去掉，2026-12-09；代码在 git 历史 `main/speaker.c`，提交 b48d9f5）
 
@@ -198,6 +199,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 
 - `tools/sim/build.sh` → `build/sim/sim`
 - `build/sim/sim 输出目录 起始模式 "3000:short,11000:long" 结束毫秒 [fps]` → 每帧一个 ppm
+- `tools/sim/regress.sh 目录`：用虚拟时钟（`SIM_VCLOCK=1`，每帧正好 33 ms，两次运行画面完全一样）把所有模式和浮层各录一段；改绘图代码前后各跑一次，`diff -r 前 后` 看哪些帧变了。
 - `tools/sim/run_demo.sh` 录一段完整流程 → `art/sim-demo.mp4`、`art/sim-demo.gif`（关键帧 `art/sim-sheet.png`）：上电圣诞 → 短按出菜单 → 走到 4 日历 → 长按进入（重启）→ 短按出菜单 → 绕回 1 → 长按回到圣诞。
 
 ![模拟器](art/sim-demo.gif)

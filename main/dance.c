@@ -2,7 +2,7 @@
  *
  * Dancing Santa Claus on a snowy night, with "Merry Christmas" on top and a name on the snow. 120 BPM; four moves of
  * 8 beats each (wave, side step, jump, disco point), blended into each other over 250 ms. Snow falls, the tree's
- * lights blink on the beat, stars twinkle.
+ * lights blink on the beat, stars twinkle. Stop-motion since v0.25.0-steps: the scene changes only every DANCE_STEP_MS.
  *
  * The figure is a set of joint angles (pose_t); joints are placed from the hip, then the whole figure is moved so
  * the lower foot stands on the ground (plus the jump height). Santa is drawn on top of that skeleton.
@@ -23,6 +23,11 @@
 #define MOVE_MS  (8 * BEAT_MS)
 #define N_MOVES  4
 #define BLEND_MS 250.0f
+/* Stop-motion: everything moves only every STEP_MS (beats fall on steps), so the picture holds still in between and
+ * main.c sends nothing then (no tearing between steps; see draw_frame). 0 = smooth motion as before. */
+#ifndef DANCE_STEP_MS
+#define DANCE_STEP_MS 125  // 4 poses per beat, 8 picture changes a second
+#endif
 
 #define FLOOR_Y (H - 24)  // 256 in portrait
 #define RX      (W - 240)  // things on the right side move with the right edge (landscape: 40 px wider)
@@ -227,6 +232,9 @@ static float  s_hat;   // hat tip swing, px
 
 void dance_set_time(int64_t ms)
 {
+#if DANCE_STEP_MS > 0
+    ms -= ms % DANCE_STEP_MS;  // hold each pose until the next step
+#endif
     s_ms = ms;
     s_t  = (float)ms;
 

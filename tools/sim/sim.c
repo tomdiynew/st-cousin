@@ -36,8 +36,6 @@ static int         s_fps = 15;
 static int         s_frame;          // next frame file number
 static int64_t     s_next_cap;       // timeline ms of the next frame to write
 static int64_t     s_boot_us;        // wall clock at boot
-static uint16_t    s_fb[SCR_W * SCR_H];
-static bool        s_backlight;
 
 /* ------------------------------------------------------------------ time ----------------------------------- */
 
@@ -58,8 +56,16 @@ static int64_t timeline_ms(void) { return s_t0 + esp_timer_get_time() / 1000; }
 
 uint32_t esp_get_free_heap_size(void) { return 0; }
 
+static void capture_until(int64_t t, const uint16_t* fb);
+static bool s_backlight;
+static uint16_t s_fb[SCR_W * SCR_H];
 void vTaskDelay(TickType_t ticks)
 {
+    if (pthread_equal(pthread_self(), s_main_thread)) {
+        /* the main loop sleeps after each frame: the screen holds the picture now (strips that did not change are
+         * not sent, so a frame can end without a draw_bitmap) */
+        capture_until(timeline_ms(), s_backlight ? s_fb : NULL);
+    }
     if (s_vclock && pthread_equal(pthread_self(), s_main_thread)) {
         s_vclock_us += (int64_t)ticks * 1000;
         return;
@@ -282,9 +288,6 @@ esp_err_t esp_lcd_panel_draw_bitmap(esp_lcd_panel_handle_t p, int x0, int y0, in
     const uint16_t* src = data;
     for (int y = y0; y < y1; y++) {
         memcpy(s_fb + y * SCR_W + x0, src + (y - y0) * (x1 - x0), (size_t)(x1 - x0) * 2);
-    }
-    if (y1 == SCR_H) {
-        capture_until(timeline_ms(), s_backlight ? s_fb : NULL);
     }
     s_cbs.on_color_trans_done(NULL, NULL, NULL);
     return ESP_OK;
