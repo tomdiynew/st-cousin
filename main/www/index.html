@@ -89,8 +89,9 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <div class="row"><label>Lights dance to the song</label><label class="sw"><input type="checkbox" id="led_on"><span></span></label></div>
     <div class="row"><label>Brightness</label><span class="val" id="led_bri_v"></span></div>
     <input type="range" id="led_bri" min="5" max="100" step="5">
+    <div class="row"><label>Power supply</label><select id="led_ma"><option value="5">USB from a computer: max 0.5 A</option><option value="10">5 V 2 A adapter: max 1 A</option><option value="20">5 V 3 A or more: max 2 A</option></select></div>
     <div class="row"><label>Pixels on the strip</label><input type="number" id="led_n" min="1" max="150" style="width:5em"></div>
-    <p class="hint">The strip (GPIO22) flashes with the beat of the Christmas song and goes dark when the music stops. Brightness is capped so the strip never draws more than about 1.2 A.</p>
+    <p class="hint">The strip (GPIO22) flashes with the beat of the Christmas song and goes dark when the music stops. The strip's current is capped for the power supply you pick: if the board restarts while the music plays, pick a lower one or use a bigger adapter.</p>
   </div>
   <div class="card"><h2>Power on</h2>
     <div class="row"><label>Start Christmas at power on (plays the song)</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
@@ -213,7 +214,7 @@ function show(s){
   $('now').textContent='Now: '+(MODES[s.mode]||'?');
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
-  if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n}
+  if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n;$('led_ma').value=s.led_ma}
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;$('keys').value=s.keys||0;
   if(s.city!==undefined){
     const tz=s.tz_off/3600;
@@ -238,6 +239,7 @@ $('xmas_vol').onchange=e=>save({xmas_vol:e.target.value});
 $('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
 $('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
 $('led_on').onchange=e=>save({led_on:e.target.checked?1:0});
+$('led_ma').onchange=e=>save({led_ma:e.target.value});
 $('led_bri').oninput=e=>$('led_bri_v').textContent=e.target.value+'%';
 $('led_bri').onchange=e=>save({led_bri:e.target.value});
 $('led_n').onchange=e=>save({led_n:Math.max(1,Math.min(150,+e.target.value||1))});

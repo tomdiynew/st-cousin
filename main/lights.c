@@ -17,6 +17,7 @@ static const char* TAG = "lights";
 #define MAX_PIXELS 150
 #define FRAME_MS   20
 #define RING       64
+#define LIMIT_MA   (g_set.led_ma < 1 ? 100.0f : g_set.led_ma * 100.0f)  // web page: by power supply
 
 static led_strip_handle_t s_strip;
 static portMUX_TYPE       s_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -160,7 +161,7 @@ static void lights_task(void* arg)
             for (int i = 0; i < n; i++) {
                 ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
             }
-            const float k = bri * (ma > BOARD_LED_STRIP_MA ? BOARD_LED_STRIP_MA / ma : 1);
+            const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
             for (int i = 0; i < n; i++) {
                 led_strip_set_pixel(s_strip, i, (uint32_t)(px[i].r * k * 255), (uint32_t)(px[i].g * k * 255), (uint32_t)(px[i].b * k * 255));
             }
@@ -173,8 +174,8 @@ static void lights_task(void* arg)
             const rgb_t        c   = T[(now / 1000000) % 4];
             float              kk  = g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f;
             const float        ma  = n * (c.r + c.g + c.b) * kk * 20;
-            if (ma > BOARD_LED_STRIP_MA) {
-                kk *= BOARD_LED_STRIP_MA / ma;
+            if (ma > LIMIT_MA) {
+                kk *= LIMIT_MA / ma;
             }
             for (int i = 0; i < n; i++) {
                 led_strip_set_pixel(s_strip, i, (uint32_t)(c.r * kk * 255), (uint32_t)(c.g * kk * 255), (uint32_t)(c.b * kk * 255));
@@ -217,7 +218,7 @@ static void lights_task(void* arg)
         for (int i = 0; i < n; i++) {
             ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
         }
-        const float k = bri * (ma > BOARD_LED_STRIP_MA ? BOARD_LED_STRIP_MA / ma : 1);
+        const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
         for (int i = 0; i < n; i++) {
             /* gamma 2: low levels look less washed out */
             const float r = px[i].r * k, g = px[i].g * k, b = px[i].b * k;
