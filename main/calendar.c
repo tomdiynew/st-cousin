@@ -298,22 +298,19 @@ static void view_today(uint16_t* s, int y0, int y1)
         txt(&ui_font_s, "Needs Wi-Fi (see the settings page)", W / 2, BAR_Y + 10, 1, C_DIM, C_BAR, s, y0, y1);
         return;
     }
-    txt(&ui_font_m, DAYS[S.wd], 14, 14, 0, C_DIM, C_BG, s, y0, y1);
+    txt(&ui_font_lb, DAY3[S.wd], 12, 12, 0, S.wd == 6 ? C_RED : C_SUN, C_BG, s, y0, y1);  // bold, bright; Sunday red
     int hh = S.hh;
     if (!g_set.cal_24h) {
         hh = hh % 12 ? hh % 12 : 12;
     }
-    snprintf(buf, sizeof buf, g_set.cal_24h ? "%02d:%02d" : "%d:%02d", hh, S.mi);
-    const int cw = txt(&ui_font_clock, buf, 12, 38, 0, C_TXT, C_BG, s, y0, y1);
-    /* seconds: smaller, on the clock's baseline; AM/PM above them */
-    snprintf(buf, sizeof buf, ":%02d", S.se);
-    txt(&ui_font_lb, buf, 12 + cw + 4, 38 + cap_h(&ui_font_clock) - cap_h(&ui_font_lb), 0, C_DIM, C_BG, s, y0, y1);
+    snprintf(buf, sizeof buf, g_set.cal_24h ? "%02d:%02d:%02d" : "%d:%02d:%02d", hh, S.mi, S.se);
+    txt(&ui_font_clock, buf, 12, 42, 0, C_TXT, C_BG, s, y0, y1);
     if (!g_set.cal_24h) {
-        txt(&ui_font_s, S.hh < 12 ? "AM" : "PM", 12 + cw + 8, 38, 0, C_DIM, C_BG, s, y0, y1);
+        txt(&ui_font_m, S.hh < 12 ? "AM" : "PM", W - 14, 98, 2, C_DIM, C_BG, s, y0, y1);
     }
     snprintf(buf, sizeof buf, "%d %s %d", S.d, MONTHS[S.m - 1], S.y);
-    txt(&ui_font_m, buf, 14, 94, 0, C_TXT, C_BG, s, y0, y1);
-    gfx_rect(14, 117, W - 28, 1, UI_RGB(42, 46, 58), s, y0, y1);
+    txt(&ui_font_m, buf, 14, 98, 0, C_TXT, C_BG, s, y0, y1);
+    gfx_rect(14, 120, W - 28, 1, UI_RGB(42, 46, 58), s, y0, y1);
 
     /* left: week number and day of the year */
     txt(&ui_font_s, "WEEK", 14, 128, 0, C_DIM, C_BG, s, y0, y1);
