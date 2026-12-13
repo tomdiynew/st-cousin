@@ -20,6 +20,9 @@ void lcd_backlight(bool on);
  * turning the backlight on. Needed after light sleep: the init state may be lost while the chip sleeps. */
 esp_err_t lcd_reinit(void);
 
+/* Landscape picture the normal way (90 degrees clockwise on the panel) or turned 180 degrees; call between frames */
+esp_err_t lcd_set_flip(bool flip);
+
 /* Keep the LCD pins driven during light sleep (IDF isolates/floats all pads by default) */
 void lcd_keep_pins_in_sleep(void);
 

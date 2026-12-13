@@ -26,6 +26,7 @@ typedef struct {
     uint8_t led_on;        // 1 = the LED strip follows the Christmas song
     uint8_t led_n;         // pixels on the strip (1..150)
     uint8_t led_bri;       // 0..100 %
+    uint8_t flip;          // 1 = picture turned 180 degrees (user, 2026-12-13: default)
     uint8_t led_ma;        // strip current limit in 100 mA steps (5 = 0.5 A for USB power)
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;

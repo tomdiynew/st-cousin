@@ -8,6 +8,7 @@
 #include "freertos/task.h"
 
 #include "board.h"
+#include "settings.h"
 #include "lcd.h"
 #include "screen.h"
 
@@ -301,6 +302,16 @@ esp_err_t lcd_init(esp_lcd_panel_handle_t* ret_panel, esp_lcd_panel_io_handle_t*
     return ESP_OK;
 }
 
+esp_err_t lcd_set_flip(bool flip)
+{
+#if SCREEN_ROTATION
+    const uint8_t madctl = flip ? 0xE8 : 0x28;  // the 20-pixel GRAM offset is the same at both ends (320 - 280 = 2 x 20)
+    return esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1);
+#else
+    return ESP_OK;
+#endif
+}
+
 /* Hardware reset + the full init sequence again (also used after light sleep, see lcd.h) */
 esp_err_t lcd_reinit(void)
 {
@@ -311,8 +322,7 @@ esp_err_t lcd_reinit(void)
     /* Landscape: MV swaps rows and columns. Portrait uses MX|BGR (0x48); MV|BGR (0x28) puts the picture's top at the
      * panel's right edge = turned 90 degrees clockwise, MV|MX|MY|BGR (0xE8) = counter-clockwise. The 20-row offset of
      * the 240x280 window in the 240x320 GRAM is now along x. */
-    const uint8_t madctl = SCREEN_ROTATION == 2 ? 0xE8 : 0x28;
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1), TAG, "madctl");
+    ESP_RETURN_ON_ERROR(lcd_set_flip(g_set.flip ? SCREEN_ROTATION != 2 : SCREEN_ROTATION == 2), TAG, "madctl");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_Y_GAP, BOARD_LCD_X_GAP), TAG, "gap");
 #else
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_X_GAP, BOARD_LCD_Y_GAP), TAG, "gap");

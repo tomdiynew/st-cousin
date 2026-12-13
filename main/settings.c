@@ -11,7 +11,7 @@ settings_t g_set = {
     .city = "Lisbon", .lat = "38.7167", .lon = "-9.1333",
     .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_hol = 1 /* Italy */, .cal_rot = 0,
     .alarm_vol = 60, .claude_snd = 1, .tz_off = 0,
-    .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5,
+    .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5, .flip = 1,
 };
 
 static void get_str(nvs_handle_t h, const char* k, char* v, size_t n)
@@ -51,6 +51,7 @@ void settings_load(void)
     get_u8(h, "ln", &g_set.led_n);
     get_u8(h, "lbri", &g_set.led_bri);
     get_u8(h, "lma", &g_set.led_ma);
+    get_u8(h, "flip", &g_set.flip);
     nvs_get_i32(h, "tzoff", &g_set.tz_off);
     nvs_close(h);
 }
@@ -81,6 +82,7 @@ esp_err_t settings_save(void)
     nvs_set_u8(h, "ln", g_set.led_n);
     nvs_set_u8(h, "lbri", g_set.led_bri);
     nvs_set_u8(h, "lma", g_set.led_ma);
+    nvs_set_u8(h, "flip", g_set.flip);
     nvs_set_i32(h, "tzoff", g_set.tz_off);
     err = nvs_commit(h);
     nvs_close(h);

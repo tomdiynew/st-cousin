@@ -213,10 +213,10 @@ static esp_err_t settings_get(httpd_req_t* req)
              g_set.city, g_set.lat, g_set.lon, g_set.cal_unit, g_set.cal_24h, g_set.cal_week,
              g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off, g_set.keys);
     snprintf(m + n, sizeof m - n,
-             "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"led_on\":%d,\"led_n\":%d,\"led_bri\":%d,\"led_ma\":%d,"
+             "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"led_on\":%d,\"led_n\":%d,\"led_bri\":%d,\"led_ma\":%d,\"flip\":%d,"
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
-             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
+             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, g_set.flip, s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
              (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
@@ -303,7 +303,7 @@ static esp_err_t settings_post(httpd_req_t* req)
     } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
                {"cal_rot", &g_set.cal_rot, 120}, {"keys", &g_set.keys, 1},
-               {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}};
+               {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}, {"flip", &g_set.flip, 1}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);

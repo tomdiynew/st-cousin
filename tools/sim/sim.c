@@ -397,3 +397,4 @@ void sim_alarm_hook(void)
 }
 void logbuf_init(void) {}
 void lights_init(void) {}
+esp_err_t lcd_set_flip(bool flip) { (void)flip; return ESP_OK; }

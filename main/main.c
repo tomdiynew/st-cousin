@@ -324,6 +324,11 @@ void app_main(void)
         }
         ap_was = ap;
         alarm_tick();
+        static uint8_t flipped = 0xFF;  // the web page's "upside down" switch, applied between frames
+        if (flipped != g_set.flip) {
+            flipped = g_set.flip;
+            lcd_set_flip(flipped);
+        }
         draw_frame(bufs, t0);
         frames++;
         if (t0 - fps_t >= 10000) {
