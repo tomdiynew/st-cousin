@@ -47,13 +47,25 @@ static int64_t wall_us(void)
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
 }
-/* the firmware's clock starts at 0 at every boot, like esp_timer */
-int64_t esp_timer_get_time(void) { return wall_us() - s_boot_us; }
+/* the firmware's clock starts at 0 at every boot, like esp_timer.
+ * SIM_VCLOCK=1: a virtual clock that only moves when the main task sleeps (vTaskDelay), so every frame is exactly
+ * FRAME_MS apart and two runs give the same pictures (used to compare drawing changes pixel by pixel) */
+static bool      s_vclock;
+static int64_t   s_vclock_us;
+static pthread_t s_main_thread;
+int64_t esp_timer_get_time(void) { return s_vclock ? s_vclock_us : wall_us() - s_boot_us; }
 static int64_t timeline_ms(void) { return s_t0 + esp_timer_get_time() / 1000; }
 
 uint32_t esp_get_free_heap_size(void) { return 0; }
 
-void vTaskDelay(TickType_t ticks) { usleep(ticks * 1000); }
+void vTaskDelay(TickType_t ticks)
+{
+    if (s_vclock && pthread_equal(pthread_self(), s_main_thread)) {
+        s_vclock_us += (int64_t)ticks * 1000;
+        return;
+    }
+    usleep(ticks * 1000);
+}
 void vTaskDelete(TaskHandle_t t) { pthread_exit(NULL); }
 
 typedef struct {
@@ -368,6 +380,8 @@ int main(int argc, char** argv)
     s_frame    = getenv("SIM_FRAME") ? atoi(getenv("SIM_FRAME")) : 0;
     s_next_cap = (int64_t)s_frame * 1000 / s_fps;
     s_boot_us  = wall_us();
+    s_vclock   = getenv("SIM_VCLOCK") != NULL;
+    s_main_thread = pthread_self();
     app_main();
     return 0;
 }
