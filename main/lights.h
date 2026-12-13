@@ -12,3 +12,10 @@ void lights_feed(int rms, int64_t play_at_us);
 
 /* Wiring test: every pixel lit, red / green / blue / white for a second each, for `ms` (POST /api/action?do=ledtest&s=N) */
 void lights_test(int ms);
+
+/* Show the chosen effect for `ms` even without music (web page "Preview") */
+void lights_preview(int ms);
+
+/* Effects (settings led_fx); colours = settings led_col[0..2] */
+enum { LED_FX_MUSIC, LED_FX_SOLID, LED_FX_BREATHE, LED_FX_RAINBOW, LED_FX_COMET, LED_FX_TWINKLE, LED_FX_WAVE, LED_FX_FIRE,
+       LED_FX_THEATER, LED_FX_COUNT };

@@ -206,7 +206,7 @@ static esp_err_t page_get(httpd_req_t* req)
 static esp_err_t settings_get(httpd_req_t* req)
 {
     const esp_app_desc_t* app = esp_app_get_description();
-    char                  m[800];
+    char                  m[1100];
     int                   n = snprintf(m, sizeof m,
              "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
              "\"cal_hol\":%d,\"cal_rot\":%d,\"tz_off\":%ld,\"keys\":%d,",
@@ -214,9 +214,11 @@ static esp_err_t settings_get(httpd_req_t* req)
              g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off, g_set.keys);
     snprintf(m + n, sizeof m - n,
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"led_on\":%d,\"led_n\":%d,\"led_bri\":%d,\"led_ma\":%d,\"flip\":%d,"
+             "\"led_fx\":%d,\"led_when\":%d,\"led_spd\":%d,\"led_c1\":\"%06lx\",\"led_c2\":\"%06lx\",\"led_c3\":\"%06lx\","
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
-             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, g_set.flip, s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
+             g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, g_set.flip,
+             g_set.led_fx, g_set.led_when, g_set.led_spd, (unsigned long)g_set.led_col[0], (unsigned long)g_set.led_col[1], (unsigned long)g_set.led_col[2], s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
              (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
@@ -303,10 +305,21 @@ static esp_err_t settings_post(httpd_req_t* req)
     } u8s[] = {{"cal_unit", &g_set.cal_unit, 1}, {"cal_24h", &g_set.cal_24h, 1},     {"cal_week", &g_set.cal_week, 1},
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
                {"cal_rot", &g_set.cal_rot, 120}, {"keys", &g_set.keys, 1},
-               {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}, {"flip", &g_set.flip, 1}};
+               {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}, {"flip", &g_set.flip, 1},
+               {"led_fx", &g_set.led_fx, LED_FX_COUNT - 1}, {"led_when", &g_set.led_when, 1}, {"led_spd", &g_set.led_spd, 10}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);
+        }
+    }
+    for (int i = 0; i < 3; i++) {  // colours: led_c1..3 = "rrggbb" (a leading # is allowed)
+        const char k[] = {'l', 'e', 'd', '_', 'c', (char)('1' + i), 0};
+        if (httpd_query_key_value(body, k, v, sizeof v) == ESP_OK) {
+            url_decode(v);
+            const char* h = v[0] == '#' ? v + 1 : v;
+            if (strlen(h) == 6 && strspn(h, "0123456789abcdefABCDEF") == 6) {
+                g_set.led_col[i] = (uint32_t)strtoul(h, NULL, 16);
+            }
         }
     }
     const esp_err_t err = settings_save();
@@ -340,6 +353,12 @@ static esp_err_t action_post(httpd_req_t* req)
     }
     if (!strcmp(what, "replay") && s_mode == MODE_XMAS) {
         song_replay();
+        return httpd_resp_sendstr(req, "{\"ok\":true}");
+    }
+    if (!strcmp(what, "ledpreview")) {  // POST /api/action?do=ledpreview[&s=10]: the chosen effect without music
+        char sec[8] = "10";
+        httpd_query_key_value(q, "s", sec, sizeof sec);
+        lights_preview(atoi(sec) * 1000);
         return httpd_resp_sendstr(req, "{\"ok\":true}");
     }
     if (!strcmp(what, "ledtest")) {  // POST /api/action?do=ledtest[&s=30]: LED strip wiring test

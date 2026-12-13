@@ -28,6 +28,10 @@ typedef struct {
     uint8_t led_bri;       // 0..100 %
     uint8_t flip;          // 1 = picture turned 180 degrees (user, 2026-12-13: default)
     uint8_t led_ma;        // strip current limit in 100 mA steps (5 = 0.5 A for USB power)
+    uint8_t led_fx;        // effect, LED_FX_* (lights.h)
+    uint8_t led_when;      // 0 = only while the Christmas song plays, 1 = always (every mode)
+    uint8_t led_spd;       // effect speed 1..10
+    uint32_t led_col[3];   // the user's colours, 0xRRGGBB
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;
 

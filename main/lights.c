@@ -116,22 +116,160 @@ static bool intro(int64_t now, int n, rgb_t* px)
     return true;
 }
 
-/* Christmas colours: red, green, gold, white, ice blue */
-static const rgb_t PALETTE[] = {{1, 0.05f, 0.02f}, {0.05f, 1, 0.1f}, {1, 0.6f, 0.05f}, {1, 0.9f, 0.75f}, {0.2f, 0.5f, 1}};
-#define NPAL (sizeof PALETTE / sizeof PALETTE[0])
+static rgb_t col(int i)  // the user's colour i (0..2)
+{
+    const uint32_t c = g_set.led_col[i % 3];
+    return (rgb_t){((c >> 16) & 255) / 255.0f, ((c >> 8) & 255) / 255.0f, (c & 255) / 255.0f};
+}
+
+static rgb_t mix(rgb_t a, rgb_t b, float t) { return (rgb_t){a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t}; }
+static rgb_t scale(rgb_t a, float k) { return (rgb_t){a.r * k, a.g * k, a.b * k}; }
+
+/* colour along the cycle col0 -> col1 -> col2 -> col0, x in any range */
+static rgb_t cycle3(float x)
+{
+    x -= floorf(x / 3) * 3;
+    const int i = (int)x;
+    return mix(col(i), col(i + 1), x - i);
+}
+
+static volatile int64_t s_preview_until;
+void lights_preview(int ms) { s_preview_until = esp_timer_get_time() + (int64_t)ms * 1000; }
+
+/* Brightness setting, current cap (about 20 mA per colour at full), gamma 2; then send */
+static void show(const rgb_t* px, int n, float bri)
+{
+    float ma = 0;
+    for (int i = 0; i < n; i++) {
+        ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
+    }
+    const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
+    for (int i = 0; i < n; i++) {
+        const float r = fminf(px[i].r * k, 1), g = fminf(px[i].g * k, 1), b = fminf(px[i].b * k, 1);
+        led_strip_set_pixel(s_strip, i, (uint32_t)(r * r * 255), (uint32_t)(g * g * 255), (uint32_t)(b * b * 255));
+    }
+    for (int i = n; i < MAX_PIXELS && i < n + 8; i++) {  // pixels just past a lowered count go dark
+        led_strip_set_pixel(s_strip, i, 0, 0, 0);
+    }
+    led_strip_refresh(s_strip);
+}
+
+/* One frame of effect fx into px; t = seconds scaled by the speed setting; level / flash / beat from the music */
+static void effect(int fx, float t, float dt, int n, rgb_t* px, float level, float flash, int beat, bool playing)
+{
+    static float heat[MAX_PIXELS], tw[MAX_PIXELS];
+    static uint8_t tw_c[MAX_PIXELS];
+    switch (fx) {
+    case LED_FX_SOLID:
+        for (int i = 0; i < n; i++) {
+            px[i] = col(0);
+        }
+        break;
+    case LED_FX_BREATHE: {  // one breath per colour, in turn
+        const float ph = t * 0.25f, v = 0.5f - 0.5f * cosf(ph * 2 * (float)M_PI);
+        const rgb_t c  = col((int)floorf(ph) % 3);
+        for (int i = 0; i < n; i++) {
+            px[i] = scale(c, 0.03f + 0.97f * v * v);
+        }
+        break;
+    }
+    case LED_FX_RAINBOW:
+        for (int i = 0; i < n; i++) {
+            px[i] = hue(i / (float)n - t * 0.15f);
+        }
+        break;
+    case LED_FX_COMET: {  // a head in colour 1 with a tail fading into colour 2, over a faint colour 3
+        const int   tail = n / 3 + 3;
+        const float head = fmodf(t * n * 0.35f, (float)(n + tail));
+        for (int i = 0; i < n; i++) {
+            const float d = head - i;
+            if (d >= 0 && d < 1) {
+                px[i] = (rgb_t){1, 1, 1};
+            } else if (d >= 1 && d < tail) {
+                const float f = 1 - d / tail;
+                px[i]         = scale(mix(col(1), col(0), f), f * f);
+            } else {
+                px[i] = scale(col(2), 0.04f);
+            }
+        }
+        break;
+    }
+    case LED_FX_TWINKLE:  // stars light up in the three colours and fade
+        for (int i = 0; i < n; i++) {
+            tw[i] *= expf(-dt * 2.5f);
+            if (tw[i] < 0.02f && (esp_random() % 1000) < (uint32_t)(dt * 900)) {
+                tw[i]   = 1;
+                tw_c[i] = esp_random() % 3;
+            }
+            px[i] = scale(col(tw_c[i]), tw[i]);
+        }
+        break;
+    case LED_FX_WAVE:  // the three colours flow along the strip, with a soft brightness wave
+        for (int i = 0; i < n; i++) {
+            const float x = i * 3.0f / n - t * 0.4f;
+            px[i]         = scale(cycle3(x), 0.55f + 0.45f * sinf(x * 2 * (float)M_PI));
+        }
+        break;
+    case LED_FX_FIRE: {  // heat: cool, rise, spark; colour 1 (embers) -> colour 3 (flames) -> white
+        const int cool = 550 / n + 2;  // "Fire2012": cooling 55
+        for (int i = 0; i < n; i++) {
+            heat[i] = fmaxf(0, heat[i] - (esp_random() % (cool + 1)) / 255.0f);
+        }
+        for (int i = n - 1; i >= 2; i--) {
+            heat[i] = (heat[i - 1] + heat[i - 2] * 2) / 3;
+        }
+        if (esp_random() % 100 < 60) {
+            const int y = esp_random() % (n / 6 + 1);
+            heat[y]     = fminf(1, heat[y] + (160 + esp_random() % 95) / 255.0f);
+        }
+        for (int i = 0; i < n; i++) {
+            const float h = heat[i];
+            px[i] = h < 0.4f ? scale(col(0), h / 0.4f) : h < 0.8f ? mix(col(0), col(2), (h - 0.4f) / 0.4f)
+                                                                  : mix(col(2), (rgb_t){1, 1, 1}, (h - 0.8f) / 0.2f);
+        }
+        break;
+    }
+    case LED_FX_THEATER: {  // every third pixel lit, marching, colours in turn
+        const int step = (int)(t * 4);
+        for (int i = 0; i < n; i++) {
+            px[i] = (i + step) % 3 == 0 ? col((i / 3 + step / 3) % 3) : (rgb_t){0, 0, 0};
+        }
+        break;
+    }
+    default: {  // music: colour 1 / colour 2 bands that drift, a bar from the middle as wide as the loudness, beat flashes
+        static float offset;
+        offset += dt * (1 + level * 7);
+        const float half = n / 2.0f, lit = level * half;
+        const rgb_t f    = beat % 4 == 3 ? (rgb_t){1, 0.9f, 0.75f} : col(beat % 4);
+        for (int i = 0; i < n; i++) {
+            const float d   = fabsf(i + 0.5f - half);
+            const float bar = d < lit ? 1.0f : fmaxf(0, 1 - (d - lit) * 0.5f);
+            const float v   = (playing ? 0.06f : 0.25f) + 0.75f * bar * (0.35f + 0.65f * level);
+            const int   bd  = ((int)floorf((i + offset * 4) / 3)) & 1;
+            px[i]           = mix(scale(col(bd), v), f, flash);
+        }
+        if (flash > 0.6f) {  // sparkles on the beat
+            for (int k = 0; k < n / 8 + 1; k++) {
+                px[esp_random() % n] = (rgb_t){1, 1, 1};
+            }
+        }
+        break;
+    }
+    }
+}
 
 static void lights_task(void* arg)
 {
     static rgb_t px[MAX_PIXELS];
-    float        level = 0, avg = 0, peak = 2000, flash = 0, offset = 0;
-    int          rms = 0, beat_col = 0;
+    float        level = 0, avg = 0, peak = 2000, flash = 0, env = 0, t = 0;
+    int          rms = 0, beat = 0;
     int64_t      last_t = 0, last_beat = 0;
     bool         was_on = false;
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(FRAME_MS));
-        const int64_t now = esp_timer_get_time();
-        const int     n   = g_set.led_n < 1 ? 1 : g_set.led_n > MAX_PIXELS ? MAX_PIXELS : g_set.led_n;
-        const bool    fresh = heard_now(now, &rms, &last_t);
+        const int64_t now     = esp_timer_get_time();
+        const int     n       = g_set.led_n < 1 ? 1 : g_set.led_n > MAX_PIXELS ? MAX_PIXELS : g_set.led_n;
+        const bool    fresh   = heard_now(now, &rms, &last_t);
         const bool    playing = now - last_t < 400000;  // frames keep coming while the song plays
         if (!playing) {
             rms = 0;
@@ -146,88 +284,49 @@ static void lights_task(void* arg)
             if (playing && e > avg * 1.35f + 0.05f && e > 0.35f && now - last_beat > 180000) {
                 last_beat = now;
                 flash     = 1;
-                beat_col  = (beat_col + 1) % NPAL;
+                beat++;
             }
             avg = avg * 0.9f + e * 0.1f;  // ~0.4 s at the song's ~28 frames/s
         }
         const float target = playing ? rms / peak : 0;
         level += (target - level) * (target > level ? 0.6f : 0.12f);  // fast attack, slow release
         flash *= 0.85f;                                               // ~120 ms
-        offset += 0.02f + level * 0.15f;                              // colours drift faster when loud
 
         if (g_set.led_on && intro(now, n, px)) {
-            float       ma = 0;
-            const float bri = g_set.led_bri < 30 ? 0.3f : g_set.led_bri / 100.0f;  // a bit brighter than the music
-            for (int i = 0; i < n; i++) {
-                ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
-            }
-            const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
-            for (int i = 0; i < n; i++) {
-                led_strip_set_pixel(s_strip, i, (uint32_t)(px[i].r * k * 255), (uint32_t)(px[i].g * k * 255), (uint32_t)(px[i].b * k * 255));
-            }
-            led_strip_refresh(s_strip);
+            show(px, n, g_set.led_bri < 30 ? 0.3f : g_set.led_bri / 100.0f);  // a bit brighter than the music
             was_on = true;
             continue;
         }
-        if (now < s_test_until) {  // wiring test: whole strip in one colour, full set brightness (current cap applies)
+        if (now < s_test_until) {  // wiring test: whole strip in one colour
             static const rgb_t T[] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 1}};
-            const rgb_t        c   = T[(now / 1000000) % 4];
-            float              kk  = g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f;
-            const float        ma  = n * (c.r + c.g + c.b) * kk * 20;
-            if (ma > LIMIT_MA) {
-                kk *= LIMIT_MA / ma;
-            }
             for (int i = 0; i < n; i++) {
-                led_strip_set_pixel(s_strip, i, (uint32_t)(c.r * kk * 255), (uint32_t)(c.g * kk * 255), (uint32_t)(c.b * kk * 255));
+                px[i] = T[(now / 1000000) % 4];
             }
-            led_strip_refresh(s_strip);
+            show(px, n, g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f);
             was_on = true;
             continue;
         }
-        if (!g_set.led_on || (!playing && level < 0.01f && flash < 0.01f)) {
+        /* on: always, or while the song plays (fades in and out over ~0.5 s), or during a preview */
+        const bool want = g_set.led_on && (g_set.led_when || playing || now < s_preview_until);
+        env += ((want ? 1.0f : 0.0f) - env) * 0.08f;
+        if (!want && env < 0.01f && level < 0.01f && flash < 0.01f) {
+            env = 0;
             if (was_on) {
                 led_strip_clear(s_strip);
                 was_on = false;
             }
             continue;
         }
-        was_on = true;
-
-        /* base: red / green bands that drift; a bar from the middle outwards as wide as the loudness */
-        const float half = n / 2.0f, lit = level * half;
-        float       ma   = 0;
-        for (int i = 0; i < n; i++) {
-            const float d    = fabsf(i + 0.5f - half);
-            const float bar  = d < lit ? 1.0f : fmaxf(0, 1 - (d - lit) * 0.5f);
-            const float v    = 0.06f + 0.94f * bar * (0.35f + 0.65f * level);
-            const int   band = ((int)floorf((i + offset * 4) / 3)) & 1;
-            const rgb_t c    = PALETTE[band];
-            const rgb_t f    = PALETTE[beat_col];
-            px[i].r          = c.r * v * (1 - flash) + f.r * flash;
-            px[i].g          = c.g * v * (1 - flash) + f.g * flash;
-            px[i].b          = c.b * v * (1 - flash) + f.b * flash;
+        was_on         = true;
+        const float dt = FRAME_MS / 1000.0f;
+        t += dt * (0.2f + 0.16f * (g_set.led_spd < 1 ? 1 : g_set.led_spd > 10 ? 10 : g_set.led_spd));  // speed 5 = 1.0
+        const int fx = g_set.led_fx < LED_FX_COUNT ? g_set.led_fx : LED_FX_MUSIC;
+        effect(fx, t, dt, n, px, level, flash, beat, playing);
+        float bri = g_set.led_bri / 100.0f * env;
+        if (fx != LED_FX_MUSIC && playing) {  // every effect pulses with the song
+            bri *= fminf(1, 0.45f + 0.45f * level + 0.6f * flash);
         }
-        if (flash > 0.6f) {  // sparkles on the beat
-            for (int k = 0; k < n / 8 + 1; k++) {
-                const int i = esp_random() % n;
-                px[i]       = (rgb_t){1, 1, 1};
-            }
-        }
-        /* brightness setting, then the current cap (about 20 mA per colour at full) */
-        const float bri = g_set.led_bri / 100.0f;
-        for (int i = 0; i < n; i++) {
-            ma += (px[i].r + px[i].g + px[i].b) * bri * 20;
-        }
-        const float k = bri * (ma > LIMIT_MA ? LIMIT_MA / ma : 1);
-        for (int i = 0; i < n; i++) {
-            /* gamma 2: low levels look less washed out */
-            const float r = px[i].r * k, g = px[i].g * k, b = px[i].b * k;
-            led_strip_set_pixel(s_strip, i, (uint32_t)(r * r * 255), (uint32_t)(g * g * 255), (uint32_t)(b * b * 255));
-        }
-        for (int i = n; i < MAX_PIXELS && i < n + 8; i++) {  // pixels just past a lowered count go dark
-            led_strip_set_pixel(s_strip, i, 0, 0, 0);
-        }
-        led_strip_refresh(s_strip);
+        show(px, n, bri);
     }
 }
 

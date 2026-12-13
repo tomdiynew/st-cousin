@@ -67,6 +67,8 @@ esp_err_t nvs_flash_erase(void);
 esp_err_t nvs_open(const char* ns, int mode, nvs_handle_t* h);
 esp_err_t nvs_get_u8(nvs_handle_t h, const char* key, uint8_t* v);
 esp_err_t nvs_set_u8(nvs_handle_t h, const char* key, uint8_t v);
+static inline esp_err_t nvs_get_u32(nvs_handle_t h, const char* key, uint32_t* v) { (void)h; (void)key; (void)v; return -1; }
+static inline esp_err_t nvs_set_u32(nvs_handle_t h, const char* key, uint32_t v) { (void)h; (void)key; (void)v; return ESP_OK; }
 esp_err_t nvs_get_str(nvs_handle_t h, const char* key, char* v, size_t* n);
 esp_err_t nvs_set_str(nvs_handle_t h, const char* key, const char* v);
 esp_err_t nvs_get_blob(nvs_handle_t h, const char* key, void* v, size_t* n);

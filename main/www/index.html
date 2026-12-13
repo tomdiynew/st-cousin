@@ -17,6 +17,16 @@ header h1{font-size:20px;margin:0;flex:1}
 nav{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
 nav button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;background:var(--card);color:var(--dim);font-size:15px}
 nav button.sel{background:var(--acc);color:#fff}
+.fxs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}
+.fxs button{border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;padding:10px 4px;font-size:14px}
+.fxs button b{display:block;font-size:22px;margin-bottom:2px}
+.fxs button.sel{border-color:var(--acc)}
+.cols{display:flex;gap:10px;margin:6px 0}
+.cols label{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--dim)}
+.cols input{width:100%;height:52px;border:0;border-radius:12px;padding:0;background:none}
+.sets{display:flex;flex-wrap:wrap;gap:8px}
+.sets button{border:1px solid var(--line);border-radius:999px;background:var(--card);color:inherit;padding:6px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.sets i{width:12px;height:12px;border-radius:50%;display:inline-block}
 section{display:none;padding:14px 12px}
 section.sel{display:block}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
@@ -67,6 +77,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <header><span id="dot"></span><h1>st-cousin</h1><span id="now" class="hint"></span></header>
 <nav id="tabs">
   <button data-t="xmas" class="sel">🎄 Christmas</button>
+  <button data-t="lights">💡 Lights</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 Calendar</button>
   <button data-t="todo">✅ To-do</button>
@@ -85,19 +96,43 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Volume changes right away. With repeat off, the song stops after one play; tap "Play again" or long-press the button on the board.</p>
     <button class="btn" id="replay">▶ Play again</button>
   </div>
-  <div class="card"><h2>LED strip</h2>
-    <div class="row"><label>Lights dance to the song</label><label class="sw"><input type="checkbox" id="led_on"><span></span></label></div>
-    <div class="row"><label>Brightness</label><span class="val" id="led_bri_v"></span></div>
-    <input type="range" id="led_bri" min="5" max="100" step="5">
-    <div class="row"><label>Power supply</label><select id="led_ma"><option value="5">USB from a computer: max 0.5 A</option><option value="10">5 V 2 A adapter: max 1 A</option><option value="20">5 V 3 A or more: max 2 A</option></select></div>
-    <div class="row"><label>Pixels on the strip</label><input type="number" id="led_n" min="1" max="150" style="width:5em"></div>
-    <p class="hint">The strip (GPIO22) flashes with the beat of the Christmas song and goes dark when the music stops. The strip's current is capped for the power supply you pick: if the board restarts while the music plays, pick a lower one or use a bigger adapter.</p>
-  </div>
+  <div class="card"><h2>LED strip</h2><p class="hint">Effects, colours and brightness: see the 💡 Lights tab.</p></div>
   <div class="card"><h2>Power on</h2>
     <div class="row"><label>Start Christmas at power on (plays the song)</label><label class="sw"><input type="checkbox" id="boot_xmas"><span></span></label></div>
     <p class="hint">Off = power on opens the menu, no music. Other modes: see System.</p>
   </div>
   <button class="btn gray" data-go="0">Switch to Christmas</button>
+</section>
+
+<section id="lights">
+  <div class="card"><h2>Lights</h2>
+    <div class="row"><label>LED strip on</label><label class="sw"><input type="checkbox" id="led_on"><span></span></label></div>
+    <div class="row"><label>When</label><select id="led_when"><option value="0">Only while the Christmas song plays</option><option value="1">Always, in every mode</option></select></div>
+  </div>
+  <div class="card"><h2>Effect</h2>
+    <div class="fxs" id="fxs"></div>
+    <div class="row"><label>Speed</label><span class="val" id="led_spd_v"></span></div>
+    <input type="range" id="led_spd" min="1" max="10" step="1">
+    <button class="btn" id="ledprev" style="margin-top:10px">▶ Preview 10 s</button>
+    <p class="hint" id="fxhint"></p>
+  </div>
+  <div class="card"><h2>Colours</h2>
+    <div class="cols">
+      <label><input type="color" id="led_c1"><span>Colour 1</span></label>
+      <label><input type="color" id="led_c2"><span>Colour 2</span></label>
+      <label><input type="color" id="led_c3"><span>Colour 3</span></label>
+    </div>
+    <p class="hint">Tap a colour to pick your own, or start from a set:</p>
+    <div class="sets" id="sets"></div>
+  </div>
+  <div class="card"><h2>Strip</h2>
+    <div class="row"><label>Brightness</label><span class="val" id="led_bri_v"></span></div>
+    <input type="range" id="led_bri" min="5" max="100" step="5">
+    <div class="row"><label>Power supply</label><select id="led_ma"><option value="5">USB from a computer: max 0.5 A</option><option value="10">5 V 2 A adapter: max 1 A</option><option value="20">5 V 3 A or more: max 2 A</option></select></div>
+    <div class="row"><label>Pixels on the strip</label><input type="number" id="led_n" min="1" max="150" style="width:5em"></div>
+    <p class="hint">The strip's current is capped for the power supply you pick: if the board restarts while the lights are on, pick a lower one or use a bigger adapter. While the song plays, every effect also pulses with the music.</p>
+    <button class="btn gray" id="ledtest">Wiring test: red / green / blue / white, 20 s</button>
+  </div>
 </section>
 
 <section id="claude">
@@ -219,6 +254,8 @@ function show(s){
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
   if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n;$('led_ma').value=s.led_ma}
+  if(s.led_fx!==undefined){LED=s;$('led_when').value=s.led_when;$('led_spd').value=s.led_spd;$('led_spd_v').textContent=s.led_spd;
+    for(const k of ['led_c1','led_c2','led_c3'])if(document.activeElement!==$(k))$(k).value='#'+s[k];fxDraw()}
   $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;$('keys').value=s.keys||0;if(s.flip!==undefined)$('flip').checked=!!s.flip;
   if(s.city!==undefined){
     const tz=s.tz_off/3600;
@@ -243,6 +280,27 @@ $('xmas_vol').onchange=e=>save({xmas_vol:e.target.value});
 $('xmas_loop').onchange=e=>save({xmas_loop:e.target.checked?1:0});
 $('xmas_gap').onchange=e=>save({xmas_gap:e.target.value});
 $('led_on').onchange=e=>save({led_on:e.target.checked?1:0});
+let LED={};
+const FX=[['🎵','Music','Bands in colours 1 and 2 that grow with the loudness; flashes on every beat'],
+ ['●','Solid','The whole strip in colour 1'],['🌙','Breathe','Slowly brightens and dims, one breath per colour'],
+ ['🌈','Rainbow','All colours of the rainbow flowing (ignores your colours)'],['☄️','Comet','A white head with a tail from colour 1 to colour 2, over a faint colour 3'],
+ ['✨','Twinkle','Stars light up in your three colours and fade'],['🌊','Wave','Your three colours flow along the strip'],
+ ['🔥','Fire','Flickering flames: colour 1 = embers, colour 3 = flames (red + gold look best)'],['🎭','Chase','Every third light on, marching, in your colours']];
+const SETS=[['Christmas','ff1a0a','10ff20','ffa010'],['Ice','2060ff','00e0ff','ffffff'],['Sunset','ff3000','ff0080','ffa000'],
+ ['Ocean','0040ff','00ffa0','8000ff'],['Candy','ff40a0','40ffff','ffff40'],['Warm white','ffb060','ff8030','ffe0b0'],['Fire','ff2000','ff6000','ffc020']];
+function ledPeek(){if(!LED.led_when&&LED.led_on)fetch('/api/action?do=ledpreview&s=8',{method:'POST'}).catch(()=>{})}
+async function ledSave(kv){await save(kv);ledPeek()}
+function fxDraw(){$('fxs').innerHTML=FX.map((f,i)=>'<button data-fx="'+i+'" class="'+(i==LED.led_fx?'sel':'')+'"><b>'+f[0]+'</b>'+f[1]+'</button>').join('');
+  $('fxhint').textContent=(FX[LED.led_fx]||FX[0])[2];
+  $('fxs').querySelectorAll('button').forEach(b=>b.onclick=()=>ledSave({led_fx:b.dataset.fx}))}
+$('sets').innerHTML=SETS.map((c,i)=>'<button data-set="'+i+'">'+c.slice(1).map(h=>'<i style="background:#'+h+'"></i>').join('')+c[0]+'</button>').join('');
+$('sets').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=SETS[b.dataset.set];ledSave({led_c1:c[1],led_c2:c[2],led_c3:c[3]})});
+for(const k of ['led_c1','led_c2','led_c3'])$(k).onchange=e=>ledSave({[k]:e.target.value.slice(1)});
+$('led_when').onchange=e=>save({led_when:e.target.value});
+$('led_spd').oninput=e=>$('led_spd_v').textContent=e.target.value;
+$('led_spd').onchange=e=>ledSave({led_spd:e.target.value});
+$('ledprev').onclick=()=>act('do=ledpreview&s=10','Preview: 10 s');
+$('ledtest').onclick=()=>act('do=ledtest&s=20','Wiring test: 20 s');
 $('led_ma').onchange=e=>save({led_ma:e.target.value});
 $('led_bri').oninput=e=>$('led_bri_v').textContent=e.target.value+'%';
 $('led_bri').onchange=e=>save({led_bri:e.target.value});
