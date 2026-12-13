@@ -312,6 +312,7 @@ void           song_stop(void) {}
 void           song_play(void) {}
 bool           wifi_ap_active(void) { return getenv("SIM_SETUP") != NULL; }
 void           wifi_setup_now(void) {}
+const char*    wifi_ip(void) { return getenv("SIM_OFFLINE") ? NULL : "10.188.253.123"; }
 void           button_init(void) {}
 void           button_flush(void) {}
 void           button_set_fast(bool f) { (void)f; }

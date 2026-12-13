@@ -1,6 +1,7 @@
 /* See setup_screen.h */
 #include "setup_screen.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "gfx.h"
@@ -13,6 +14,7 @@
 
 static uint8_t s_qr[QR_MAX][QR_MAX];
 static int     s_n;
+static char    s_text[48];  // what s_qr holds
 
 static void grab(esp_qrcode_handle_t q)
 {
@@ -28,19 +30,21 @@ static void grab(esp_qrcode_handle_t q)
     }
 }
 
-void setup_screen_render(uint16_t* strip, int y0, int y1)
+/* Background, accent bar and a QR code of `text` on the left */
+static void qr_card(const char* text, uint16_t acc, uint16_t* strip, int y0, int y1)
 {
-    if (!s_n) {
+    if (strcmp(text, s_text)) {
+        snprintf(s_text, sizeof s_text, "%s", text);
+        s_n                     = 0;
         esp_qrcode_config_t cfg = {.display_func = grab, .max_qrcode_version = 4, .qrcode_ecc_level = ESP_QRCODE_ECC_LOW};
-        esp_qrcode_generate(&cfg, "WIFI:S:" WIFI_AP_SSID ";T:nopass;;");
+        esp_qrcode_generate(&cfg, s_text);
     }
     const uint16_t bg = UI_RGB(14, 16, 22), white = UI_RGB(255, 255, 255), black = UI_RGB(0, 0, 0);
-    const uint16_t txt = UI_RGB(235, 235, 235), dim = UI_RGB(140, 144, 152), acc = UI_RGB(60, 160, 255);
     for (int i = 0; i < SCR_W * (y1 - y0); i++) {
         strip[i] = bg;
     }
     gfx_rect(0, 0, SCR_W, 6, acc, strip, y0, y1);
-    if (s_n) {
+    if (s_n && s_n <= 25) {
         const int m = 5, quiet = 2, side = (s_n + 2 * quiet) * m;  // 145 px for version 2
         const int qx = 12, qy = (SCR_H - side) / 2 + 3;
         ui_rrect(qx, qy, side, side, 6, white, strip, y0, y1);
@@ -56,6 +60,12 @@ void setup_screen_render(uint16_t* strip, int y0, int y1)
             }
         }
     }
+}
+
+void setup_screen_render(uint16_t* strip, int y0, int y1)
+{
+    const uint16_t txt = UI_RGB(235, 235, 235), dim = UI_RGB(140, 144, 152), acc = UI_RGB(60, 160, 255);
+    qr_card("WIFI:S:" WIFI_AP_SSID ";T:nopass;;", acc, strip, y0, y1);
     const int tx = 168;
     ui_text(&ui_font_m, "Wi-Fi setup", tx, 30, txt, strip, y0, y1);
     ui_text(&ui_font_s, "1. Scan with the", tx, 68, dim, strip, y0, y1);
@@ -65,4 +75,28 @@ void setup_screen_render(uint16_t* strip, int y0, int y1)
     ui_text(&ui_font_s, "2. The setup page", tx, 160, dim, strip, y0, y1);
     ui_text(&ui_font_s, "opens by itself", tx, 178, dim, strip, y0, y1);
     ui_text(&ui_font_s, "(or 192.168.4.1)", tx, 196, dim, strip, y0, y1);
+}
+
+void settings_screen_render(uint16_t* strip, int y0, int y1)
+{
+    const uint16_t txt = UI_RGB(235, 235, 235), dim = UI_RGB(140, 144, 152), acc = UI_RGB(255, 170, 60);
+    const char*    ip  = wifi_ip();
+    char           url[40];
+    snprintf(url, sizeof url, "http://%s/", ip ? ip : "st-cousin.local");
+    qr_card(url, acc, strip, y0, y1);
+    const int tx = 168;
+    ui_text(&ui_font_m, "Settings", tx, 30, txt, strip, y0, y1);
+    if (!ip) {
+        ui_text(&ui_font_s, "Not on Wi-Fi.", tx, 68, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "Hold OK 8 s to", tx, 86, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "set up Wi-Fi.", tx, 104, dim, strip, y0, y1);
+    } else {
+        ui_text(&ui_font_s, "Scan with the", tx, 68, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "phone camera,", tx, 86, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "or open:", tx, 104, dim, strip, y0, y1);
+        ui_text(&ui_font_s, "st-cousin.local", tx, 128, acc, strip, y0, y1);
+        ui_text(&ui_font_s, ip, tx, 148, acc, strip, y0, y1);
+        ui_text(&ui_font_s, "(same Wi-Fi)", tx, 166, dim, strip, y0, y1);
+    }
+    ui_text(&ui_font_s, "Any key: back", tx, 204, dim, strip, y0, y1);
 }

@@ -57,6 +57,7 @@ static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
 static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
+static bool    s_info_show;     // menu card "Settings" opened: QR code of the web page (any key: back to the menu)
 static bool    s_setup_show;    // Wi-Fi setup card on screen (own hotspot open; any key hides it)
 static bool    s_started;       // the running mode's start() ran (power-on: not yet, the menu is open first)
 
@@ -116,6 +117,8 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
             alarm_render(now, bufs[cur], y0, y1);
         } else if (s_setup_show) {
             setup_screen_render(bufs[cur], y0, y1);
+        } else if (s_info_show) {
+            settings_screen_render(bufs[cur], y0, y1);
         } else {
             g_modes[s_mode].render(now, bufs[cur], y0, y1);
             if (s_menu >= 0) {
@@ -184,6 +187,10 @@ static void menu_close(void)
 
 static void open_picked(void)
 {
+    if (s_menu == MENU_SETTINGS) {
+        s_info_show = true;
+        return;
+    }
     if (s_menu == s_mode) {
         if (!s_started) {  // it only sat behind the power-on menu: start it
             s_menu = -1;
@@ -303,6 +310,10 @@ void app_main(void)
             }
             if (s_setup_show) {
                 s_setup_show = false;  // hide the setup card (the hotspot stays open)
+                continue;
+            }
+            if (s_info_show) {
+                s_info_show = false;  // back to the menu, on the Settings card
                 continue;
             }
             handle_key(ev);

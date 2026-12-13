@@ -1,4 +1,10 @@
 #pragma once
+
+#include "modes.h"
+
+/* Cards: the modes, then "Settings" (QR code of the web page; not a mode, nothing restarts) */
+#define MENU_SETTINGS MODE_COUNT
+#define MENU_COUNT    (MODE_COUNT + 1)
 /* Main menu: the modes as cards in a row; the picked one sits big in the middle, its neighbours peek in at the
  * sides, and moving slides the row (wraps around). */
 #include <stdbool.h>
