@@ -187,7 +187,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  <li><b>电源</b>：5 V 充电器（至少 3 A）→ USB-C 电源座 → 船型开关 → 5 V 母线，母线接 ESP32 的 5V/VIN、功放 Vin、灯带 5V。<b>插电脑刷机时把船型开关关掉</b>，免得电脑 USB 和外接电源两路 5V 顶在一起。</li>
  <li><b>船型开关有 3 个脚</b>：拿万用表通断档找出「开」时导通的两个脚，一个接电源座 +5V，一个接母线；第三个是指示灯脚（灯是 12V/220V 用的，5V 下基本不亮），不接。</li>
  <li><b>灯带</b>：数据线 GPIO22 串一个 330 Ω 电阻再接 DIN（箭头方向的输入端）；灯带 5V 和 GND 之间并一个 1000 µF 电容。灯带的电源线直接从电源母线来，<b>不要从开发板的针脚取</b>，电流太大。</li>
- <li><b>灯带电流</b>：每颗全白 60 mA，1 米 144 颗满亮要 8.6 A。建议剪 30 颗左右（约 21 cm），固件里限亮度、总电流估算封顶 1.2 A。</li>
+ <li><b>灯带电流</b>：每颗全白 60 mA，1 米 144 颗满亮要 8.6 A。用 <b>48 颗</b>（约 33 cm），固件里限亮度、总电流估算封顶 1.2 A。</li>
  <li><b>4 个按键</b>（6×6 两脚小按键，不分方向）：◀ GPIO32、▶ GPIO25、OK GPIO21、返回 GPIO19，另一脚都接 GND，不用电阻。都不是启动配置脚，上电时按着也没事。OK 和板载 BOOT 键功能一样。想要复位键就再接一个：一脚 EN，一脚 GND。</li>
  <li><b>屏幕只能接 3.3V</b>，接 5V 会烧。开机时别按着 BOOT，否则进下载模式。</li>
  <li>GPIO6–11 接着 flash，GPIO12 影响开机电压，都别碰。功放 GAIN 不接（9 dB）。</li>
@@ -195,7 +195,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </ul></div>
 </section>
 
-<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-13 03:17 · f6030a6</footer>
+<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-13 05:50 · 1b494b7</footer>
 
 <script>
 {
@@ -375,7 +375,7 @@ for(const g of ['lcd','amp','led','btn','pwr']){
  b.onclick=()=>{focus=focus===g?null:g;applyFocus()};lg.appendChild(b)}
 for(const g of ['v33','v5','gnd']){const s=document.createElement('span');s.innerHTML=`<i style="background:${GROUP[g].c}"></i>`;s.append(GROUP[g].n);lg.appendChild(s)}
 const NOTES={amp:'Vin 接 5V 母线；喇叭接 ⊕ ⊖ 端子。',lcd:'只能 3.3V。没有背光开关管就把 BL 空着。',
- led:'DIN 串 330 Ω 电阻，接箭头输入端；5V/GND 直接接电源母线，并 1000 µF 电容。先剪 30 颗左右。',btn:'6×6 两脚按键，不分方向：脚 1 接 GPIO，脚 2 接 GND。不用电阻。'};
+ led:'DIN 串 330 Ω 电阻，接箭头输入端；5V/GND 直接接电源母线，并 1000 µF 电容。用 48 颗。',btn:'6×6 两脚按键，不分方向：脚 1 接 GPIO，脚 2 接 GND。不用电阻。'};
 const PWR=[['USB-C 座 +5V（VBUS）','船型开关 一脚'],['船型开关 另一脚','5V 母线：ESP32 5V/VIN、功放 Vin、灯带 5V'],['USB-C 座 GND','GND 母线：ESP32 GND、灯带 GND'],['船型开关 第三脚（灯）','不接']];
 function row(tb,saved,id,a,b){const tr=document.createElement('tr');
  const td0=document.createElement('td');td0.className='c';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!saved[id];cb.setAttribute('aria-label',a);

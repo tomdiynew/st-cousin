@@ -41,7 +41,7 @@
 
 /* WS2812B strip: DIN through 330 ohm; power from the 5 V rail, not the board pins (README "灯带") */
 #define BOARD_LED_STRIP      GPIO_NUM_22
-#define BOARD_LED_STRIP_N    30    // pixels fitted
+#define BOARD_LED_STRIP_N    48    // pixels fitted (user, 2026-12-13); the web page can change it (g_set.led_n)
 #define BOARD_LED_STRIP_MA   1200  // firmware current cap (estimate, 60 mA per white pixel)
 
 /* Audio: BOARD_AUDIO_I2S 1 = MAX98357A on I2S (the wiring diagram), 0 = built-in DAC GPIO25 -> HAA8002D */
