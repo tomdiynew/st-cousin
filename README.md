@@ -181,7 +181,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 
 ### 2 Claude 状态（v0.10.0 起，用 Wi-Fi 不用蓝牙）
 - 电脑上 Claude Code 的钩子（`tools/claude/st-cousin-hook.py`）把每一步 POST 到板子 `/api/claude`：会话 id、事件、项目文件夹名、工具名。钩子 fork 到后台发送，不拖慢 Claude。
-- 装：`ST_COUSIN=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/st-cousin/host`；不给就用 st-cousin.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-st-cousin`），新开的会话生效（当前会话也实测生效）。
+- 装（不需要仓库，v0.20+）：`curl -s http://<板子 IP>/m/claude-install.sh | ST_COUSIN=<板子 IP> sh`（板子从 roms 分区提供 install.sh 和 hook，`tools/push.sh manual` 更新；网页 🤖 页有复制按钮）。或者在仓库里：`ST_COUSIN=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/st-cousin/host`；不给就用 st-cousin.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-st-cousin`），新开的会话生效（当前会话也实测生效）。
 - 屏幕：robot-eyes（`main/robot_eyes.c`，拷自 tomdiynew/robot-eyes 5d82f78）。Working = 四处看 + 工具名；Needs you! = 惊讶 + 橙框闪；Done = 开心（8 秒后眨眼）；5 分钟没动静 = 疑惑 "Quiet..."；10 分钟 = 睡。最多 4 个会话，显示最急的，右上 "+N"；长按 = 下一个会话。Claude 模式下有提示音（设置页可关）。
 
 ### 4 待办 + 闹钟（v0.10.0 起）

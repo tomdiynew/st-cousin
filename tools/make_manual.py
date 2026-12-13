@@ -20,6 +20,9 @@ def main():
     files = []
     for f in sorted(glob.glob(os.path.join(ROOT, "manual", "manual-*.html"))):
         files.append((os.path.basename(f) + ".gz", gzip.compress(open(f, "rb").read(), 9, mtime=0)))
+    # the Claude Code hook + its installer, raw (curl | sh must get plain text)
+    files.append(("claude-install.sh", open(os.path.join(ROOT, "tools", "claude", "install.sh"), "rb").read()))
+    files.append(("st-cousin-hook.py", open(os.path.join(ROOT, "tools", "claude", "st-cousin-hook.py"), "rb").read()))
     for f in sorted(glob.glob(os.path.join(ROOT, "manual", "img", "*"))):
         files.append((os.path.basename(f), open(f, "rb").read()))
     head = 8 + 36 * len(files)

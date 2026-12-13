@@ -26,6 +26,7 @@ nav button.sel{background:var(--acc);color:#fff}
 .cols input{width:100%;height:52px;border:0;border-radius:12px;padding:0;background:none}
 .sets{display:flex;flex-wrap:wrap;gap:8px}
 .sets button{border:1px solid var(--line);border-radius:999px;background:var(--card);color:inherit;padding:6px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.cmd{background:#0b0d12;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;white-space:pre-wrap;word-break:break-all;user-select:all;margin:6px 0}
 .sets i{width:12px;height:12px;border-radius:50%;display:inline-block}
 section{display:none;padding:14px 12px}
 section.sel{display:block}
@@ -137,6 +138,14 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="claude">
   <div class="card"><h2>Claude Code sessions</h2><div id="cl_list" class="hint" style="margin:0">…</div></div>
+  <div class="card"><h2>Set up a computer (once)</h2>
+    <p class="hint" style="margin-top:0">On a Mac or Linux computer with Claude Code, on the same Wi-Fi as this board: open a terminal and run this line. It installs a small hook (no GitHub account needed); start a new Claude Code session afterwards.</p>
+    <pre class="cmd" id="cl_cmd"></pre>
+    <button class="btn" id="cl_copy">📋 Copy the command</button>
+    <p class="hint">To remove it later:</p>
+    <pre class="cmd" id="cl_rm"></pre>
+    <p class="hint">Only a session number, the kind of step, the project folder name and the tool name are sent — nothing of your code or messages. If the board gets a new address, run the line again.</p>
+  </div>
   <div class="card"><h2>Sound</h2>
     <div class="row"><label>Chime when Claude needs you or is done</label><label class="sw"><input type="checkbox" id="cl_snd"><span></span></label></div>
     <div class="row"><label>LED strip shows Claude's state</label><label class="sw"><input type="checkbox" id="cl_led"><span></span></label></div>
@@ -280,6 +289,7 @@ function show(s){
   const up=s.uptime_s,h=Math.floor(up/3600),m=Math.floor(up%3600/60);
   $('info').innerHTML=[['Firmware','v'+s.version],['IP',s.ip],['Uptime',h+' h '+m+' min'],['Free memory',Math.round(s.free_heap/1024)+' KB']]
     .map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+  if(s.ip)clCmd(s.ip);
   $('foot').textContent='v'+s.version+' · '+s.built+' · '+s.commit;
 }
 async function load(){try{const r=await fetch('/api/settings');show(await r.json())}catch(e){$('dot').classList.remove('on')}}
@@ -444,6 +454,13 @@ async function cl(kv){
   }catch(e){}
 }
 $('cl_snd').onchange=e=>cl({sound:e.target.checked?1:0});
+function clCmd(ip){const h=ip||location.host||'st-cousin.local';
+  $('cl_cmd').textContent='curl -s http://'+h+'/m/claude-install.sh | ST_COUSIN='+h+' sh';
+  $('cl_rm').textContent='curl -s http://'+h+'/m/claude-install.sh | sh -s -- --remove'}
+clCmd();
+$('cl_copy').onclick=async()=>{const t=$('cl_cmd').textContent;
+  try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('cl_cmd'));
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast(document.execCommand('copy')?'Copied':'Select and copy it by hand')}};
 $('cl_led').onchange=e=>cl({lights:e.target.checked?1:0});
 cl();setInterval(()=>{if($('claude').classList.contains('sel'))cl()},4000);$('c_q').onkeydown=e=>{if(e.key=='Enter')findCity()};
 

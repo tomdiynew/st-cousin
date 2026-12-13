@@ -81,15 +81,14 @@
 <p><b>Chime</b>: a short sound when a session changes to Needs you! or Done — only while the board is in Claude mode. Switch it off in the 🤖 tab. Its volume is half of the alarm volume.</p>
 <h3>Setting up a computer (once)</h3>
 <ol>
-<li>The computer (Mac or Linux, with Python 3) must be on the <b>same Wi-Fi</b> as the board.</li>
-<li>Get the board's address from the 🌐 Wi-Fi tab (e.g. <code>10.188.253.123</code>).</li>
-<li>If the computer has no st-cousin folder yet, get it first (private repository, needs a GitHub account with access):<br><code>git clone https://github.com/tomdiynew/st-cousin.git &amp;&amp; cd st-cousin</code></li>
-<li>In a terminal, in the st-cousin folder, run:<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json". You can also write <code>st-cousin.local</code> instead of the address; then a new IP does not matter.</li>
+<li>The computer (Mac or Linux, with Python 3 and Claude Code) must be on the <b>same Wi-Fi</b> as the board.</li>
+<li>Open the board's settings page, 🤖 Claude tab, card <b>Set up a computer</b>, and tap <b>📋 Copy the command</b>. It looks like this (with your board's address):<br><code>curl -s http://10.188.253.123/m/claude-install.sh | ST_COUSIN=10.188.253.123 sh</code></li>
+<li>Paste it into a terminal on that computer and press Enter. It says "board found at …" and "installed in …/.claude/settings.json". The board itself hands out the hook: no GitHub account or download is needed.</li>
 <li>Start a <b>new</b> Claude Code session. Within a second the board shows it.</li>
 </ol>
 <p>What is sent: a short session number, the kind of step (e.g. "a tool starts"), the project's folder name and the tool's name. Nothing of your code, files or messages. It never slows Claude down; if the board is off, nothing happens.</p>
 <p>No USB cable needed: everything goes over Wi-Fi. When the computer is on another network (e.g. away from home) the board simply gets nothing; Claude works as usual.</p>
-<p>To remove it: <code>tools/claude/install.sh --remove</code>. If the board gets a new address, run the install line again with the new one.</p>
+<p>To remove it: <code>curl -s http://&lt;board address&gt;/m/claude-install.sh | sh -s -- --remove</code> (also shown in the 🤖 tab). If the board gets a new address, run the install line again with the new one.</p>
 <p><b>Lights</b>: with "LED strip shows Claude's state" on (🤖 Claude tab, default on) the strip follows Claude in this mode: blue scanner = working, orange pulsing = needs you, green wipe then a fading glow = done, violet breathing = quiet for 5 min, dark = idle. The strip must be on in the 💡 Lights tab.</p>
 </div>
 

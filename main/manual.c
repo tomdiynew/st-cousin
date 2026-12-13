@@ -52,6 +52,7 @@ static const char* mime(const char* n)
     if (!strcmp(e, ".jpg")) return "image/jpeg";
     if (!strcmp(e, ".html")) return "text/html; charset=utf-8";
     if (!strcmp(e, ".json")) return "application/json";
+    if (!strcmp(e, ".sh") || !strcmp(e, ".py")) return "text/plain; charset=utf-8";
     return "application/octet-stream";
 }
 

@@ -93,6 +93,9 @@ python -m esptool --chip esp32 -p /dev/cu.usbserial-0001 -b 460800 write-flash 0
 
 ```sh
 ST_COUSIN=st-cousin.local tools/claude/install.sh      # 卸载：tools/claude/install.sh --remove
+# 没有这个仓库的电脑（比如送给别人的板子）：板子自己提供 hook，网页 🤖 Claude 页有一键复制的命令：
+# curl -s http://<板子IP>/m/claude-install.sh | ST_COUSIN=<板子IP> sh
+# 改了 tools/claude/ 里的文件后要 tools/push.sh manual，板子上的那份才会更新
 ```
 
 改的是 `~/.claude/settings.json`（会先备份），新开的 Claude Code 会话就会显示在板子上。只发会话编号、事件、项目文件夹名和工具名；不走 USB，电脑在别的网络时板子收不到，Claude 照常工作。板子最多同时跟踪 4 个会话。

@@ -81,15 +81,14 @@
 <p><b>提示音</b>：会话变成 Needs you! 或 Done 时响一声，只在 Claude 模式下响。可以在 🤖 标签页关掉。音量是闹钟音量的一半。</p>
 <h3>在电脑上设置（只需一次）</h3>
 <ol>
-<li>电脑（Mac 或 Linux，要有 Python 3）必须和板子连<b>同一个 Wi-Fi</b>。</li>
-<li>在 🌐 Wi-Fi 标签页看到板子的地址（例如 <code>10.188.253.123</code>）。</li>
-<li>电脑上还没有 st-cousin 文件夹的话，先下载（私有仓库，要有权限的 GitHub 账号）：<br><code>git clone https://github.com/tomdiynew/st-cousin.git &amp;&amp; cd st-cousin</code></li>
-<li>打开终端，在 st-cousin 文件夹里运行：<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。地址也可以写成 <code>st-cousin.local</code>，板子换了 IP 也能找到。</li>
-<li>开一个<b>新的</b> Claude Code 会话，一秒内板子上就会出现。</li>
+<li>电脑（Mac 或 Linux，装了 Python 3 和 Claude Code）要和板子连<b>同一个 Wi-Fi</b>。</li>
+<li>打开板子的设置网页，进 🤖 Claude 标签页，找到 <b>Set up a computer</b> 卡片，点 <b>📋 Copy the command</b> 复制命令。命令大概是这样（地址是你板子的）：<br><code>curl -s http://10.188.253.123/m/claude-install.sh | ST_COUSIN=10.188.253.123 sh</code></li>
+<li>在那台电脑的终端里粘贴，按回车。会显示 "board found at …" 和 "installed in …/.claude/settings.json"。脚本是板子自己提供的：不需要 GitHub 账号，也不用另外下载。</li>
+<li>开一个<b>新的</b> Claude Code 会话，一秒内板子就会显示它。</li>
 </ol>
 <p>发送的内容只有：一个短的会话编号、步骤类型（比如"开始用一个工具"）、项目文件夹名和工具名。不会发送你的代码、文件或聊天内容。它不会拖慢 Claude；板子关着也没关系。</p>
 <p>不用 USB 线：状态全部走 Wi-Fi。电脑不在同一个网络时（比如在外面），板子收不到，Claude 照常工作。</p>
-<p>卸载：<code>tools/claude/install.sh --remove</code>。板子换了地址，就用新地址再运行一次安装命令。</p>
+<p>卸载：<code>curl -s http://板子地址/m/claude-install.sh | sh -s -- --remove</code>（🤖 标签页里也有这行）。板子换了地址，就用新地址再运行一次安装命令。</p>
 <p><b>灯光</b>：在 🤖 Claude 标签页打开"LED strip shows Claude's state"（默认开），这个模式下灯带会跟着 Claude 的状态变：蓝色扫描灯 = 正在工作，橙色快速闪 = 需要你，绿色从中间铺开再慢慢变暗 = 完成，紫色慢呼吸 = 5 分钟没动静，熄灭 = 空闲。前提是 💡 Lights 页里灯带是开着的。</p>
 </div>
 
