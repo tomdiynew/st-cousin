@@ -126,13 +126,19 @@ void gfx_vgrad(int ya, int yb, uint32_t c0, uint32_t c1, uint16_t* strip, int y0
         const int t = (y - ya) * 256 / span;  // 0..256
         const int r = r0 * 16 + ((r1 - r0) * 16 * t >> 8), g = g0 * 16 + ((g1 - g0) * 16 * t >> 8),
                   b = b0 * 16 + ((b1 - b0) * 16 * t >> 8);  // 1/16 steps
-        uint16_t* row = strip + (y - y0) * W;
-        for (int x = 0; x < W; x++) {
-            const int d  = BAYER[y & 3][x & 3];  // 0..15
-            const int R  = gfx_min((r + d * 8) >> 7, 31);  // 8-bit * 16, plus up to one 5-bit step
-            const int G  = gfx_min((g + d * 4) >> 6, 63);
-            const int B  = gfx_min((b + d * 8) >> 7, 31);
-            row[x]       = UI_SWAP16((uint16_t)(R << 11 | G << 5 | B));
+        uint16_t pat[4];  // the row repeats every 4 px: work out 4 colours, then copy
+        for (int i = 0; i < 4; i++) {
+            const int d = BAYER[y & 3][i];  // 0..15
+            const int R = gfx_min((r + d * 8) >> 7, 31);  // 8-bit * 16, plus up to one 5-bit step
+            const int G = gfx_min((g + d * 4) >> 6, 63);
+            const int B = gfx_min((b + d * 8) >> 7, 31);
+            pat[i]      = UI_SWAP16((uint16_t)(R << 11 | G << 5 | B));
+        }
+        uint32_t* row = (uint32_t*)(strip + (y - y0) * W);  // W is a multiple of 4: two pixels per store
+        const uint32_t p01 = pat[0] | (uint32_t)pat[1] << 16, p23 = pat[2] | (uint32_t)pat[3] << 16;
+        for (int x = 0; x < W / 2; x += 2) {
+            row[x]     = p01;
+            row[x + 1] = p23;
         }
     }
 }
