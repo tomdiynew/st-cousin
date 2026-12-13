@@ -14,6 +14,8 @@ typedef struct {
     void (*on_long)(void);                                  // long press inside the mode (may be NULL)
     void (*on_step)(int dir);                               // left -1 / right +1 / back 0 = home (may be NULL)
     bool (*on_key)(int ev);                                 // every key first (incl. DOWN/UP); true = used (may be NULL)
+    void (*frame)(int64_t now);  // once per frame before the strips; non-NULL also means render() is safe to call
+                                 // from two cores at once on different rows (CPU0 then draws half of each strip)
 } mode_def_t;
 
 extern const mode_def_t g_modes[MODE_COUNT];

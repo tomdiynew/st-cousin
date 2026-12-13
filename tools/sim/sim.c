@@ -404,3 +404,8 @@ void lights_init(void) {}
 void lights_preview(int ms) { (void)ms; }
 int  lights_limit_pct(void) { return getenv("SIM_LEDLIM") ? atoi(getenv("SIM_LEDLIM")) : -1; }
 esp_err_t lcd_set_flip(bool flip) { (void)flip; return ESP_OK; }
+BaseType_t xSemaphoreGive(SemaphoreHandle_t s)
+{
+    s->n = 1;
+    return pdTRUE;
+}

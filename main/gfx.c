@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stdbool.h>
 
 #include "gfx.h"
 
@@ -13,13 +14,20 @@ void gfx_circle(float cx, float cy, float r, uint16_t color, float alpha, uint16
     const int ri = (int)(r * 16), cxi = (int)(cx * 16), cyi = (int)(cy * 16);
     const int ya = gfx_max((int)(cy - r) - 1, y0), yb = gfx_min((int)(cy + r) + 2, y1);
     const int xa = gfx_max((int)(cx - r) - 1, 0), xb = gfx_min((int)(cx + r) + 2, W);
+    const int r2 = ri * ri, r16 = 16 * ri;
+    const bool full = al >= 16;
     for (int py = ya; py < yb; py++) {
         uint16_t* row = strip + (py - y0) * W;
         const int y   = py * 16 + 8 - cyi;
+        const int y2  = y * y;
         for (int px = xa; px < xb; px++) {
-            const int a = 8 - gfx_d_circle(px * 16 + 8 - cxi, y, ri);
-            if (a > 0) {
-                row[px] = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
+            const int x = px * 16 + 8 - cxi;
+            const int d = x * x + y2 - r2;  // a = 8 - d / (2 ri): full inside, nothing outside, divide only at the edge
+            if (d <= -r16) {
+                row[px] = full ? color : gfx_blend(row[px], color, al);
+            } else if (d < r16) {
+                const int a = 8 - d / (2 * ri);
+                row[px]     = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
             }
         }
     }
@@ -37,6 +45,8 @@ void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color
     const int ri   = (int)(r * 16);
     const int len2 = dx * dx + dy * dy;
     const int div  = gfx_max(len2 >> 8, 1);
+    const int r2 = ri * ri, r16 = 16 * ri;
+    const bool full = al >= 16;
     const int ya   = gfx_max((int)(fminf(ay, by) - r) - 1, y0), yb = gfx_min((int)(fmaxf(ay, by) + r) + 2, y1);
     const int xa   = gfx_max((int)(fminf(ax, bx) - r) - 1, 0), xb = gfx_min((int)(fmaxf(ax, bx) + r) + 2, W);
     for (int py = ya; py < yb; py++) {
@@ -46,9 +56,13 @@ void gfx_capsule(float ax, float ay, float bx, float by, float r, uint16_t color
             const int x = px * 16 + 8 - axi;
             int       t = len2 > 0 ? (x * dx + y * dy) / div : 0;  // 0..256 along the segment
             t           = t < 0 ? 0 : (t > 256 ? 256 : t);
-            const int a = 8 - gfx_d_circle(x - (dx * t >> 8), y - (dy * t >> 8), ri);
-            if (a > 0) {
-                row[px] = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
+            const int ex = x - (dx * t >> 8), ey = y - (dy * t >> 8);
+            const int d  = ex * ex + ey * ey - r2;  // as in gfx_circle: divide only at the edge
+            if (d <= -r16) {
+                row[px] = full ? color : gfx_blend(row[px], color, al);
+            } else if (d < r16) {
+                const int a = 8 - d / (2 * ri);
+                row[px]     = gfx_blend(row[px], color, gfx_min(a, 16) * al >> 4);
             }
         }
     }

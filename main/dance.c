@@ -464,7 +464,7 @@ static void draw_critter(float cx, float bottom, int beat_no, float phase, uint1
 #define C_RED_L  UI_RGB(232, 52, 48)
 #define C_CHEEK  UI_RGB(255, 140, 130)
 
-static int s_pass;  // 0 = outline, 1 = fill
+static __thread int s_pass;  // 0 = outline, 1 = fill (per thread: both cores draw halves of a strip)
 
 static uint16_t col(uint16_t c) { return s_pass ? c : C_LINE; }
 static float    rad(float r) { return s_pass ? r : r + 2; }

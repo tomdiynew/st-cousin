@@ -20,13 +20,15 @@ static int64_t s_xmas_t0 = -1;
 static void    xmas_start(void) { song_start(); }
 static void    xmas_render(int64_t now, uint16_t* strip, int y0, int y1)
 {
+    (void)now;
+    dance_render(strip, y0, y1);
+}
+static void xmas_frame(int64_t now)
+{
     if (s_xmas_t0 < 0) {
         s_xmas_t0 = now;
     }
-    if (y0 == 0) {
-        dance_set_time(now - s_xmas_t0);
-    }
-    dance_render(strip, y0, y1);
+    dance_set_time(now - s_xmas_t0);
 }
 
 static void todo_mode_render(int64_t now, uint16_t* s, int y0, int y1) { todo_render(now, s, y0, y1, UI_RGB(70, 120, 230)); }
@@ -47,7 +49,7 @@ static void xmas_step(int dir)
 }
 
 const mode_def_t g_modes[MODE_COUNT] = {
-    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay, xmas_step},
+    [MODE_XMAS]    = {"xmas", "Christmas", UI_RGB(206, 52, 52), xmas_start, xmas_render, song_replay, xmas_step, NULL, xmas_frame},
     [MODE_CLAUDE]  = {"claude", "Claude Status", UI_RGB(206, 98, 70), claude_start, claude_render, claude_long, claude_step},
     [MODE_CAL]     = {"calendar", "Calendar", UI_RGB(30, 150, 100), NULL, calendar_render, calendar_long, calendar_step},
     [MODE_TODO]    = {"todo", "To-do", UI_RGB(70, 120, 230), NULL, todo_mode_render, todo_next_page, todo_step},

@@ -106,12 +106,37 @@ void buddy_restart_into(int m)
 
 static void toast_render(int64_t now, uint16_t* strip, int y0, int y1);
 
-static void draw_frame(uint16_t* bufs[2], int64_t now)
+/* Helper on CPU0 for modes with a frame() hook: draws the lower half of each strip while the main task (CPU1) draws
+ * the upper half. CPU0 otherwise only decodes the MP3 and runs Wi-Fi. */
+static SemaphoreHandle_t s_half_go, s_half_done;
+static struct {
+    int64_t   now;
+    uint16_t* buf;
+    int       y0, y1;
+} s_half;
+static void half_task(void* arg)
 {
-    int  cur     = 0;
-    bool pending = false;
+    (void)arg;
+    for (;;) {
+        xSemaphoreTake(s_half_go, portMAX_DELAY);
+        g_modes[s_mode].render(s_half.now, s_half.buf, s_half.y0, s_half.y1);
+        xSemaphoreGive(s_half_done);
+    }
+}
+
+static int64_t s_t_draw, s_t_wait;  // time spent drawing / waiting for the SPI, since the last fps line
+static void    draw_frame(uint16_t* bufs[2], int64_t now)
+{
+    int64_t tA = esp_timer_get_time();
+    /* The last strip of a frame is still going out while the first strip of the next one is drawn: the other
+     * buffer is free by then. So cur and pending carry over from frame to frame. */
+    static int  cur     = 0;
+    static bool pending = false;
     if (s_menu >= 0) {
         menu_tick(now);
+    }
+    if (g_modes[s_mode].frame) {
+        g_modes[s_mode].frame(now);
     }
     for (int y0 = 0; y0 < H; y0 += LINES_PER_CHUNK) {
         const int y1 = y0 + LINES_PER_CHUNK < H ? y0 + LINES_PER_CHUNK : H;
@@ -126,21 +151,32 @@ static void draw_frame(uint16_t* bufs[2], int64_t now)
             settings_screen_render(button_held_ms(), bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
         } else {
-            g_modes[s_mode].render(now, bufs[cur], y0, y1);
+            if (g_modes[s_mode].frame && s_half_go) {
+                const int ym = (y0 + y1) / 2;
+                s_half.now = now, s_half.buf = bufs[cur] + (ym - y0) * W, s_half.y0 = ym, s_half.y1 = y1;
+                xSemaphoreGive(s_half_go);
+                g_modes[s_mode].render(now, bufs[cur], y0, ym);
+                xSemaphoreTake(s_half_done, portMAX_DELAY);
+            } else {
+                g_modes[s_mode].render(now, bufs[cur], y0, y1);
+            }
             if (s_menu >= 0) {
                 menu_render(s_started ? s_mode : -1, g_set.keys, bufs[cur], y0, y1);
             }
             toast_render(now, bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
         }
+        int64_t tB = esp_timer_get_time();
+        s_t_draw += tB - tA;
         if (pending) {
             xSemaphoreTake(s_trans_done, portMAX_DELAY);
         }
+        tA = esp_timer_get_time();
+        s_t_wait += tA - tB;
         esp_lcd_panel_draw_bitmap(s_panel, 0, y0, W, y1, bufs[cur]);
         pending = true;
         cur ^= 1;
     }
-    xSemaphoreTake(s_trans_done, portMAX_DELAY);
 }
 
 /* A short message over everything for 1.5 s */
@@ -283,6 +319,9 @@ void app_main(void)
 
     ESP_ERROR_CHECK(lcd_init(&s_panel, &s_io, MAX_TRANSFER_SIZE));
     s_trans_done      = xSemaphoreCreateBinary();
+    s_half_done       = xSemaphoreCreateBinary();
+    s_half_go         = xSemaphoreCreateBinary();
+    xTaskCreatePinnedToCore(half_task, "half", 4096, NULL, 4, NULL, 0);
     uint16_t* bufs[2] = {heap_caps_malloc(MAX_TRANSFER_SIZE, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL),
                          heap_caps_malloc(MAX_TRANSFER_SIZE, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL)};
     assert(s_trans_done && bufs[0] && bufs[1]);
@@ -369,9 +408,10 @@ void app_main(void)
         draw_frame(bufs, t0);
         frames++;
         if (t0 - fps_t >= 10000) {
-            ESP_LOGI(TAG, "%.1f fps, free heap %u", frames * 1000.0 / (t0 - fps_t), (unsigned)esp_get_free_heap_size());
+            ESP_LOGI(TAG, "%.1f fps, draw %lld ms + wait %lld ms per frame, free heap %u", frames * 1000.0 / (t0 - fps_t), s_t_draw / 1000 / (frames ? frames : 1), s_t_wait / 1000 / (frames ? frames : 1), (unsigned)esp_get_free_heap_size());
             fps_t  = t0;
             frames = 0;
+            s_t_draw = s_t_wait = 0;
         }
         const int64_t spent = now_ms() - t0;
         vTaskDelay(pdMS_TO_TICKS(spent < FRAME_MS ? FRAME_MS - spent : 1));

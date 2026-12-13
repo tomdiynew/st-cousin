@@ -57,6 +57,7 @@ BaseType_t        xTaskCreatePinnedToCore(void (*fn)(void*), const char* name, u
 SemaphoreHandle_t xSemaphoreCreateBinary(void);
 BaseType_t        xSemaphoreTake(SemaphoreHandle_t s, TickType_t t);
 BaseType_t        xSemaphoreGiveFromISR(SemaphoreHandle_t s, BaseType_t* woken);
+BaseType_t        xSemaphoreGive(SemaphoreHandle_t s);
 
 /* NVS: the mode comes from $SIM_MODE, saving it is recorded for the restart */
 typedef uint32_t nvs_handle_t;
