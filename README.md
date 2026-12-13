@@ -189,18 +189,6 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 - 闹钟：6 个，时间 + 星期（不选 = 一次性，响后自动关）+ 标签，NVS `alarms`。任何模式都检查；响铃时全屏铃铛 + 嘀嘀声（30 秒内渐响，最多 3 分钟），短按停、长按贪睡 5 分钟。圣诞歌在响铃时暂停（`main/beeper.c` 的 `g_audio_hold`）。设置页可测试、调音量（默认 60 %）。
 - 对时和天气现在所有模式都跑（闹钟要时间）。
 
-### 局域网音乐（v0.21.0 起，2026-12-13）
-
-设置网页 🎵 Music 标签：列出局域网里一台电脑上的歌，点一首板子就开始放（任何模式都能放；圣诞歌这时暂停，闹钟照响）。
-
-- **歌在电脑上**：`tools/music/server.py`（只用 Python 标准库 + ffmpeg），端口 4960。文件夹在 `~/.config/st-cousin/music.json` 的 `dirs`（默认 mini1 的 `relax/music-video`、`aTom/music-video`、`昭和金曲`，共 506 首）。每 10 分钟重新扫描，时长用 ffprobe 读一次后缓存在 `~/.cache/st-cousin-music.json`。
-- 服务每 5 分钟把自己的地址（`ip:4960`）写进板子的设置 `music_srv`（板子地址来自 `~/.config/st-cousin/host`），DHCP 换了地址也不用管。网页里也能手动改。
-- 服务把每首歌用 ffmpeg 实时转成 **MP3 单声道 32 kHz 64 kbps** 再发给板子，所以 m4a / flac / mp4 视频都能放，板子只需要一种格式。
-- 板子（`main/netplay.c`）：读取任务 HTTP 拉流 → 流缓冲 → 播放任务用 Helix 解码 → 音量 → I2S，灯带照样跟着音乐动。放完一首自动问服务要下一首（顺序 / 随机 / 单曲循环）。暂停 = 不再解码（TCP 自己卡住服务端，不丢数据）；拖进度条 = 从那一秒重新请求（`?t=`）。
-- **内存**（没有 PSRAM）：解码器约 25 KB + 窗口 8.6 KB + 流缓冲，开始播放时才分配，停了就还。流缓冲按剩余内存定（最多 16 KB ≈ 2 秒，至少留 44 KB）：日历模式 16 KB、播放时剩约 29 KB；圣诞模式时圣诞歌把它的解码器让出来，流缓冲 13 KB、播放时剩约 28 KB。32 KB 缓冲实测只剩 16 KB，Wi-Fi 刷机都会 `ESP_ERR_NO_MEM`，所以现在刷固件 / 写分区前会先自动停掉音乐。
-- 接口：`GET /api/music`（状态、进度、缓冲百分比、断流次数）；`POST /api/music` 表单 `op=play&id=&title=&dur=[&t=]`、`op=pause|resume|next|stop`、`op=seek&t=`，以及 `vol=`、`order=0|1|2`、`srv=host:port`。服务端：`/api/list`、`/stream/<id>?t=&k=`、`/api/next?id=&order=&fmt=kv`（板子没有 JSON 解析，用表单格式）。
-- 启动：`nohup python3 tools/music/server.py >> ~/Library/Logs/st-cousin-music.log 2>&1 &`。开机自启（macOS）：`tools/music/com.tommini1.st-cousin-music.plist`，装法写在文件里（默认没装）。
-
 ### 调试
 - `curl http://<板子>/api/log`：重启原因 + 上次启动的最后 3 KB 日志（RTC 内存，崩溃也不丢）+ 这次的日志。
 

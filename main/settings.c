@@ -12,7 +12,6 @@ settings_t g_set = {
     .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_hol = 1 /* Italy */, .cal_rot = 0,
     .alarm_vol = 60, .claude_snd = 1, .tz_off = 0,
     .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5, .flip = 1, .led_spd = 5, .led_claude = 1, .led_col = {0xFF1A0A, 0x10FF20, 0xFFA010},
-    .music_vol = 50, .music_order = 0, .music_srv = "",
 };
 
 static void get_str(nvs_handle_t h, const char* k, char* v, size_t n)
@@ -62,9 +61,6 @@ void settings_load(void)
         nvs_get_u32(h, k, &g_set.led_col[i]);
     }
     nvs_get_i32(h, "tzoff", &g_set.tz_off);
-    get_u8(h, "mvol", &g_set.music_vol);
-    get_u8(h, "mord", &g_set.music_order);
-    get_str(h, "msrv", g_set.music_srv, sizeof g_set.music_srv);
     nvs_close(h);
 }
 
@@ -104,9 +100,6 @@ esp_err_t settings_save(void)
         nvs_set_u32(h, k, g_set.led_col[i]);
     }
     nvs_set_i32(h, "tzoff", g_set.tz_off);
-    nvs_set_u8(h, "mvol", g_set.music_vol);
-    nvs_set_u8(h, "mord", g_set.music_order);
-    nvs_set_str(h, "msrv", g_set.music_srv);
     err = nvs_commit(h);
     nvs_close(h);
     return err;

@@ -33,7 +33,6 @@
 #include "lights.h"
 #include "wifi.h"
 #include "song.h"
-#include "netplay.h"
 
 static const char* TAG = "net";
 
@@ -122,7 +121,6 @@ static esp_err_t ota_post(httpd_req_t* req)
     if (!authorized(req)) {
         return ESP_OK;
     }
-    netplay_stop_wait();  // playing leaves too little memory for the update
     const esp_partition_t* next = esp_ota_get_next_update_partition(NULL);
     if (!next || req->content_len <= 0 || req->content_len > next->size) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "image too large or empty");
@@ -165,7 +163,6 @@ static esp_err_t part_post(httpd_req_t* req)
     if (req->content_len <= 0 || req->content_len > p->size) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "empty or larger than the partition");
     }
-    netplay_stop_wait();
     esp_err_t err = esp_partition_erase_range(p, 0, p->size);
     if (err == ESP_OK) {
         err = receive(req, part_sink, (void*)p);
@@ -211,7 +208,7 @@ static esp_err_t page_get(httpd_req_t* req)
 static esp_err_t settings_get(httpd_req_t* req)
 {
     const esp_app_desc_t* app = esp_app_get_description();
-    char                  m[1300];
+    char                  m[1100];
     int                   n = snprintf(m, sizeof m,
              "{\"city\":\"%s\",\"lat\":\"%s\",\"lon\":\"%s\",\"cal_unit\":%d,\"cal_24h\":%d,\"cal_week\":%d,"
              "\"cal_hol\":%d,\"cal_rot\":%d,\"tz_off\":%ld,\"keys\":%d,",
@@ -221,11 +218,10 @@ static esp_err_t settings_get(httpd_req_t* req)
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"led_on\":%d,\"led_n\":%d,\"led_bri\":%d,\"led_ma\":%d,\"flip\":%d,"
              "\"led_fx\":%d,\"led_when\":%d,\"led_spd\":%d,\"led_c1\":\"%06lx\",\"led_c2\":\"%06lx\",\"led_c3\":\"%06lx\","
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
-             "\"free_heap\":%u,\"uptime_s\":%lld,\"music_srv\":\"%s\",\"music_vol\":%d,\"music_order\":%d}",
+             "\"free_heap\":%u,\"uptime_s\":%lld}",
              g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, g_set.flip,
              g_set.led_fx, g_set.led_when, g_set.led_spd, (unsigned long)g_set.led_col[0], (unsigned long)g_set.led_col[1], (unsigned long)g_set.led_col[2], s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
-             (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000), g_set.music_srv,
-             g_set.music_vol, g_set.music_order);
+             (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
 }
@@ -269,7 +265,6 @@ static bool field(const char* body, const char* k, char* out, size_t n, int (*ok
 }
 static int city_ch(int c) { return c >= 32 && c < 127 && c != '"' && c != '\\'; }  // screen font = ASCII
 static int coord_ch(int c) { return (c >= '0' && c <= '9') || c == '-' || c == '.'; }
-static int srv_ch(int c) { return coord_ch(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == ':'; }
 
 static esp_err_t settings_post(httpd_req_t* req)
 {
@@ -305,10 +300,6 @@ static esp_err_t settings_post(httpd_req_t* req)
         strcpy(g_set.lon, lon);
         strcpy(g_set.city, city);
     }
-    char srv[sizeof g_set.music_srv];
-    if (field(body, "music_srv", srv, sizeof srv, srv_ch)) {  // tools/music/server.py tells the board where it is
-        strcpy(g_set.music_srv, srv);
-    }
     static const struct {
         const char* k;
         uint8_t*    v;
@@ -317,8 +308,7 @@ static esp_err_t settings_post(httpd_req_t* req)
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
                {"cal_rot", &g_set.cal_rot, 120}, {"keys", &g_set.keys, 1},
                {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}, {"flip", &g_set.flip, 1},
-               {"led_fx", &g_set.led_fx, LED_FX_COUNT - 1}, {"led_when", &g_set.led_when, 1}, {"led_spd", &g_set.led_spd, 10},
-               {"music_vol", &g_set.music_vol, 100}, {"music_order", &g_set.music_order, 2}};
+               {"led_fx", &g_set.led_fx, LED_FX_COUNT - 1}, {"led_when", &g_set.led_when, 1}, {"led_spd", &g_set.led_spd, 10}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);
@@ -420,7 +410,7 @@ void net_start(int mode)
     cfg.stack_size        = 7168;
     cfg.recv_wait_timeout = 30;  // erasing a data partition takes a few seconds
     cfg.uri_match_fn      = httpd_uri_match_wildcard;
-    cfg.max_uri_handlers  = 28;
+    cfg.max_uri_handlers  = 24;
     cfg.lru_purge_enable  = true;  // phones on the hotspot open many connections
     httpd_handle_t srv;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
@@ -445,7 +435,6 @@ void net_start(int mode)
     claude_register_http(srv);
     logbuf_register_http(srv);
     manual_register_http(srv);
-    netplay_register_http(srv);
     cal_net_start();  // clock + weather (and time zone) in every mode: alarms need the time
 
     esp_ota_img_states_t st;
