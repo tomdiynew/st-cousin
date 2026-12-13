@@ -72,7 +72,7 @@ body{margin:0;background:light-dark(#fbfaf8,#101217);color:light-dark(#16181d,#e
   <tr><td class="g">CS</td><td>4</td><td>GPIO10</td><td class="g">GPIO5</td><td>片选</td></tr>
   <tr><td class="g">BL</td><td>—</td><td>GPIO3</td><td class="g">GPIO4</td><td>背光 MOSFET 栅极，高电平亮。没有背光管就空着，背光常亮</td></tr>
   <tr><td class="g">TP_SCL / TP_SDA</td><td>20 / 19</td><td>GPIO1 / GPIO0</td><td class="g">不接</td><td>触摸，st-cousin 不用</td></tr>
-  <tr><td class="g">TP_INT / TP_RST</td><td>17 / 18</td><td>GPIO20 / GPIO21</td><td class="g">不接</td><td>触摸，st-cousin 不用</td></tr>
+  <tr><td class="g">TP_INT / TP_RST</td><td>17 / 18</td><td>GPIO20 / GPIO21</td><td class="g">不接</td><td><b>别插到 GPIO21</b>，那是 OK 键</td></tr>
  </table></div>
  <p class="hint">C3 和 ESP32 的 GPIO 号不一样，按「改接 ESP32」这列找针脚，别按原来的号。接好后上电，开机画面出来就对了；白屏或黑屏先查 VCC/GND，再查 SCL/SDA/CS。</p>
 </div>
@@ -82,7 +82,7 @@ body{margin:0;background:light-dark(#fbfaf8,#101217);color:light-dark(#16181d,#e
  <li><b>船型开关有 3 个脚</b>：拿万用表通断档找出「开」时导通的两个脚，一个接电源座 +5V，一个接母线；第三个是指示灯脚（灯是 12V/220V 用的，5V 下基本不亮），不接。</li>
  <li><b>灯带</b>：数据线 GPIO22 串一个 330 Ω 电阻再接 DIN（箭头方向的输入端）；灯带 5V 和 GND 之间并一个 1000 µF 电容。灯带的电源线直接从电源母线来，<b>不要从开发板的针脚取</b>，电流太大。</li>
  <li><b>灯带电流</b>：每颗全白 60 mA，1 米 144 颗满亮要 8.6 A。建议剪 30 颗左右（约 21 cm），固件里限亮度、总电流估算封顶 1.2 A。</li>
- <li><b>4 个按键</b>（6×6 两脚小按键，不分方向）：◀ GPIO32、▶ GPIO25、OK GPIO14、返回 GPIO19，另一脚都接 GND，不用电阻。都不是启动配置脚，上电时按着也没事。OK 和板载 BOOT 键功能一样。想要复位键就再接一个：一脚 EN，一脚 GND。</li>
+ <li><b>4 个按键</b>（6×6 两脚小按键，不分方向）：◀ GPIO32、▶ GPIO25、OK GPIO21、返回 GPIO19，另一脚都接 GND，不用电阻。都不是启动配置脚，上电时按着也没事。OK 和板载 BOOT 键功能一样。想要复位键就再接一个：一脚 EN，一脚 GND。</li>
  <li><b>屏幕只能接 3.3V</b>，接 5V 会烧。开机时别按着 BOOT，否则进下载模式。</li>
  <li>GPIO6–11 接着 flash，GPIO12 影响开机电压，都别碰。功放 GAIN 不接（9 dB）。</li>
  <li>备选功放 HAA8002D：GPIO25（DAC）→ 1 µF → IN，SD 接 GPIO13（高电平关断），和 MAX98357A 二选一。屏幕没有背光开关管就把 BL 空着。</li>
@@ -109,7 +109,7 @@ const PARTS=[
  {id:'amp',side:'L',title:'MAX98357A 功放',pins:[['LRC','27','amp'],['BCLK','26','amp'],['DIN','33','amp'],['GAIN',null,'amp'],['SD','13','amp'],['GND','GND','gnd'],['Vin','5V','v5']]},
  {id:'lcd',side:'R',title:'1.5" 屏 240×280',pins:[['GND','GND','gnd'],['VCC','3V3','v33'],['SCL','18','lcd'],['SDA','23','lcd'],['RES','17','lcd'],['DC','16','lcd'],['CS','5','lcd'],['BL','4','lcd']]},
  {id:'led',side:'R',title:'WS2812B 灯带',pins:[['DIN','22','led'],['5V','@P+','v5'],['GND','@PG','gnd']]},
- {id:'ko',g:'btn',side:'L',title:'按键 3：OK',pins:[['脚 1','14','btn'],['脚 2','GND@14','gnd']]},
+ {id:'ko',g:'btn',side:'R',title:'按键 3：OK',pins:[['脚 1','21','btn'],['脚 2','GND@19','gnd']]},
  {id:'kb',g:'btn',side:'R',title:'按键 4：返回',pins:[['脚 1','19','btn'],['脚 2','GND@19','gnd']]}
 ];
 const NOTE={'0':'板载 BOOT 键','2':'板载 LED','TX':'串口日志','RX':'串口日志'};
@@ -128,8 +128,8 @@ function findPin(k,side){const L=LAY[lay];
 function draw(){
  svg.innerHTML='';
  const L=LAY[lay],n=L.left.length,py=i=>TOP+70+i*P,bBot=py(n-1)+80;
- const partTop={kl:TOP+10,kr:TOP+140,ko:TOP+270,amp:TOP+420,lcd:TOP+130,led:TOP+455,kb:TOP+620};
- const PY=Math.max(bBot,TOP+800)+70,VH=PY+150;
+ const partTop={kl:TOP+10,kr:TOP+140,amp:TOP+(lay===38?300:250),lcd:TOP+130,led:TOP+455,ko:TOP+620,kb:TOP+750};
+ const PY=Math.max(bBot,TOP+870)+70,VH=PY+150;
  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
  const defs=el('defs',{});const f=el('filter',{id:'w-sh',x:'-10%',y:'-10%',width:'120%',height:'130%'},defs);el('feDropShadow',{dx:0,dy:4,stdDeviation:5,'flood-opacity':.22},f);
  /* board */

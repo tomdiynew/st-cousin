@@ -146,7 +146,7 @@ TEXT = """
 <div class="card"><h3>按键：前面板 4 个（另有背面复位键）</h3>
 <table><tr><th>按键</th><th>引脚</th><th>作用</th></tr>
 <tr><td>◀</td><td class="g">GPIO32</td><td>上一个（菜单、日历、待办翻页）</td></tr>
-<tr><td>OK（红色）</td><td class="g">GPIO14</td><td>确认：短按打开菜单 / 打开选中的模式，长按是模式自己的功能</td></tr>
+<tr><td>OK（红色）</td><td class="g">GPIO21</td><td>确认：短按打开菜单 / 打开选中的模式，长按是模式自己的功能</td></tr>
 <tr><td>▶</td><td class="g">GPIO25</td><td>下一个</td></tr>
 <tr><td>↩ 返回</td><td class="g">GPIO19</td><td>菜单里关菜单；模式里回首页（日历今天、待办第 1 页）</td></tr>
 <tr><td>复位（背面小孔）</td><td class="g">EN</td><td>拿牙签按，死机时用</td></tr></table>
