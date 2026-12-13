@@ -15,7 +15,7 @@ r cl_work 2 "" 2400 SIM_CLAUDE=working SIM_TIME=$T
 r cl_wait 2 "" 2400 SIM_CLAUDE=waiting SIM_CLAUDE2=1 SIM_TIME=$T
 r cl_done 2 "" 2400 SIM_CLAUDE=done SIM_TIME=$T
 r cl_sleep 2 "" 2400 SIM_TIME=$T
-r cal_today 3 "" 1200 SIM_TIME=$T SIM_TODO=5
+r cal_today 3 "" 1200 SIM_TIME=$T SIM_TODO=5 SIM_ALARMS=1
 r cal_month 3 "300:long" 1500 SIM_TIME=$T SIM_TODO=5
 r cal_weather 3 "300:long,700:long" 1800 SIM_TIME=$T SIM_TODO=5
 r cal_todo 3 "300:long,700:long,1100:long" 2200 SIM_TIME=$T SIM_TODO=5
@@ -28,7 +28,10 @@ r games 5 "300:right" 1000
 r g_snake 5 "200:right,300:left,400:ok,1300:right" 2500
 r g_bricks 5 "200:right,400:ok,700:down" 1800
 r g_blocks 5 "200:right,300:right,400:ok,900:left" 3500
-r lights 3 "300:short,400:left,500:left,600:left,800:ok,1000:ok,1200:ok" 1600 SIM_TIME=$T
+r lights 3 "300:short,400:left,500:left,600:left,700:left,800:ok,1000:ok,1200:ok" 1600 SIM_TIME=$T
+r a_list 3 "300:short,400:left,500:left,600:left,800:ok" 1400 SIM_TIME=$T SIM_ALARMS=1
+r a_edit 3 "300:short,400:left,500:left,600:left,800:ok,1000:ok,1200:ok,1300:right" 1800 SIM_TIME=$T SIM_ALARMS=1
+r a_timer 3 "300:short,400:left,500:left,600:left,800:ok,1000:left,1100:ok" 1500 SIM_TIME=$T SIM_ALARMS=1
 IP=$(cat .board_ip)
 cat > "$O/proxy.py" <<PY
 import http.server, urllib.request
