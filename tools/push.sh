@@ -3,11 +3,14 @@
 #   tools/push.sh info              version, mode, slot, free heap, IP
 #   tools/push.sh fw                build and upload new firmware (OTA, rolls back if it does not get online)
 #   tools/push.sh song file.mp3     MP3 into the "song" partition (max 576 KB)
-# The board is found by its MAC (DHCP address); HOST=10.188.253.123 skips the search.
+# The board is found by its MAC (DHCP address); HOST=10.188.253.123 (or HOST=st-cousin.local) skips the search.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MAC="a4:cf:12:81:71:4"   # a4:cf:12:81:71:04 as macOS arp prints it
+# The board's MAC as macOS arp prints it (no leading zeros): env BOARD_MAC, file .board_mac, else the original board
+MAC="${BOARD_MAC:-$(cat .board_mac 2>/dev/null || echo a4:cf:12:81:71:4)}"
+[ -f .admin_token ] || { echo "no .admin_token: run tools/setup.sh first (DEVELOP.md)" >&2; exit 1; }
 TOKEN="$(cat .admin_token)"
+IDF="${IDF_PATH:-$HOME/esp/esp-idf}"
 
 alive() { curl -s -m 3 "http://$1/api/info" | grep -q '"version"'; }
 find_board() {
@@ -37,7 +40,7 @@ post() {  # post FILE PATH
 case "${1:-}" in
   info) curl -sS -m 5 "http://$(find_board)/api/info"; echo ;;
   fw)
-    . ~/esp/esp-idf/export.sh >/dev/null 2>&1
+    . "$IDF/export.sh" >/dev/null 2>&1
     touch main/CMakeLists.txt  # re-read the git commit for the settings page footer
     idf.py build 2>&1 | grep -E "error:|binary size"
     post build/st_cousin.bin /api/ota

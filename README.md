@@ -1,5 +1,7 @@
 # st-cousin（桌面小伙伴；2026-12-09 由 esp32-desk-buddy 改名）
 
+> **在新电脑上开发 / 升级板子 / 发版本：看 [DEVELOP.md](DEVELOP.md)**（`tools/setup.sh` 一键搭环境）。用户说明书：`manual/`，也在板子设置页的 📖 标签里。各版本固件：GitHub Releases。
+
 经典 ESP32（ESP32-WROOM-32，`a4:cf:12:81:71:04`）+ 1.5" 240×280 屏（FPC-1502401 / GC9306，和 C3 眼睛板同一块）+ 功放（首选 MAX98357A I2S 模块，备选手上的 HAA8002D）。
 **一个按键**（板载 BOOT 键）在三个模式之间切换。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库：
 
@@ -128,7 +130,7 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 ```
 
 - 板子靠 MAC 地址 a4:cf:12:81:71:04 自动找（DHCP 地址会变），找到后存在 `.board_ip`；也可以 `HOST=10.188.253.123 tools/push.sh …`。
-- 写入要令牌：`.admin_token`（不进 git，编进 `secrets.h` 的 `ADMIN_TOKEN`）。
+- 写入要令牌：`.admin_token`（不进 git，编进 `secrets.h` 的 `ADMIN_TOKEN`）。换电脑时要把它拷过去（DEVELOP.md 第 2 节）。
 - 新固件启动后要在 Wi-Fi 上待满 15 秒才算确认；3 分钟内没连上就自动退回上一个版本。
 - USB 只在改分区表或板子救不回来时才需要：`idf.py -p /dev/cu.usbserial-0001 -b 460800 flash`，歌也可以用 `tools/flash_song.sh`。
 - 2026-12-09 改分区前的整片备份：`/Volumes/SSD1G/download/esp32-backup/desk-buddy-full-flash-20261209.bin`（sha256 aba006a8…）。

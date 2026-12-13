@@ -69,10 +69,12 @@
 <ol>
 <li>电脑（Mac 或 Linux，要有 Python 3）必须和板子连<b>同一个 Wi-Fi</b>。</li>
 <li>在 🌐 Wi-Fi 标签页看到板子的地址（例如 <code>10.188.253.123</code>）。</li>
-<li>打开终端，在 st-cousin 文件夹里运行：<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。</li>
+<li>电脑上还没有 st-cousin 文件夹的话，先下载（私有仓库，要有权限的 GitHub 账号）：<br><code>git clone https://github.com/tomdiynew/st-cousin.git &amp;&amp; cd st-cousin</code></li>
+<li>打开终端，在 st-cousin 文件夹里运行：<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>它会显示 "board found at …" 和 "installed in …/.claude/settings.json"。地址也可以写成 <code>st-cousin.local</code>，板子换了 IP 也能找到。</li>
 <li>开一个<b>新的</b> Claude Code 会话，一秒内板子上就会出现。</li>
 </ol>
 <p>发送的内容只有：一个短的会话编号、步骤类型（比如"开始用一个工具"）、项目文件夹名和工具名。不会发送你的代码、文件或聊天内容。它不会拖慢 Claude；板子关着也没关系。</p>
+<p>不用 USB 线：状态全部走 Wi-Fi。电脑不在同一个网络时（比如在外面），板子收不到，Claude 照常工作。</p>
 <p>卸载：<code>tools/claude/install.sh --remove</code>。板子换了地址，就用新地址再运行一次安装命令。</p>
 </div>
 

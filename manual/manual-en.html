@@ -69,10 +69,12 @@
 <ol>
 <li>The computer (Mac or Linux, with Python 3) must be on the <b>same Wi-Fi</b> as the board.</li>
 <li>Get the board's address from the 🌐 Wi-Fi tab (e.g. <code>10.188.253.123</code>).</li>
-<li>In a terminal, in the st-cousin folder, run:<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json".</li>
+<li>If the computer has no st-cousin folder yet, get it first (private repository, needs a GitHub account with access):<br><code>git clone https://github.com/tomdiynew/st-cousin.git &amp;&amp; cd st-cousin</code></li>
+<li>In a terminal, in the st-cousin folder, run:<br><code>ST_COUSIN=10.188.253.123 tools/claude/install.sh</code><br>It says "board found at …" and "installed in …/.claude/settings.json". You can also write <code>st-cousin.local</code> instead of the address; then a new IP does not matter.</li>
 <li>Start a <b>new</b> Claude Code session. Within a second the board shows it.</li>
 </ol>
 <p>What is sent: a short session number, the kind of step (e.g. "a tool starts"), the project's folder name and the tool's name. Nothing of your code, files or messages. It never slows Claude down; if the board is off, nothing happens.</p>
+<p>No USB cable needed: everything goes over Wi-Fi. When the computer is on another network (e.g. away from home) the board simply gets nothing; Claude works as usual.</p>
 <p>To remove it: <code>tools/claude/install.sh --remove</code>. If the board gets a new address, run the install line again with the new one.</p>
 </div>
 

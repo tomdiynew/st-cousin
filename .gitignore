@@ -12,3 +12,4 @@ dependencies.lock
 .admin_token
 .board_ip
 enclosure/preview.html
+build-release/
