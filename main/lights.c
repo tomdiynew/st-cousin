@@ -135,6 +135,10 @@ static rgb_t cycle3(float x)
     return mix(col(i), col(i + 1), x - i);
 }
 
+static volatile uint32_t s_lamp_rgb;
+static volatile int      s_lamp_pct;  // 0 = no lamp
+void lights_lamp(uint32_t rgb, int pct) { s_lamp_rgb = rgb, s_lamp_pct = pct < 0 ? 0 : pct > 100 ? 100 : pct; }
+
 static volatile int64_t s_preview_until;
 void lights_preview(int ms) { s_preview_until = esp_timer_get_time() + (int64_t)ms * 1000; }
 
@@ -371,6 +375,25 @@ static void lights_task(void* arg)
                 px[i] = T[(now / 1000000) % 4];
             }
             show(px, n, g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f);
+            was_on = true;
+            continue;
+        }
+        if (s_lamp_pct > 0) {  // eye-care lamp: every pixel the same steady colour, no animation, smooth changes
+            static float lr, lg, lb, lbri;
+            const uint32_t c = s_lamp_rgb;
+            const float    k = was_on ? 0.06f : 1.0f;  // colour glides (~0.5 s); from dark, start at the colour
+            lr += ((c >> 16 & 255) / 255.0f - lr) * k;
+            lg += ((c >> 8 & 255) / 255.0f - lg) * k;
+            lb += ((c & 255) / 255.0f - lb) * k;
+            if (!was_on) {
+                lbri = 0;
+            }
+            lbri += (s_lamp_pct / 100.0f - lbri) * 0.05f;  // brightness glides, ~1 s from dark
+            for (int i = 0; i < n; i++) {
+                px[i] = (rgb_t){lr, lg, lb};
+            }
+            s_dbg_fx = -2, s_dbg_playing = 0, s_dbg_bri = (int)(lbri * 100);
+            show(px, n, lbri);
             was_on = true;
             continue;
         }

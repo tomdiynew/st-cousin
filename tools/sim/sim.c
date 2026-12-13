@@ -425,6 +425,7 @@ void sim_alarm_hook(void)
 void logbuf_init(void) {}
 void lights_init(void) {}
 void lights_preview(int ms) { (void)ms; }
+void lights_lamp(uint32_t rgb, int pct) { (void)rgb, (void)pct; }
 int  lights_limit_pct(void) { return getenv("SIM_LEDLIM") ? atoi(getenv("SIM_LEDLIM")) : -1; }
 esp_err_t lcd_set_flip(bool flip) { (void)flip; return ESP_OK; }
 BaseType_t xSemaphoreGive(SemaphoreHandle_t s)

@@ -23,6 +23,10 @@ int lights_status(char* out, int n);
  * 100 = not limited, -1 = the strip is not being drawn now */
 int lights_limit_pct(void);
 
+/* Eye-care lamp (mode MODE_EYE): the whole strip one steady colour, 0xRRGGBB, at `pct` % (fades ~1 s).
+ * Works even with "LED strip on" switched off; 0 = lamp off (back to the normal effects) */
+void lights_lamp(uint32_t rgb, int pct);
+
 /* Effects (settings led_fx); colours = settings led_col[0..2] */
 enum { LED_FX_MUSIC, LED_FX_SOLID, LED_FX_BREATHE, LED_FX_RAINBOW, LED_FX_COMET, LED_FX_TWINKLE, LED_FX_WAVE, LED_FX_FIRE,
        LED_FX_THEATER, LED_FX_COUNT };

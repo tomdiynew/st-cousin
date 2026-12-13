@@ -148,6 +148,13 @@ static void icon(int m, float x, float y, float k, uint16_t fg, uint16_t acc, fl
         gfx_circle(x + 16 * k, y - 2 * k, 3 * k, acc, a, s, y0, y1);
         break;
     }
+    case MODE_EYE:  // desk lamp: base, two-part arm, shade with a glow under it
+        gfx_capsule(x - 16 * k, y + 21 * k, x + 2 * k, y + 21 * k, 3 * k, fg, a, s, y0, y1);
+        gfx_capsule(x - 7 * k, y + 21 * k, x - 13 * k, y + 2 * k, 2.4f * k, fg, a, s, y0, y1);
+        gfx_capsule(x - 13 * k, y + 2 * k, x + 1 * k, y - 14 * k, 2.4f * k, fg, a, s, y0, y1);
+        gfx_tri(x - 3 * k, y - 18 * k, x + 21 * k, y - 4 * k, x + 9 * k, y - 23 * k, fg, a, s, y0, y1);
+        gfx_circle(x + 13 * k, y + 2 * k, 5 * k, gfx_blend(fg, acc, 6), a, s, y0, y1);
+        break;
     default:  // to-do: three ticked / open rows
         for (int r = 0; r < 3; r++) {
             const float ry = y - 14 * k + r * 14 * k;

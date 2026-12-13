@@ -33,6 +33,9 @@ typedef struct {
     uint8_t led_spd;       // effect speed 1..10
     uint8_t led_claude;    // 1 = in Claude mode the strip shows Claude's state
     uint8_t led_clbri;     // strip brightness in Claude mode, 5..100 % (the current cap still applies)
+    uint8_t eye_bri;       // eye-care lamp brightness 10..100 %
+    uint8_t eye_k;         // eye-care lamp colour temperature, index into EYE_K (eyecare.h)
+    uint8_t eye_rem;       // 1 = 20-20-20 reminder in the eye-care lamp mode
     uint32_t led_col[3];   // the user's colours, 0xRRGGBB
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
 } settings_t;

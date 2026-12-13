@@ -28,6 +28,10 @@ r games 5 "300:right" 1000
 r g_snake 5 "200:right,300:left,400:ok,1300:right" 2500
 r g_bricks 5 "200:right,400:ok,700:down" 1800
 r g_blocks 5 "200:right,300:right,400:ok,900:left" 3500
+r eyecare 6 "" 1200 SIM_TIME=$T
+# the eye break comes after 20 min: a second simulator with a 1 s work time
+SIM_CFLAGS=-DWORK_MS=1000 SIM_OUT="$O/sim-eye" sh tools/sim/build.sh >/dev/null
+mkdir -p "$O/raw/eyebreak"; SIM_TIME=$T "$O/sim-eye" "$O/raw/eyebreak" 6 "" 7600 4 >/dev/null 2>&1
 r lights 3 "300:short,400:left,500:left,600:left,700:left,800:ok,1000:ok,1200:ok" 1600 SIM_TIME=$T
 r a_list 3 "300:short,400:left,500:left,600:left,800:ok" 1400 SIM_TIME=$T SIM_ALARMS=1
 r a_edit 3 "300:short,400:left,500:left,600:left,800:ok,1000:ok,1200:ok,1300:right" 1800 SIM_TIME=$T SIM_ALARMS=1

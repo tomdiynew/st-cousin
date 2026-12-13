@@ -31,6 +31,7 @@
 #include "todo.h"
 #include "settings.h"
 #include "lights.h"
+#include "eyecare.h"
 #include "wifi.h"
 #include "song.h"
 
@@ -216,11 +217,11 @@ static esp_err_t settings_get(httpd_req_t* req)
              g_set.cal_hol, g_set.cal_rot, (long)g_set.tz_off, g_set.keys);
     snprintf(m + n, sizeof m - n,
              "\"boot\":%d,\"xmas_vol\":%d,\"xmas_loop\":%d,\"xmas_gap\":%d,\"led_on\":%d,\"led_n\":%d,\"led_bri\":%d,\"led_ma\":%d,\"flip\":%d,"
-             "\"led_fx\":%d,\"led_when\":%d,\"led_spd\":%d,\"led_c1\":\"%06lx\",\"led_c2\":\"%06lx\",\"led_c3\":\"%06lx\","
+             "\"led_fx\":%d,\"led_when\":%d,\"led_spd\":%d,\"eye_bri\":%d,\"eye_k\":%d,\"eye_rem\":%d,\"led_c1\":\"%06lx\",\"led_c2\":\"%06lx\",\"led_c3\":\"%06lx\","
              "\"mode\":%d,\"version\":\"%s\",\"built\":\"%s %s\",\"commit\":\"%s\",\"ip\":\"%s\","
              "\"free_heap\":%u,\"uptime_s\":%lld}",
              g_set.boot == SET_BOOT_MENU ? -1 : g_set.boot, g_set.xmas_vol, g_set.xmas_loop, g_set.xmas_gap, g_set.led_on, g_set.led_n, g_set.led_bri, g_set.led_ma, g_set.flip,
-             g_set.led_fx, g_set.led_when, g_set.led_spd, (unsigned long)g_set.led_col[0], (unsigned long)g_set.led_col[1], (unsigned long)g_set.led_col[2], s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
+             g_set.led_fx, g_set.led_when, g_set.led_spd, g_set.eye_bri, g_set.eye_k, g_set.eye_rem, (unsigned long)g_set.led_col[0], (unsigned long)g_set.led_col[1], (unsigned long)g_set.led_col[2], s_mode, app->version, app->date, app->time, GIT_COMMIT, wifi_ip() ? wifi_ip() : "",
              (unsigned)esp_get_free_heap_size(), (long long)(esp_timer_get_time() / 1000000));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, m);
@@ -308,7 +309,8 @@ static esp_err_t settings_post(httpd_req_t* req)
                {"cal_hol", &g_set.cal_hol, CAL_HOL_COUNT - 1},
                {"cal_rot", &g_set.cal_rot, 120}, {"keys", &g_set.keys, 1},
                {"led_on", &g_set.led_on, 1}, {"led_n", &g_set.led_n, 150}, {"led_bri", &g_set.led_bri, 100}, {"led_ma", &g_set.led_ma, 30}, {"flip", &g_set.flip, 1},
-               {"led_fx", &g_set.led_fx, LED_FX_COUNT - 1}, {"led_when", &g_set.led_when, 1}, {"led_spd", &g_set.led_spd, 10}};
+               {"led_fx", &g_set.led_fx, LED_FX_COUNT - 1}, {"led_when", &g_set.led_when, 1}, {"led_spd", &g_set.led_spd, 10},
+               {"eye_bri", &g_set.eye_bri, 100}, {"eye_k", &g_set.eye_k, EYE_K_COUNT - 1}, {"eye_rem", &g_set.eye_rem, 2}};
     for (size_t i = 0; i < sizeof u8s / sizeof u8s[0]; i++) {
         if (httpd_query_key_value(body, u8s[i].k, v, sizeof v) == ESP_OK) {
             *u8s[i].v = (uint8_t)clampi(atoi(v), 0, u8s[i].max);

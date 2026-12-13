@@ -134,6 +134,15 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">The strip's current is capped for the power supply you pick: if the board restarts while the lights are on, pick a lower one or use a bigger adapter. While the song plays, every effect also pulses with the music.</p>
     <button class="btn gray" id="ledtest">Wiring test: red / green / blue / white, 20 s</button>
   </div>
+  <div class="card"><h2>👁 Eye-care lamp</h2>
+    <p class="hint" style="margin-top:0">Menu → Eye Care turns the strip into a steady reading lamp in warm white, with no animation. It lights even when "LED strip on" is off. On the board: ◀ ▶ brightness, hold OK for the next colour temperature.</p>
+    <div class="row"><label>Colour temperature</label><select id="eye_k"><option value="0">2700 K warm</option><option value="1">3000 K soft warm</option><option value="2">3500 K warm white</option><option value="3">4000 K neutral</option><option value="4">5000 K daylight</option></select></div>
+    <div class="row"><label>Brightness</label><span class="val" id="eye_bri_v"></span></div>
+    <input type="range" id="eye_bri" min="10" max="100" step="10">
+    <div class="row"><label>Eye break every 20 min (20-20-20)</label><select id="eye_rem"><option value="1">Screen + soft chime</option><option value="2">Screen only</option><option value="0">Off</option></select></div>
+    <p class="hint">Every 20 minutes the screen asks you to look at something at least 6 m away for 20 seconds. Warmer light (2700–3000 K) is easier on the eyes in the evening. The power-supply cap above also applies.</p>
+    <button class="btn gray" data-go="5">Switch to Eye Care</button>
+  </div>
 </section>
 
 <section id="claude">
@@ -238,7 +247,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="sys">
   <div class="card"><h2>At power on</h2>
-    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option></select>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option></select>
   </div>
   <div class="card"><h2>Screen</h2>
     <div class="row"><label>Turn the picture upside down</label><label class="sw"><input type="checkbox" id="flip"><span></span></label></div>
@@ -249,7 +258,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Switches to four keys by itself the first time ◀, ▶ or Back is pressed.</p>
   </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button></div>
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
@@ -264,7 +273,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['Christmas','Claude','Calendar','To-do','Games'];
+const MODES=['Christmas','Claude','Calendar','To-do','Games','Eye Care'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -277,6 +286,7 @@ function show(s){
   $('now').textContent='Now: '+(MODES[s.mode]||'?');
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
+  if(s.eye_bri!==undefined){$('eye_bri').value=s.eye_bri;$('eye_bri_v').textContent=s.eye_bri+'%';$('eye_k').value=s.eye_k;$('eye_rem').value=s.eye_rem}
   if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n;$('led_ma').value=s.led_ma}
   if(s.led_fx!==undefined){LED=s;$('led_when').value=s.led_when;$('led_spd').value=s.led_spd;$('led_spd_v').textContent=s.led_spd;
     for(const k of ['led_c1','led_c2','led_c3'])if(document.activeElement!==$(k))$(k).value='#'+s[k];fxDraw()}
@@ -329,6 +339,10 @@ $('ledtest').onclick=()=>act('do=ledtest&s=20','Wiring test: 20 s');
 $('led_ma').onchange=e=>save({led_ma:e.target.value});
 $('led_bri').oninput=e=>$('led_bri_v').textContent=e.target.value+'%';
 $('led_bri').onchange=e=>save({led_bri:e.target.value});
+$('eye_bri').oninput=e=>$('eye_bri_v').textContent=e.target.value+'%';
+$('eye_bri').onchange=e=>save({eye_bri:e.target.value});
+$('eye_k').onchange=e=>save({eye_k:e.target.value});
+$('eye_rem').onchange=e=>save({eye_rem:e.target.value});
 $('led_n').onchange=e=>save({led_n:Math.max(1,Math.min(150,+e.target.value||1))});
 $('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
 $('boot').onchange=e=>save({boot:e.target.value});
