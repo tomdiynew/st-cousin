@@ -235,6 +235,39 @@ static void bell(float cx, float cy, float z, uint16_t col, float tilt, uint16_t
     gfx_circle(cx + dx * 0.3f, cy - z * 0.45f, z * 0.06f, col, 1, s, y0, y1);
 }
 
+void alarm_draw_bell(float cx, float cy, float z, uint16_t col, uint16_t* s, int y0, int y1)
+{
+    bell(cx, cy, z, col, 0, s, y0, y1);
+}
+
+int  alarm_count(void) { return s_n; }
+void alarm_get(int i, alarm_t* out)
+{
+    if (i >= 0 && i < s_n) {
+        *out = s_al[i];
+    }
+}
+void alarm_put(int i, const alarm_t* a)
+{
+    if (i < 0 || i > s_n || i >= ALARM_MAX) {
+        return;
+    }
+    s_al[i] = *a;
+    if (i == s_n) {
+        s_n++;
+    }
+    save();
+}
+void alarm_del(int i)
+{
+    if (i < 0 || i >= s_n) {
+        return;
+    }
+    memmove(&s_al[i], &s_al[i + 1], sizeof(alarm_t) * (s_n - i - 1));
+    s_n--;
+    save();
+}
+
 void alarm_render(int64_t now, uint16_t* s, int y0, int y1)
 {
     if (!s_ring_t0) {

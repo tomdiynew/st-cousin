@@ -35,6 +35,7 @@
 #include "logbuf.h"
 #include "menu.h"
 #include "lights_ui.h"
+#include "alarm_ui.h"
 #include "song.h"
 #include "lights.h"
 #include "settings.h"
@@ -59,6 +60,7 @@ static SemaphoreHandle_t         s_trans_done;
 
 static int     s_mode;          // running mode
 static int     s_menu = -1;     // highlighted mode in the main menu, -1 = menu closed
+static bool    s_alarms_show;   // menu card "Alarms" (alarm_ui.c)
 static bool    s_lights_show;   // menu card "Lights": strip settings on the screen (lights_ui.c)
 static bool    s_info_show;     // menu card "Settings" opened: QR code of the web page (any key: back to the menu)
 static bool    s_setup_show;    // Wi-Fi setup card on screen (own hotspot open; any key hides it)
@@ -134,6 +136,8 @@ static void render_area(int64_t now, uint16_t* buf, int y0, int y1)
         alarm_render(now, buf, y0, y1);
     } else if (s_setup_show) {
         setup_screen_render(buf, y0, y1);
+    } else if (s_alarms_show) {
+        alarm_ui_render(now, buf, y0, y1);
     } else if (s_lights_show) {
         lights_ui_render(buf, y0, y1);
         alarm_badge_render(buf, y0, y1);
@@ -289,6 +293,11 @@ static void open_picked(void)
         s_info_show = true;
         return;
     }
+    if (s_menu == MENU_ALARMS) {
+        alarm_ui_open();
+        s_alarms_show = true;
+        return;
+    }
     if (s_menu == MENU_LIGHTS) {
         lights_ui_open();
         s_lights_show = true;
@@ -411,7 +420,7 @@ void app_main(void)
                 four_keys_seen();
             }
             if (ev == BUTTON_DOWN || ev == BUTTON_UP) {
-                if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && s_menu < 0 && g_modes[s_mode].on_key) {
+                if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && !s_alarms_show && s_menu < 0 && g_modes[s_mode].on_key) {
                     g_modes[s_mode].on_key(ev);  // games react on the press itself
                 }
                 continue;
@@ -422,6 +431,10 @@ void app_main(void)
             }
             if (s_setup_show) {
                 s_setup_show = false;  // hide the setup card (the hotspot stays open)
+                continue;
+            }
+            if (s_alarms_show) {
+                s_alarms_show = alarm_ui_key(ev);  // back: to the menu, on the Alarms card
                 continue;
             }
             if (s_lights_show) {
@@ -449,6 +462,7 @@ void app_main(void)
             s_setup_show = true;  // the hotspot just opened: show how to join it
             s_info_show  = false;
             s_lights_show = false;
+            s_alarms_show = false;
             s_menu       = -1;
         } else if (!ap) {
             s_setup_show = false;

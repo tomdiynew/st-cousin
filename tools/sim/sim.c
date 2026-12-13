@@ -19,6 +19,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "alarm.h"
 #include "button.h"
 #include "lcd.h"
 #include "screen.h"
@@ -173,6 +174,12 @@ esp_err_t nvs_get_blob(nvs_handle_t h, const char* key, void* v, size_t* n)
     static const char* const t[] = {"+Buy milk and eggs", "Call the plumber about the sink", "+Book train to Milan",
                                     "Wrap Christmas presents for the whole family", "Pay electricity bill",
                                     "Return library books", "Water the plants", "Send cards", "Back up the laptop"};
+    if (!strcmp(key, "alarms") && getenv("SIM_ALARMS")) {  // SIM_ALARMS=1: three sample alarms
+        static const alarm_t a[3] = {{1, 7, 30, 0x1F, ""}, {0, 9, 0, 0x60, "Weekend run"}, {1, 22, 15, 0, "Pills"}};
+        memcpy(v, a, sizeof a);
+        *n = sizeof a;
+        return ESP_OK;
+    }
     if (strcmp(key, "todo") || !getenv("SIM_TODO")) {
         return ESP_ERR_NOT_FOUND;
     }
@@ -397,7 +404,6 @@ int main(int argc, char** argv)
 }
 
 /* SIM_CLAUDE=working|waiting|done (+ SIM_CLAUDE2=1: a second session), SIM_ALARM=1: alarm ringing from the start */
-#include "alarm.h"
 #include "claude.h"
 __attribute__((constructor)) static void sim_inject(void)
 {

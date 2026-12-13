@@ -5,7 +5,8 @@
 /* Cards: the modes, then "Settings" (QR code of the web page; not a mode, nothing restarts) */
 #define MENU_SETTINGS MODE_COUNT
 #define MENU_LIGHTS   (MODE_COUNT + 1)  // LED strip settings on the screen (lights_ui.c)
-#define MENU_COUNT    (MODE_COUNT + 2)
+#define MENU_ALARMS   (MODE_COUNT + 2)  // alarms + countdown timer on the screen (alarm_ui.c)
+#define MENU_COUNT    (MODE_COUNT + 3)
 /* Main menu: the modes as cards in a row; the picked one sits big in the middle, its neighbours peek in at the
  * sides, and moving slides the row (wraps around). */
 #include <stdbool.h>

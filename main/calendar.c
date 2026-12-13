@@ -1,6 +1,8 @@
 /* Mode 3: calendar. See calendar.h; data from cal_net.c (time, weather) and cal_data.c (holidays). */
 #include "calendar.h"
 
+#include "alarm.h"
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -328,6 +330,19 @@ static void view_today(uint16_t* s, int y0, int y1)
         }
     } else {
         txt(&ui_font_s, "Weather...", W / 2, 150, 1, C_FAINT, C_BG, s, y0, y1);
+    }
+    /* the next alarm, on the right of the weather: bell, day, time */
+    char nx[24];
+    if (alarm_next(nx, sizeof nx)) {
+        const int   cx = W - SCR_EDGE - 22;
+        char*       sp = strchr(nx, ' ');
+        const char* tm = sp ? sp + 1 : nx;
+        if (sp) {
+            *sp = 0;
+        }
+        alarm_draw_bell(cx, 140, 22, UI_RGB(255, 150, 40), s, y0, y1);
+        txt(&ui_font_m, tm, cx, 162, 1, C_TXT, C_BG, s, y0, y1);
+        txt(&ui_font_s, sp ? nx : "Today", cx, 180, 1, C_DIM, C_BG, s, y0, y1);
     }
     bottom_bar(s, y0, y1);
     holiday_line(s, y0, y1);

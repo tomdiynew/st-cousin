@@ -27,5 +27,12 @@ void alarm_timer_cancel(void);
 int  alarm_timer_left(void);               // seconds, -1 = no timer
 void alarm_badge_render(uint16_t* strip, int y0, int y1);  // small "12:34" at the top right while one runs
 
+/* For the board's own alarm card (alarm_ui.c) */
+int  alarm_count(void);
+void alarm_get(int i, alarm_t* out);
+void alarm_put(int i, const alarm_t* a);   // i == alarm_count() adds one (up to ALARM_MAX); saved to NVS
+void alarm_del(int i);
+void alarm_draw_bell(float cx, float cy, float z, uint16_t col, uint16_t* strip, int y0, int y1);
+
 struct httpd_req;
 void alarm_register_http(void* server);    // GET/POST /api/alarms
