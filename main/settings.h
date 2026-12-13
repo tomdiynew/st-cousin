@@ -34,6 +34,10 @@ typedef struct {
     uint8_t led_claude;    // 1 = in Claude mode the strip shows Claude's state
     uint32_t led_col[3];   // the user's colours, 0xRRGGBB
     int32_t tz_off;        // seconds east of UTC at the city, from the last weather reply
+    /* LAN music (netplay.c) */
+    uint8_t music_vol;     // 0..100 %
+    uint8_t music_order;   // after a track: 0 = next in the list, 1 = shuffle, 2 = the same again
+    char    music_srv[40]; // music server "host:port" (tools/music/server.py tells the board itself)
 } settings_t;
 
 extern settings_t g_set;

@@ -23,12 +23,18 @@
 #include "beeper.h"
 #include "settings.h"
 #include "lights.h"
+#include "netplay.h"
 
 static const char* TAG = "song";
 
 /* Volume, repeat and the gap come from g_set (web page), read live */
 static volatile bool s_replay;   // play once more (loop off): long press or the web page
 static volatile bool s_stopped;  // stopped by the menu / back key until song_play()
+static volatile bool s_quiet = true;  // see song_quiet()
+static volatile bool s_has_dec;       // the song task holds its MP3 decoder (~25 KB)
+
+/* quiet, and the decoder handed back while LAN music wants the memory */
+bool song_quiet(void) { return s_quiet && !(s_has_dec && netplay_busy()); }
 
 static int16_t        s_pcm[MAX_NSAMP * MAX_NCHAN * MAX_NGRAN];
 static const uint8_t* s_mp3;
@@ -39,10 +45,12 @@ static void song_task(void* arg)
     HMP3Decoder dec   = (HMP3Decoder)arg;
     int         rate  = 0;
     int         loops = 0;
+    s_has_dec         = true;
+    s_quiet           = false;
     while (1) {
         unsigned char* p    = (unsigned char*)s_mp3;
         int            left = s_len;
-        while (left > 0 && !s_stopped) {
+        while (left > 0 && !s_stopped && !netplay_busy()) {
             const int off = MP3FindSyncWord(p, left);
             if (off < 0) {
                 break;
@@ -90,13 +98,29 @@ static void song_task(void* arg)
             lights_feed((int)sqrtf((float)(sq / (n ? n : 1))),
                         esp_timer_get_time() + (int64_t)AUDIO_OUT_BUF_FRAMES * 1000000 / rate);
         }
-        if (s_stopped) {
-            memset(s_pcm, 0, sizeof s_pcm);
-            audio_out_write(s_pcm, MAX_NSAMP);  // a little silence first: no click
-            audio_out_amp(false);
-            ESP_LOGI(TAG, "stopped");
-            while (s_stopped) {
-                vTaskDelay(pdMS_TO_TICKS(50));
+        if (s_stopped || netplay_busy()) {  // stopped, or LAN music took over (it starts when s_quiet is set)
+            if (rate) {
+                memset(s_pcm, 0, sizeof s_pcm);
+                audio_out_write(s_pcm, MAX_NSAMP);  // a little silence first: no click
+                audio_out_amp(false);
+            }
+            ESP_LOGI(TAG, "%s", s_stopped ? "stopped" : "quiet: LAN music plays");
+            s_quiet = true;
+            while (s_stopped || netplay_busy()) {
+                if (dec && netplay_busy()) {  // no PSRAM: hand the decoder's memory to the LAN player meanwhile
+                    MP3FreeDecoder(dec);
+                    dec       = NULL;
+                    s_has_dec = false;
+                }
+                vTaskDelay(pdMS_TO_TICKS(20));
+            }
+            while (!dec && !(dec = MP3InitDecoder())) {  // the LAN player frees its own when it stops
+                vTaskDelay(pdMS_TO_TICKS(200));
+            }
+            s_has_dec = true;
+            s_quiet   = false;
+            if (rate) {
+                audio_out_start(rate);  // LAN music may have left another rate
             }
             audio_out_amp(true);
             continue;  // from the beginning
@@ -108,7 +132,7 @@ static void song_task(void* arg)
         ESP_LOGI(TAG, "song played %d times", ++loops);
         s_replay = false;
         // silence, not a stop (no "pop"): the gap, then on and on while repeating is off
-        for (int k = rate * g_set.xmas_gap; k > 0 || (!g_set.xmas_loop && !s_replay); k -= MAX_NSAMP) {
+        for (int k = rate * g_set.xmas_gap; (k > 0 || (!g_set.xmas_loop && !s_replay)) && !netplay_busy() && !s_stopped; k -= MAX_NSAMP) {
             if (g_audio_hold) {
                 while (g_audio_hold) {
                     vTaskDelay(pdMS_TO_TICKS(50));

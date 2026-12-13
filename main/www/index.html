@@ -66,6 +66,12 @@ select{background:#0e1016;border:1px solid var(--line);border-radius:8px;color:v
 .man figure{margin:10px 0;text-align:center}.man figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.man figure.shot img{width:280px}.man figure.page img{width:340px}.man figcaption{font-size:12px;color:var(--dim);margin-top:4px}.man table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.man th,.man td{border-top:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top;color:#c8ccd4}.man th{color:var(--txt)}.man .card{margin-bottom:12px}
 .man h2{font-size:18px;margin:0 0 8px;color:var(--txt)}.man ol{padding-left:22px;margin:4px 0}.man td code{word-break:normal}
 .man h3{font-size:16px;margin:14px 0 4px;color:var(--txt)}.man h3:first-child{margin-top:0}.man p,.man li{font-size:14px;color:#c8ccd4;margin:4px 0}.man ul{padding-left:20px;margin:4px 0}.man kbd{background:#2d313d;border-radius:5px;padding:1px 6px;font:13px ui-monospace,monospace;color:var(--txt)}.man code{font:13px ui-monospace,monospace;color:#9fd3ff;word-break:break-all}
+.np{font-size:17px;font-weight:600;word-break:break-word;margin:2px 0 4px}
+.mub{display:flex;gap:8px;margin:10px 0 4px}.mub button{flex:1;border:0;border-radius:12px;padding:12px 0;font-size:20px;background:#2d313d;color:var(--txt)}
+.mub button.main{background:var(--acc);color:#fff}
+.trk{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}
+.trk:first-child{border-top:0}.trk .t{flex:1;word-break:break-word;font-size:15px}.trk .d{color:var(--dim);font-size:13px}
+.trk.cur .t{color:var(--acc);font-weight:600}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;color:#fff}
 table{width:100%;font-size:14px;border-collapse:collapse}
 td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
@@ -78,6 +84,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <header><span id="dot"></span><h1>st-cousin</h1><span id="now" class="hint"></span></header>
 <nav id="tabs">
   <button data-t="xmas" class="sel">🎄 Christmas</button>
+  <button data-t="music">🎵 Music</button>
   <button data-t="lights">💡 Lights</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 Calendar</button>
@@ -103,6 +110,27 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Off = power on opens the menu, no music. Other modes: see System.</p>
   </div>
   <button class="btn gray" data-go="0">Switch to Christmas</button>
+</section>
+
+<section id="music">
+  <div class="card"><h2>Now playing</h2>
+    <div class="np" id="mu_t">—</div>
+    <div class="hint" id="mu_st" style="margin:0"></div>
+    <input type="range" id="mu_pos" min="0" max="1" value="0" step="1" style="margin-top:8px">
+    <div style="display:flex;justify-content:space-between" class="hint"><span id="mu_p">0:00</span><span id="mu_d">0:00</span></div>
+    <div class="mub"><button id="mu_play" class="main" aria-label="Play or pause">▶</button><button id="mu_next" aria-label="Next">⏭</button><button id="mu_stop" aria-label="Stop">⏹</button></div>
+    <div class="row"><label>Volume</label><span class="val" id="mu_vol_v"></span></div>
+    <input type="range" id="mu_vol" min="0" max="100" step="5">
+    <div class="row"><label>After a song</label><select id="mu_order"><option value="0">Next in the list</option><option value="1">Shuffle</option><option value="2">Repeat this one</option></select></div>
+  </div>
+  <div class="card"><h2 id="mu_head">Songs</h2>
+    <div class="row" style="border-top:0;gap:8px"><input type="text" id="mu_q" placeholder="Search" autocomplete="off" style="flex:1;width:auto"><select id="mu_f" style="max-width:45%"></select></div>
+    <div id="mu_list"><p class="hint">…</p></div>
+  </div>
+  <div class="card"><h2>Music server</h2>
+    <div class="row" style="border-top:0"><input type="text" id="mu_srv" placeholder="e.g. 10.188.253.64:4960" autocapitalize="off" autocomplete="off" style="flex:1;width:auto"><button class="btn gray" id="mu_srv_set" style="margin:0 0 0 8px;width:auto;padding:8px 14px">Set</button></div>
+    <p class="hint">The songs stay on a computer on the same Wi-Fi, which runs <b>tools/music/server.py</b> from the st-cousin repo; it sets this address by itself. The board fetches each song from it while playing (re-encoded to 64 kbps mono, about 4 s buffered). Plays in every mode; the Christmas song pauses meanwhile, alarms ring over it.</p>
+  </div>
 </section>
 
 <section id="lights">
@@ -339,6 +367,58 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(m==S.mode){toast('Already in '+MODES[m]);return}
   act('do=mode&m='+m,'Switching to '+MODES[m]+'…');setTimeout(load,6000)});
 load();setInterval(load,10000);
+
+/* ---- LAN music ---- */
+let MU={},LIB=[],libSrv='',muDrag=false;
+const fmt=x=>{x=Math.max(0,Math.round(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),c=String(x%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
+const fname=f=>f.replace(/^[^/]*\/music-video\/?/,'')||f.split('/').pop()||f;
+async function mu(kv){
+  try{const r=await fetch('/api/music',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    if(!r.ok){toast(await r.text());return}muShow(await r.json())}catch(e){}}
+const MST={idle:'Stopped',connecting:'Connecting…',buffering:'Buffering…',playing:'Playing',paused:'Paused'};
+function muShow(j){
+  MU=j;const on=j.state!='idle';
+  $('mu_t').textContent=on?j.title||j.id:'—';
+  $('mu_st').textContent=(MST[j.state]||j.state)+(j.state=='playing'||j.state=='buffering'?' · buffer '+j.buf+'%':'')+(j.err?' · ⚠️ '+j.err:'');
+  if(!muDrag){$('mu_pos').max=Math.max(1,j.dur);$('mu_pos').value=Math.min(j.pos,j.dur||j.pos);$('mu_p').textContent=fmt(j.pos)}
+  $('mu_d').textContent=fmt(j.dur);
+  $('mu_play').textContent=j.state=='playing'||j.state=='buffering'||j.state=='connecting'?'⏸':'▶';
+  if(document.activeElement!==$('mu_vol')){$('mu_vol').value=j.vol;$('mu_vol_v').textContent=j.vol+'%'}
+  $('mu_order').value=j.order;
+  if(document.activeElement!==$('mu_srv'))$('mu_srv').value=j.srv;
+  if(j.srv&&j.srv!=libSrv)libLoad(j.srv);else if(!j.srv&&!libSrv)$('mu_list').innerHTML='<p class="hint">No music server yet: start tools/music/server.py on a computer (it sets the address below by itself), or type its address.</p>';
+  document.querySelectorAll('.trk').forEach(e=>e.classList.toggle('cur',on&&e.dataset.id==j.id));
+}
+async function libLoad(srv){
+  libSrv=srv;$('mu_list').innerHTML='<p class="hint">Loading the songs from '+esc(srv)+'…</p>';
+  try{const r=await fetch('http://'+srv+'/api/list');LIB=(await r.json()).tracks;
+    const fs=[...new Set(LIB.map(t=>t.f))];
+    $('mu_f').innerHTML='<option value="">All folders</option>'+fs.map(f=>'<option value="'+esc(f)+'">'+esc(fname(f))+' ('+LIB.filter(t=>t.f==f).length+')</option>').join('');
+    libDraw()}
+  catch(e){LIB=[];$('mu_list').innerHTML='<p class="hint">Cannot reach the music server at '+esc(srv)+'. Is tools/music/server.py running on that computer, on the same Wi-Fi?</p>';setTimeout(()=>{libSrv=''},15000)}
+}
+function libDraw(){
+  const q=$('mu_q').value.trim().toLowerCase(),f=$('mu_f').value;
+  const l=LIB.filter(t=>(!f||t.f==f)&&(!q||t.t.toLowerCase().includes(q)||t.f.toLowerCase().includes(q)));
+  $('mu_head').textContent='Songs ('+l.length+(l.length!=LIB.length?' of '+LIB.length:'')+')';
+  $('mu_list').innerHTML=l.slice(0,400).map(t=>'<div class="trk'+(MU.state!='idle'&&MU.id==t.id?' cur':'')+'" data-id="'+t.id+'"><span class="t">'+esc(t.t)+
+    (f?'':'<br><span class="hint" style="font-size:12px">'+esc(fname(t.f))+'</span>')+'</span><span class="d">'+fmt(t.d)+'</span></div>').join('')+
+    (l.length>400?'<p class="hint">First 400 shown: search to narrow it down.</p>':'')+(l.length?'':'<p class="hint">Nothing found.</p>');
+  $('mu_list').querySelectorAll('.trk').forEach(e=>e.onclick=()=>{const t=LIB.find(x=>x.id==e.dataset.id);mu({op:'play',id:t.id,title:t.t,dur:t.d});toast('▶ '+t.t.slice(0,40))});
+}
+$('mu_q').oninput=libDraw;$('mu_f').onchange=libDraw;
+$('mu_play').onclick=()=>{const s=MU.state;
+  if(s=='playing'||s=='buffering'||s=='connecting')mu({op:'pause'});else if(s=='paused')mu({op:'resume'});
+  else if(MU.id||LIB.length){const t=LIB.find(x=>x.id==MU.id)||LIB[0];if(t)mu({op:'play',id:t.id,title:t.t,dur:t.d})}};
+$('mu_next').onclick=()=>mu({op:'next'});
+$('mu_stop').onclick=()=>mu({op:'stop'});
+$('mu_vol').oninput=e=>$('mu_vol_v').textContent=e.target.value+'%';
+$('mu_vol').onchange=e=>mu({vol:e.target.value});
+$('mu_order').onchange=e=>mu({order:e.target.value});
+$('mu_pos').oninput=e=>{muDrag=true;$('mu_p').textContent=fmt(e.target.value)};
+$('mu_pos').onchange=e=>{muDrag=false;if(MU.state!='idle')mu({op:'seek',t:e.target.value})};
+$('mu_srv_set').onclick=()=>{const v=$('mu_srv').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');libSrv='';mu({srv:v});toast('Saved')};
+mu();setInterval(()=>{if($('music').classList.contains('sel'))mu()},1500);
 
 /* ---- Calendar ---- */
 ['cal_unit','cal_week','cal_rot','cal_hol'].forEach(k=>$(k).onchange=e=>save({[k]:e.target.value}));

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Optional autostart on macOS (not installed by default):
+     cp tools/music/com.tommini1.st-cousin-music.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.tommini1.st-cousin-music.plist
+     Fix the python3 and repo paths first if they differ. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.tommini1.st-cousin-music</string>
+  <key>ProgramArguments</key>
+  <array><string>/Library/Frameworks/Python.framework/Versions/3.10/bin/python3</string><string>/Users/tommini1/ai_claude/st-cousin/tools/music/server.py</string></array>
+  <key>WorkingDirectory</key><string>/Users/tommini1/ai_claude/st-cousin/tools/music</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/tommini1/Library/Logs/st-cousin-music.log</string>
+  <key>StandardErrorPath</key><string>/Users/tommini1/Library/Logs/st-cousin-music.log</string>
+</dict>
+</plist>
