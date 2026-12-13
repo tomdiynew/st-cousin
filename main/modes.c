@@ -30,7 +30,7 @@ static void    xmas_render(int64_t now, uint16_t* strip, int y0, int y1)
 
 static void todo_mode_render(int64_t now, uint16_t* s, int y0, int y1) { todo_render(now, s, y0, y1, UI_RGB(70, 120, 230)); }
 
-/* Christmas: left / right = volume -/+ 10 % (saved), back = play again */
+/* Christmas: left / right = volume -/+ 10 % (saved); back is handled in main.c (stop, menu) */
 static void xmas_step(int dir)
 {
     if (dir == 0) {

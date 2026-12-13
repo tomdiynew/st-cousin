@@ -308,6 +308,8 @@ static int    s_nkeys, s_key_i;
 void           net_start(int mode) {}  // no network and no sound in the simulator
 void           song_start(void) {}
 void           song_replay(void) {}
+void           song_stop(void) {}
+void           song_play(void) {}
 bool           wifi_ap_active(void) { return getenv("SIM_SETUP") != NULL; }
 void           wifi_setup_now(void) {}
 void           button_init(void) {}

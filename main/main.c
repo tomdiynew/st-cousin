@@ -33,6 +33,7 @@
 #include "alarm.h"
 #include "logbuf.h"
 #include "menu.h"
+#include "song.h"
 #include "settings.h"
 #include "todo.h"
 #include "setup_screen.h"
@@ -161,14 +162,37 @@ static void four_keys_seen(void)
     }
 }
 
+/* Christmas music stops while the menu is open and starts from the top when the mode comes back */
+static void menu_show(void)
+{
+    s_menu = s_mode;
+    menu_open(s_menu);
+    if (s_mode == MODE_XMAS && s_started) {
+        song_stop();
+    }
+    ESP_LOGI(TAG, "menu");
+}
+
+static void menu_close(void)
+{
+    s_menu = -1;
+    if (s_mode == MODE_XMAS && s_started) {
+        song_play();
+    }
+}
+
 static void open_picked(void)
 {
     if (s_menu == s_mode) {
-        s_menu = -1;  // the running mode: close the menu (and start it, if it only sat behind the power-on menu)
-        if (!s_started && g_modes[s_mode].start) {
-            g_modes[s_mode].start();
+        if (!s_started) {  // it only sat behind the power-on menu: start it
+            s_menu = -1;
+            if (g_modes[s_mode].start) {
+                g_modes[s_mode].start();
+            }
+            s_started = true;
+        } else {
+            menu_close();
         }
-        s_started = true;
     } else {
         buddy_restart_into(s_menu);
     }
@@ -184,10 +208,8 @@ static void handle_key(button_event_t ev)
     const bool four = g_set.keys;
     const int  dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
     if (s_menu < 0) {
-        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) {
-            s_menu = s_mode;  // open the menu on the running mode
-            menu_open(s_menu);
-            ESP_LOGI(TAG, "menu");
+        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || (ev == BUTTON_BACK && s_mode == MODE_XMAS)) {
+            menu_show();  // Christmas: back = stop the music and leave
         } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
         } else if ((ev == BUTTON_LEFT || ev == BUTTON_RIGHT || ev == BUTTON_BACK) && g_modes[s_mode].on_step) {
@@ -200,7 +222,7 @@ static void handle_key(button_event_t ev)
         s_menu = menu_sel();
     } else if (ev == BUTTON_BACK) {
         if (s_started) {
-            s_menu = -1;  // close the menu, the running mode carries on
+            menu_close();  // the running mode carries on
         }
     } else if ((ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) && !four) {
         menu_step(ev == BUTTON_DOUBLE ? 2 : 1);

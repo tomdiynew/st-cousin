@@ -4,3 +4,7 @@ void song_start(void);
 
 /* Play the song once more (when repeating is off) */
 void song_replay(void);
+
+/* Stop (silence, amplifier off) / start again from the beginning */
+void song_stop(void);
+void song_play(void);

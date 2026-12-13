@@ -23,7 +23,8 @@
 static const char* TAG = "song";
 
 /* Volume, repeat and the gap come from g_set (web page), read live */
-static volatile bool s_replay;  // play once more (loop off): long press or the web page
+static volatile bool s_replay;   // play once more (loop off): long press or the web page
+static volatile bool s_stopped;  // stopped by the menu / back key until song_play()
 
 static int16_t        s_pcm[MAX_NSAMP * MAX_NCHAN * MAX_NGRAN];
 static const uint8_t* s_mp3;
@@ -37,7 +38,7 @@ static void song_task(void* arg)
     while (1) {
         unsigned char* p    = (unsigned char*)s_mp3;
         int            left = s_len;
-        while (left > 0) {
+        while (left > 0 && !s_stopped) {
             const int off = MP3FindSyncWord(p, left);
             if (off < 0) {
                 break;
@@ -80,6 +81,17 @@ static void song_task(void* arg)
             }
             audio_out_write(s_pcm, n);
         }
+        if (s_stopped) {
+            memset(s_pcm, 0, sizeof s_pcm);
+            audio_out_write(s_pcm, MAX_NSAMP);  // a little silence first: no click
+            audio_out_amp(false);
+            ESP_LOGI(TAG, "stopped");
+            while (s_stopped) {
+                vTaskDelay(pdMS_TO_TICKS(50));
+            }
+            audio_out_amp(true);
+            continue;  // from the beginning
+        }
         if (rate == 0) {
             ESP_LOGE(TAG, "no playable MP3 frames in the song partition (tools/push.sh song file.mp3)");
             vTaskDelete(NULL);
@@ -109,6 +121,14 @@ void song_replay(void)
 {
     s_replay = true;
     ESP_LOGI(TAG, "play again");
+}
+
+void song_stop(void) { s_stopped = true; }
+
+void song_play(void)
+{
+    s_stopped = false;
+    s_replay  = true;
 }
 
 void song_start(void)
