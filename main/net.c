@@ -30,6 +30,7 @@
 #include "manual.h"
 #include "todo.h"
 #include "settings.h"
+#include "lights.h"
 #include "wifi.h"
 #include "song.h"
 
@@ -339,6 +340,12 @@ static esp_err_t action_post(httpd_req_t* req)
     }
     if (!strcmp(what, "replay") && s_mode == MODE_XMAS) {
         song_replay();
+        return httpd_resp_sendstr(req, "{\"ok\":true}");
+    }
+    if (!strcmp(what, "ledtest")) {  // POST /api/action?do=ledtest[&s=30]: LED strip wiring test
+        char sec[8] = "30";
+        httpd_query_key_value(q, "s", sec, sizeof sec);
+        lights_test(atoi(sec) * 1000);
         return httpd_resp_sendstr(req, "{\"ok\":true}");
     }
     if (!strcmp(what, "setup")) {

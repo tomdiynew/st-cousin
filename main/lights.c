@@ -25,6 +25,9 @@ static struct {
     int     rms;
 } s_ring[RING];
 static int s_head, s_tail;  // written by the song task, read by the lights task
+static volatile int64_t s_test_until;
+
+void lights_test(int ms) { s_test_until = esp_timer_get_time() + (int64_t)ms * 1000; }
 
 void lights_feed(int rms, int64_t play_at_us)
 {
@@ -98,6 +101,21 @@ static void lights_task(void* arg)
         flash *= 0.85f;                                               // ~120 ms
         offset += 0.02f + level * 0.15f;                              // colours drift faster when loud
 
+        if (now < s_test_until) {  // wiring test: whole strip in one colour, full set brightness (current cap applies)
+            static const rgb_t T[] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 1}};
+            const rgb_t        c   = T[(now / 1000000) % 4];
+            float              kk  = g_set.led_bri < 20 ? 0.2f : g_set.led_bri / 100.0f;
+            const float        ma  = n * (c.r + c.g + c.b) * kk * 20;
+            if (ma > BOARD_LED_STRIP_MA) {
+                kk *= BOARD_LED_STRIP_MA / ma;
+            }
+            for (int i = 0; i < n; i++) {
+                led_strip_set_pixel(s_strip, i, (uint32_t)(c.r * kk * 255), (uint32_t)(c.g * kk * 255), (uint32_t)(c.b * kk * 255));
+            }
+            led_strip_refresh(s_strip);
+            was_on = true;
+            continue;
+        }
         if (!g_set.led_on || (!playing && level < 0.01f && flash < 0.01f)) {
             if (was_on) {
                 led_strip_clear(s_strip);
@@ -164,6 +182,7 @@ void lights_init(void)
         return;
     }
     led_strip_clear(s_strip);
+    lights_test(30000);  // power on: 30 s colour test, so the wiring can be checked
     xTaskCreatePinnedToCore(lights_task, "lights", 3072, NULL, 4, NULL, 1);
     ESP_LOGI(TAG, "WS2812B on GPIO%d, %d pixels, brightness %d%%, %s", BOARD_LED_STRIP, g_set.led_n, g_set.led_bri,
              g_set.led_on ? "on" : "off");
