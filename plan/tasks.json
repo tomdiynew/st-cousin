@@ -1,346 +1,45 @@
 [
- {
-  "id": "p0-backup",
-  "phase": "0 准备",
-  "title": "整片备份原固件（esp32-server v1.1）",
-  "status": "done",
-  "note": "/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p0-repo",
-  "phase": "0 准备",
-  "title": "新建私有 repo + README（引脚、分区、模式设计）",
-  "status": "done",
-  "note": "tomdiynew/st-cousin",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p0-plan",
-  "phase": "0 准备",
-  "title": "计划页（本页）",
-  "status": "done",
-  "note": "plan/tasks.json → plan/build_plan.py → plan/plan.html",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-project",
-  "phase": "1 骨架",
-  "title": "ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）",
-  "status": "done",
-  "note": "分区表 2026-12-09 改为两个 OTA 槽（各 1.56 MB）+ song 576 KB + roms 256 KB",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p1-lcd",
-  "phase": "1 骨架",
-  "title": "移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）",
-  "status": "done",
-  "note": "从 eyes 移植；VSPI 40 MHz",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-button",
-  "phase": "1 骨架",
-  "title": "单按键：短按切模式、长按、NVS 记住模式、重启切换",
-  "status": "done",
-  "note": "2026-12-09 起：上电直接进圣诞；短按 = 主菜单（短按下一项、长按进入），选中的模式只管下一次启动",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p1-pages",
-  "phase": "1 骨架",
-  "title": "四个模式的占位页 + 主菜单",
-  "status": "done",
-  "note": "游戏机模式已删除（2026-12-09）；界面全英文",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p1-flash",
-  "phase": "1 骨架",
-  "title": "烧录 + 实机验证（屏幕亮、按键能切）",
-  "status": "doing",
-  "note": "已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p1-ota",
-  "phase": "1 骨架",
-  "title": "Wi-Fi 更新：不插 USB 刷固件、换歌（tools/push.sh）",
-  "status": "done",
-  "note": "两个程序槽 + 3 分钟内连不上 Wi-Fi 自动回退；v0.2.0 USB 刷一次后，v0.2.1 / v0.3.0 都通过 Wi-Fi 刷入",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p1-web",
-  "phase": "1 骨架",
-  "title": "手机设置网页 st-cousin.local（分页：圣诞、Claude、日历、Wi-Fi、系统）",
-  "status": "done",
-  "note": "v0.6.0–v0.8.0：音量/循环/开机进入/切换模式",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p1-wifi",
-  "phase": "1 骨架",
-  "title": "Wi-Fi 配网：记住 5 个网络，连不上开热点 st-cousin + 二维码 + 自动弹出设置页",
-  "status": "doing",
-  "note": "v0.8.0 已刷：扫描、加网络（失败自动回原网络，实测 12 s）已测；手机连热点弹页待用户实测；屏幕二维码待接屏",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p7-sim",
-  "phase": "1 骨架",
-  "title": "Mac 模拟器：跑真实固件代码，录运行效果",
-  "status": "done",
-  "note": "tools/sim（ESP-IDF 替身）；art/sim-demo.gif：上电圣诞 → 菜单 → 日历 → 回圣诞",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p2-dance",
-  "phase": "2 圣诞",
-  "title": "移植跳舞动画（吉他、Claude 小人、6 种语言问候）",
-  "status": "done",
-  "note": "从 esp32-c3-eyes 移植（吉他、Claude 小人、5 种语言问候，界面全英文），约 21 fps",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p2-mp3",
-  "phase": "2 圣诞",
-  "title": "MP3 播放（Helix），歌曲放在独立分区",
-  "status": "done",
-  "note": "Helix 解码 song 分区的 MP3（16 kHz 单声道），循环播放",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p2-audio",
-  "phase": "2 圣诞",
-  "title": "音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项",
-  "status": "doing",
-  "note": "DAC GPIO25 → HAA8002D 已写好（v0.3.0）；功放还没接，没实际听过；I2S（MAX98357A）待做",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p2-dual",
-  "phase": "2 圣诞",
-  "title": "双核分工：核 0 画动画，核 1 解码 + 输出",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "p3-ble",
-  "phase": "3 Claude",
-  "title": "BLE 服务（可写特征值，多台电脑同时连）",
-  "status": "done",
-  "note": "改为 Wi-Fi：钩子直接 POST 到板子 /api/claude（不用 BLE、不用配对；电脑须和板子同一网络）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p3-face",
-  "phase": "3 Claude",
-  "title": "状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏",
-  "status": "done",
-  "note": "robot-eyes 表情：Working 四处看 / Needs you! 橙框闪 + \"!\" / Done 开心 / 10 分钟没事睡觉；最多 4 个会话，长按换下一个；提示音",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p3-daemon",
-  "phase": "3 Claude",
-  "title": "Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）",
-  "status": "done",
-  "note": "不需要了：钩子脚本 fork 后台发送，记住板子 IP（~/.config/st-cousin/host）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p3-hooks",
-  "phase": "3 Claude",
-  "title": "Claude Code 钩子 + install.sh（任何一台 Mac 一键装）",
-  "status": "done",
-  "note": "tools/claude/install.sh（幂等，--remove 卸载），mini1 已装",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p3-test",
-  "phase": "3 Claude",
-  "title": "实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变",
-  "status": "done",
-  "note": "mini1 本会话实测：st-cousin · working · Bash 实时出现在板子上",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p5-wifi",
-  "phase": "5 日历",
-  "title": "Wi-Fi + 网络对时（Europe/Lisbon）",
-  "status": "done",
-  "note": "SNTP；时区从 Open-Meteo 的 utc_offset 自动来（换城市即变，已测米兰 +3600）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p5-weather",
-  "phase": "5 日历",
-  "title": "里斯本天气（Open-Meteo）+ 三天预报 + 天气图标",
-  "status": "done",
-  "note": "Open-Meteo 每 30 分钟，5 天预报；城市在设置页搜索",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p5-lunar",
-  "phase": "5 日历",
-  "title": "农历计算",
-  "status": "done",
-  "note": "农历表 1950–2098 只用于中国节日；屏幕不显示农历（用户 2026-12-09）。节日默认意大利，可选 7 国",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p5-ui",
-  "phase": "5 日历",
-  "title": "今日页 + 月历页（长按切换）",
-  "status": "done",
-  "note": "v0.9.1：Today / Month / Weather 三画面，长按切换；模拟器预览 art/calendar-*.png；等屏幕接线实看",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-alarm",
-  "phase": "7 闹钟 + 待办",
-  "title": "闹钟：6 个，按星期或一次性，标签，贪睡 5 分钟，任何模式都响",
-  "status": "done",
-  "note": "v0.10.0；实测 19:42:01 准时响（也证明网络对时正常）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-todo",
-  "phase": "7 闹钟 + 待办",
-  "title": "待办清单：20 条，网页增删勾选排序，模式 4 + 日历第 4 画面",
-  "status": "done",
-  "note": "v0.10.0",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-log",
-  "phase": "7 闹钟 + 待办",
-  "title": "/api/log：崩溃后也能看上次的日志和重启原因（板子没插 USB）",
-  "status": "done",
-  "note": "v0.10.1；v0.10.0 测试时出现过一次原因不明的重启，之后没复现",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-manual",
-  "phase": "7 闹钟 + 待办",
-  "title": "详细说明书（英/中/乌克兰语），每个功能带截图，放在 roms 分区 /m/*",
-  "status": "done",
-  "note": "v0.11.1；tools/manual_shots.sh + tools/push.sh manual；同时按用户要求删掉了中国农历和节日（v0.11.0）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-rename",
-  "phase": "7 闹钟 + 待办",
-  "title": "项目改名 st-cousin（仓库、文件夹、固件名）；闹钟铃声改为诺基亚经典铃声",
-  "status": "done",
-  "note": "v0.11.2 改名，v0.12.0 Nokia tune（板子上试响正常）",
-  "updated": "2026-12-09"
- },
- {
-  "id": "p8-keys",
-  "phase": "7 闹钟 + 待办",
-  "title": "横向滑动菜单 + 前面板 4 键（◀ ▶ OK 返回）",
-  "status": "done",
-  "note": "v0.13 菜单，v0.14 四键；2026-12-12 改引脚：◀32 ▶25 OK21 返回19（不用启动配置脚），麦克风取消",
-  "updated": "2026-12-12"
- },
- {
-  "id": "p6-amp",
-  "phase": "6 收尾",
-  "title": "MAX98357A 到货后切到 I2S 输出",
-  "status": "todo",
-  "note": "硬件待买",
-  "updated": ""
- },
- {
-  "id": "p6-power",
-  "phase": "6 收尾",
-  "title": "电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）",
-  "status": "todo",
-  "note": "开关明天到；电源座和 5V 3A 充电器待买",
-  "updated": ""
- },
- {
-  "id": "p6-btn",
-  "phase": "6 收尾",
-  "title": "外接按键 GPIO21（和 BOOT 同作用）",
-  "status": "doing",
-  "note": "固件已支持（GPIO21，v0.1.0 已刷）；按键明天到",
-  "updated": "2026-12-04"
- },
- {
-  "id": "p6-led",
-  "phase": "6 收尾",
-  "title": "WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶",
-  "status": "todo",
-  "note": "圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色",
-  "updated": ""
- },
- {
-  "id": "p6-docs",
-  "phase": "6 收尾",
-  "title": "更新登记表、README，备份最终固件",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "e-measure",
-  "phase": "8 外壳",
-  "title": "用卡尺量实物：屏模块、开发板、功放、喇叭安装孔、船型开关、按键",
-  "status": "todo",
-  "note": "草图尺寸是估的",
-  "updated": ""
- },
- {
-  "id": "e-cad",
-  "phase": "8 外壳",
-  "title": "参数化 3D 模型（OpenSCAD，enclosure/），出渲染图给你确认",
-  "status": "todo",
-  "note": "底座 200×85×56，屏幕座居中后仰 10°，右边笔筒下沉",
-  "updated": ""
- },
- {
-  "id": "e-mascot",
-  "phase": "8 外壳",
-  "title": "Claude 玩偶建模：橙色摆件（不带按键）",
-  "status": "todo",
-  "note": "仅自用",
-  "updated": ""
- },
- {
-  "id": "e-test",
-  "phase": "8 外壳",
-  "title": "先打测试件：控制面板（4 开关 + 4 键）和喇叭格栅，试装",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "e-print",
-  "phase": "8 外壳",
-  "title": "打印全部 7 个件并组装",
-  "status": "todo",
-  "note": "",
-  "updated": ""
- },
- {
-  "id": "e-wire",
-  "phase": "8 外壳",
-  "title": "接线：USB-C → 总开关 → 5V 母线；屏 / 灯带 / 喇叭开关；4 个按键；灯带 47 颗",
-  "status": "todo",
-  "note": "按键 GPIO32/25/21/19，36/39 检测屏和灯带是否通电",
-  "updated": ""
- },
- {
-  "id": "e-fw",
-  "phase": "8 外壳",
-  "title": "固件：开关检测（屏和灯带断电时停发数据、重新初始化），灯带效果",
-  "status": "todo",
-  "note": "前面板 4 键（◀ OK ▶ 返回）v0.14 已做",
-  "updated": ""
- }
+{"id": "p0-backup", "phase": "0 准备", "title": "整片备份原固件（esp32-server v1.1）", "status": "done", "note": "/Volumes/SSD1G/download/esp32-backup/esp32-server-v1.1-full-flash-20261204-0104.bin，sha256 21a84fff…", "updated": "2026-12-04"},
+{"id": "p0-repo", "phase": "0 准备", "title": "新建私有 repo + README（引脚、分区、模式设计）", "status": "done", "note": "tomdiynew/st-cousin", "updated": "2026-12-04"},
+{"id": "p0-plan", "phase": "0 准备", "title": "计划页（本页）", "status": "done", "note": "plan/tasks.json → plan/build_plan.py → plan/plan.html", "updated": "2026-12-04"},
+{"id": "p1-project", "phase": "1 骨架", "title": "ESP-IDF 工程 + 分区表（程序 2.75 MB + 歌曲分区 576 KB）", "status": "done", "note": "分区表 2026-12-09 改为两个 OTA 槽（各 1.56 MB）+ song 576 KB + roms 256 KB", "updated": "2026-12-09"},
+{"id": "p1-lcd", "phase": "1 骨架", "title": "移植屏幕驱动（GC9306，GPIO18/23/5/16/17，背光 GPIO4）", "status": "done", "note": "从 eyes 移植；VSPI 40 MHz", "updated": "2026-12-04"},
+{"id": "p1-button", "phase": "1 骨架", "title": "单按键：短按切模式、长按、NVS 记住模式、重启切换", "status": "done", "note": "2026-12-09 起：上电直接进圣诞；短按 = 主菜单（短按下一项、长按进入），选中的模式只管下一次启动", "updated": "2026-12-09"},
+{"id": "p1-pages", "phase": "1 骨架", "title": "四个模式的占位页 + 主菜单", "status": "done", "note": "游戏机模式已删除（2026-12-09）；界面全英文", "updated": "2026-12-09"},
+{"id": "p1-flash", "phase": "1 骨架", "title": "烧录 + 实机验证（屏幕亮、按键能切）", "status": "doing", "note": "已烧录 v0.1.0，固件运行正常；屏幕读 ID 全 0：等屏幕接线", "updated": "2026-12-04"},
+{"id": "p1-ota", "phase": "1 骨架", "title": "Wi-Fi 更新：不插 USB 刷固件、换歌（tools/push.sh）", "status": "done", "note": "两个程序槽 + 3 分钟内连不上 Wi-Fi 自动回退；v0.2.0 USB 刷一次后，v0.2.1 / v0.3.0 都通过 Wi-Fi 刷入", "updated": "2026-12-09"},
+{"id": "p1-web", "phase": "1 骨架", "title": "手机设置网页 st-cousin.local（分页：圣诞、Claude、日历、Wi-Fi、系统）", "status": "done", "note": "v0.6.0–v0.8.0：音量/循环/开机进入/切换模式", "updated": "2026-12-09"},
+{"id": "p1-wifi", "phase": "1 骨架", "title": "Wi-Fi 配网：记住 5 个网络，连不上开热点 st-cousin + 二维码 + 自动弹出设置页", "status": "doing", "note": "v0.8.0 已刷：扫描、加网络（失败自动回原网络，实测 12 s）已测；手机连热点弹页待用户实测；屏幕二维码待接屏", "updated": "2026-12-09"},
+{"id": "p7-sim", "phase": "1 骨架", "title": "Mac 模拟器：跑真实固件代码，录运行效果", "status": "done", "note": "tools/sim（ESP-IDF 替身）；art/sim-demo.gif：上电圣诞 → 菜单 → 日历 → 回圣诞", "updated": "2026-12-09"},
+{"id": "p2-dance", "phase": "2 圣诞", "title": "移植跳舞动画（吉他、Claude 小人、6 种语言问候）", "status": "done", "note": "从 esp32-c3-eyes 移植（吉他、Claude 小人、5 种语言问候，界面全英文），约 21 fps", "updated": "2026-12-09"},
+{"id": "p2-mp3", "phase": "2 圣诞", "title": "MP3 播放（Helix），歌曲放在独立分区", "status": "done", "note": "Helix 解码 song 分区的 MP3（16 kHz 单声道），循环播放", "updated": "2026-12-09"},
+{"id": "p2-audio", "phase": "2 圣诞", "title": "音频输出：DAC GPIO25（HAA8002D）/ I2S（MAX98357A）编译选项", "status": "doing", "note": "DAC GPIO25 → HAA8002D 已写好（v0.3.0）；功放还没接，没实际听过；I2S（MAX98357A）待做", "updated": "2026-12-09"},
+{"id": "p2-dual", "phase": "2 圣诞", "title": "双核分工：核 0 画动画，核 1 解码 + 输出", "status": "todo", "note": "", "updated": ""},
+{"id": "p3-ble", "phase": "3 Claude", "title": "BLE 服务（可写特征值，多台电脑同时连）", "status": "done", "note": "改为 Wi-Fi：钩子直接 POST 到板子 /api/claude（不用 BLE、不用配对；电脑须和板子同一网络）", "updated": "2026-12-09"},
+{"id": "p3-face", "phase": "3 Claude", "title": "状态 → 表情 + 小字；等你确认时闪烁；10 分钟无消息困倦关屏", "status": "done", "note": "robot-eyes 表情：Working 四处看 / Needs you! 橙框闪 + \"!\" / Done 开心 / 10 分钟没事睡觉；最多 4 个会话，长按换下一个；提示音", "updated": "2026-12-09"},
+{"id": "p3-daemon", "phase": "3 Claude", "title": "Mac 守护进程 claude-face（bleak，127.0.0.1:47800，自动重连，时间同步）", "status": "done", "note": "不需要了：钩子脚本 fork 后台发送，记住板子 IP（~/.config/st-cousin/host）", "updated": "2026-12-09"},
+{"id": "p3-hooks", "phase": "3 Claude", "title": "Claude Code 钩子 + install.sh（任何一台 Mac 一键装）", "status": "done", "note": "tools/claude/install.sh（幂等，--remove 卸载），mini1 已装", "updated": "2026-12-09"},
+{"id": "p3-test", "phase": "3 Claude", "title": "实测：mini1 / MacBook Pro 上跑 Claude，表情跟着变", "status": "done", "note": "mini1 本会话实测：st-cousin · working · Bash 实时出现在板子上", "updated": "2026-12-09"},
+{"id": "p5-wifi", "phase": "5 日历", "title": "Wi-Fi + 网络对时（Europe/Lisbon）", "status": "done", "note": "SNTP；时区从 Open-Meteo 的 utc_offset 自动来（换城市即变，已测米兰 +3600）", "updated": "2026-12-09"},
+{"id": "p5-weather", "phase": "5 日历", "title": "里斯本天气（Open-Meteo）+ 三天预报 + 天气图标", "status": "done", "note": "Open-Meteo 每 30 分钟，5 天预报；城市在设置页搜索", "updated": "2026-12-09"},
+{"id": "p5-lunar", "phase": "5 日历", "title": "农历计算", "status": "done", "note": "农历表 1950–2098 只用于中国节日；屏幕不显示农历（用户 2026-12-09）。节日默认意大利，可选 7 国", "updated": "2026-12-09"},
+{"id": "p5-ui", "phase": "5 日历", "title": "今日页 + 月历页（长按切换）", "status": "done", "note": "v0.9.1：Today / Month / Weather 三画面，长按切换；模拟器预览 art/calendar-*.png；等屏幕接线实看", "updated": "2026-12-09"},
+{"id": "p8-alarm", "phase": "7 闹钟 + 待办", "title": "闹钟：6 个，按星期或一次性，标签，贪睡 5 分钟，任何模式都响", "status": "done", "note": "v0.10.0；实测 19:42:01 准时响（也证明网络对时正常）", "updated": "2026-12-09"},
+{"id": "p8-todo", "phase": "7 闹钟 + 待办", "title": "待办清单：20 条，网页增删勾选排序，模式 4 + 日历第 4 画面", "status": "done", "note": "v0.10.0", "updated": "2026-12-09"},
+{"id": "p8-log", "phase": "7 闹钟 + 待办", "title": "/api/log：崩溃后也能看上次的日志和重启原因（板子没插 USB）", "status": "done", "note": "v0.10.1；v0.10.0 测试时出现过一次原因不明的重启，之后没复现", "updated": "2026-12-09"},
+{"id": "p8-manual", "phase": "7 闹钟 + 待办", "title": "详细说明书（英/中/乌克兰语），每个功能带截图，放在 roms 分区 /m/*", "status": "done", "note": "v0.11.1；tools/manual_shots.sh + tools/push.sh manual；同时按用户要求删掉了中国农历和节日（v0.11.0）", "updated": "2026-12-09"},
+{"id": "p8-rename", "phase": "7 闹钟 + 待办", "title": "项目改名 st-cousin（仓库、文件夹、固件名）；闹钟铃声改为诺基亚经典铃声", "status": "done", "note": "v0.11.2 改名，v0.12.0 Nokia tune（板子上试响正常）", "updated": "2026-12-09"},
+{"id": "p8-keys", "phase": "7 闹钟 + 待办", "title": "横向滑动菜单 + 前面板 4 键（◀ ▶ OK 返回）", "status": "done", "note": "v0.14.0 已装到板子（2026-12-13），4 键 ◀32 ▶25 OK21 返回19 实测都有反应", "updated": "2026-12-13"},
+{"id": "p6-amp", "phase": "6 收尾", "title": "MAX98357A 到货后切到 I2S 输出", "status": "todo", "note": "硬件待买", "updated": ""},
+{"id": "p6-power", "phase": "6 收尾", "title": "电源：USB-C 座 → 船型开关 → 5V 母线（ESP32、功放、灯带）", "status": "todo", "note": "开关明天到；电源座和 5V 3A 充电器待买", "updated": ""},
+{"id": "p6-btn", "phase": "6 收尾", "title": "外接按键 GPIO21（和 BOOT 同作用）", "status": "doing", "note": "固件已支持（GPIO21，v0.1.0 已刷）；按键明天到", "updated": "2026-12-04"},
+{"id": "p6-led", "phase": "6 收尾", "title": "WS2812B 灯带 GPIO22：每个模式的灯效 + 电流封顶", "status": "todo", "note": "圣诞跟音乐跳、Claude 状态色、音箱音量条、日历天气色", "updated": ""},
+{"id": "p6-docs", "phase": "6 收尾", "title": "更新登记表、README，备份最终固件", "status": "todo", "note": "", "updated": ""},
+{"id": "e-measure", "phase": "8 外壳", "title": "用卡尺量实物：屏模块、开发板、功放、喇叭安装孔、船型开关、按键", "status": "todo", "note": "草图尺寸是估的", "updated": ""},
+{"id": "e-cad", "phase": "8 外壳", "title": "参数化 3D 模型（OpenSCAD，enclosure/），出渲染图给你确认", "status": "todo", "note": "底座 200×85×56，屏幕座居中后仰 10°，右边笔筒下沉", "updated": ""},
+{"id": "e-mascot", "phase": "8 外壳", "title": "Claude 玩偶建模：橙色摆件（不带按键）", "status": "todo", "note": "仅自用", "updated": ""},
+{"id": "e-test", "phase": "8 外壳", "title": "先打测试件：控制面板（4 开关 + 4 键）和喇叭格栅，试装", "status": "todo", "note": "", "updated": ""},
+{"id": "e-print", "phase": "8 外壳", "title": "打印全部 7 个件并组装", "status": "todo", "note": "", "updated": ""},
+{"id": "e-wire", "phase": "8 外壳", "title": "接线：USB-C → 总开关 → 5V 母线；屏 / 灯带 / 喇叭开关；4 个按键；灯带 47 颗", "status": "todo", "note": "按键 GPIO32/25/21/19，36/39 检测屏和灯带是否通电", "updated": ""},
+{"id": "e-fw", "phase": "8 外壳", "title": "固件：开关检测（屏和灯带断电时停发数据、重新初始化），灯带效果", "status": "todo", "note": "前面板 4 键（◀ OK ▶ 返回）v0.14 已做", "updated": ""}
 ]
