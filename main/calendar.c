@@ -38,7 +38,7 @@ static int64_t s_view_at;  // when the view last changed (auto rotation)
 /* Everything a frame shows, worked out once a second (at the first strip) */
 static struct {
     bool          synced;
-    int           y, m, d, wd, hh, mi;
+    int           y, m, d, wd, hh, mi, se;
     const char*   next_hol;
     int           next_days;
     int           week;
@@ -75,6 +75,7 @@ static void recompute(void)
     const long sec   = local - day * 86400;
     S.hh             = (int)(sec / 3600);
     S.mi             = (int)(sec / 60 % 60);
+    S.se             = (int)(sec % 60);
     int y, m, d;
     cal_from_day_number(day, &y, &m, &d);
     {  // all of it once a second: cheap enough, and settings changes show at once
@@ -304,8 +305,11 @@ static void view_today(uint16_t* s, int y0, int y1)
     }
     snprintf(buf, sizeof buf, g_set.cal_24h ? "%02d:%02d" : "%d:%02d", hh, S.mi);
     const int cw = txt(&ui_font_clock, buf, 12, 38, 0, C_TXT, C_BG, s, y0, y1);
+    /* seconds: smaller, on the clock's baseline; AM/PM above them */
+    snprintf(buf, sizeof buf, ":%02d", S.se);
+    txt(&ui_font_lb, buf, 12 + cw + 4, 38 + cap_h(&ui_font_clock) - cap_h(&ui_font_lb), 0, C_DIM, C_BG, s, y0, y1);
     if (!g_set.cal_24h) {
-        txt(&ui_font_m, S.hh < 12 ? "AM" : "PM", 12 + cw + 6, 38, 0, C_DIM, C_BG, s, y0, y1);
+        txt(&ui_font_s, S.hh < 12 ? "AM" : "PM", 12 + cw + 8, 38, 0, C_DIM, C_BG, s, y0, y1);
     }
     snprintf(buf, sizeof buf, "%d %s %d", S.d, MONTHS[S.m - 1], S.y);
     txt(&ui_font_m, buf, 14, 94, 0, C_TXT, C_BG, s, y0, y1);
