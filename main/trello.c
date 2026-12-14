@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "beeper.h"
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_http_server.h"
@@ -17,6 +18,7 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "wifi.h"
+#include "settings.h"
 #include "cal_data.h"
 #include "cal_net.h"
 
@@ -39,7 +41,10 @@ static const uint8_t     KIND_ORDER[] = {TR_KIND_DELIVERED, TR_KIND_RELEASE, TR_
 static trello_snap_t     s_snap;
 static portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
 static TaskHandle_t      s_task;
-static char              s_perm[24], s_exp[16], s_user[40];  // what the token may do (asked Trello once per token)
+static volatile bool     s_force;  // refresh pressed: the board too, now
+static char              s_perm[24], s_exp[16], s_user[40];
+static char              s_watch[TRELLO_WATCH][12];  // watched cards' short links (NVS "watch", comma-separated)
+static int               s_nwatch;  // what the token may do (asked Trello once per token)
 static char              s_ids[TRELLO_MAX_LISTS][25];  // list ids, same order as s_snap.lists (fetch task only)
 
 static void copy(char* d, size_t n, const char* s)  // like strlcpy
@@ -73,6 +78,13 @@ static void load(void)
         n               = WORDS_N;
         nvs_get_str(h, nk, s_cfg.w[k], &n);
     }
+    char wl[TRELLO_WATCH * 12 + 4] = "";
+    n                              = sizeof wl;
+    if (nvs_get_str(h, "watch", wl, &n) == ESP_OK) {
+        for (char* t = strtok(wl, ","); t && s_nwatch < TRELLO_WATCH; t = strtok(NULL, ",")) {
+            snprintf(s_watch[s_nwatch++], 12, "%.11s", t);
+        }
+    }
     nvs_close(h);
 }
 
@@ -87,6 +99,11 @@ static void save(void)
         const char nk[] = {'w', (char)('0' + k), 0};
         nvs_set_str(h, nk, s_cfg.w[k]);
     }
+    char wl[TRELLO_WATCH * 12 + 4] = "";
+    for (int i = 0; i < s_nwatch; i++) {
+        strcat(wl, i ? "," : ""), strcat(wl, s_watch[i]);
+    }
+    nvs_set_str(h, "watch", wl);
     nvs_commit(h);
     nvs_close(h);
 }
@@ -228,9 +245,12 @@ static const char* json_str(const char* p, char* out, int n)
 typedef void (*chunk_fn)(const char* d, int len);
 static int get(const char* path, char* buf, int n, chunk_fn chunk)
 {
-    static char url[300];
-    snprintf(url, sizeof url, "https://api.trello.com/1/%s%skey=%s&token=%s", path, strchr(path, '?') ? "&" : "?",
-             s_cfg.key, s_cfg.tok);
+    static char url[600];
+    if (snprintf(url, sizeof url, "https://api.trello.com/1/%s%skey=%s&token=%s", path, strchr(path, '?') ? "&" : "?",
+                 s_cfg.key, s_cfg.tok) >= (int)sizeof url) {
+        ESP_LOGE(TAG, "URL too long: %.60s", path);  // a cut token reads as "invalid app token"
+        return -1;
+    }
     esp_http_client_config_t cfg = {.url = url, .timeout_ms = 15000, .crt_bundle_attach = esp_crt_bundle_attach,
                                     .buffer_size = 2048, .buffer_size_tx = 1024};
     esp_http_client_handle_t c = esp_http_client_init(&cfg);
@@ -486,6 +506,10 @@ static void fetch_in(char* body)
     t.have       = true;
     t.updated_ms = esp_timer_get_time() / 1000;
     taskENTER_CRITICAL(&s_mux);
+    t.nw        = s_snap.nw;  // the watched cards are fetched on their own (watch_fetch)
+    t.moved_seq = s_snap.moved_seq;
+    t.moved_idx = s_snap.moved_idx;
+    memcpy(t.w, s_snap.w, sizeof t.w);
     s_snap = t;
     taskEXIT_CRITICAL(&s_mux);
     if (!s_perm[0]) {  /* the token itself: read-only? expires? whose? (GET /1/tokens/<token>, /1/members/me) */
@@ -511,8 +535,175 @@ static void fetch_in(char* body)
     ESP_LOGI(TAG, "%s: %d cards in %d lists, total %d, QA %d, dev %d", t.board, s_cards, t.nlists, t.total, t.qa, t.dev);
 }
 
+/* "2026-12-14T09:41:07.123Z" -> UTC seconds (0 if not a date) */
+static int64_t utc_of(const char* p)
+{
+    const long d = day_of(p);
+    if (d < 0 || p[10] != 'T') {
+        return 0;
+    }
+    return (int64_t)d * 86400 + atoi(p + 11) * 3600 + atoi(p + 14) * 60 + atoi(p + 17);
+}
+
+/* first "key":"value" after p (and before end, if given) as ASCII into out; false if none */
+static bool str_after(const char* p, const char* end, const char* key, char* out, int n)
+{
+    char k[32];
+    snprintf(k, sizeof k, "\"%s\":\"", key);
+    const char* q = p ? strstr(p, k) : NULL;
+    if (!q || (end && q >= end)) {
+        out[0] = 0;
+        return false;
+    }
+    json_str(q + strlen(k), out, n);
+    return true;
+}
+
+/* one watched card: name, list, due, age, the last two moves / comments, in one request */
+static void watch_one(int i, char* body, int n, bool* moved)
+{
+    char path[300];
+    snprintf(path, sizeof path,
+             "cards/%s?fields=name,dateLastActivity,due,dueComplete,closed&list=true&list_fields=name"
+             "&actions=commentCard,updateCard:idList,createCard&actions_limit=2&action_fields=type,date,data"
+             "&action_memberCreator_fields=fullName",
+             s_watch[i]);
+    const int st = get(path, body, n, NULL);
+    typeof(s_snap.w[0]) w = {0};
+    copy(w.id, sizeof w.id, s_watch[i]);
+    w.age_d = -1;
+    if (st != 200) {
+        ESP_LOGW(TAG, "card %s: HTTP %d %.100s", s_watch[i], st, st > 0 ? body : "");
+        copy(w.err, sizeof w.err, st == 404 || st == 400 ? "Card not found" : st == 401 ? "No access to this card" : st < 0 ? "No connection" : "Trello error");
+    } else {
+        const char* acts = strstr(body, "\"actions\":[");
+        const char* lst  = strstr(body, "\"list\":{");
+        str_after(body, NULL, "name", w.name, sizeof w.name);
+        if (lst) {
+            str_after(lst, NULL, "name", w.list, sizeof w.list);
+        }
+        w.kind = TR_KIND_OTHER;
+        for (size_t o = 0; o < sizeof KIND_ORDER; o++) {
+            if (matches(w.list, s_cfg.w[KIND_ORDER[o]])) {
+                w.kind = KIND_ORDER[o];
+                break;
+            }
+        }
+        char d[32];
+        if (str_after(body, acts, "due", d, sizeof d)) {
+            copy(w.due, sizeof w.due, d);
+        }
+        w.due_done = strstr(body, "\"dueComplete\":true") != NULL;
+        w.closed   = strstr(body, "\"closed\":true") != NULL && (!acts || strstr(body, "\"closed\":true") < acts);
+        if (str_after(body, acts, "dateLastActivity", d, sizeof d) && s_today >= 0) {
+            w.age_d = (int16_t)(s_today - day_of(d));
+        }
+        /* actions: the objects of the "actions" array, found by brace depth (field order is not fixed) */
+        const char* obj[3] = {0};
+        const char* obj_end[3] = {0};
+        int         nobj = 0;
+        if (acts) {
+            int  depth = 0;
+            bool str = false;
+            for (const char* q = acts + 10; *q && nobj < 2; q++) {
+                if (str) {
+                    if (*q == '\\' && q[1]) {
+                        q++;
+                    } else if (*q == '"') {
+                        str = false;
+                    }
+                } else if (*q == '"') {
+                    str = true;
+                } else if (*q == '{') {
+                    if (depth++ == 0) {
+                        obj[nobj] = q;
+                    }
+                } else if (*q == '}') {
+                    if (--depth == 0) {
+                        obj_end[nobj++] = q;
+                    }
+                } else if (*q == ']' && depth == 0) {
+                    break;
+                }
+            }
+        }
+        for (int k = 0; k < nobj; k++) {
+            const char* a    = obj[k];
+            const char* next = obj_end[k];
+            char        type[24], who[40], what[80], dt[32];
+            str_after(a, next, "type", type, sizeof type);
+            str_after(a, next, "date", dt, sizeof dt);
+            if (!str_after(a, next, "fullName", who, sizeof who)) {
+                copy(who, sizeof who, "Someone");
+            }
+            char* sp = strchr(who, ' ');
+            if (sp) {
+                sp[2] = 0;  // "Anna B"
+                if (!sp[1]) {
+                    *sp = 0;
+                }
+            }
+            if (!strcmp(type, "commentCard")) {
+                str_after(a, next, "text", what, sizeof what);
+                snprintf(w.act[k], sizeof w.act[k], "%.39s: \"%.50s\"", who, what);
+            } else if (!strcmp(type, "createCard")) {
+                snprintf(w.act[k], sizeof w.act[k], "%s created it", who);
+            } else {
+                const char* la = strstr(a, "\"listAfter\":{");
+                if (la && (!next || la < next)) {
+                    str_after(la, next, "name", what, sizeof what);
+                } else {
+                    copy(what, sizeof what, "another list");
+                }
+                snprintf(w.act[k], sizeof w.act[k], "%.39s moved it to %.40s", who, what);
+            }
+            w.act_t[k] = utc_of(dt);
+        }
+    }
+    taskENTER_CRITICAL(&s_mux);
+    if (i < TRELLO_WATCH) {
+        const bool was = !strcmp(s_snap.w[i].id, w.id) && s_snap.w[i].list[0];
+        if (was && w.list[0] && strcmp(s_snap.w[i].list, w.list)) {
+            s_snap.moved_seq++;
+            s_snap.moved_idx = i;
+            *moved           = true;
+        }
+        if (!w.err[0] || !was) {
+            s_snap.w[i] = w;
+        } else {
+            copy(s_snap.w[i].err, sizeof w.err, w.err);  // keep the last good data, show the error
+        }
+    }
+    taskEXIT_CRITICAL(&s_mux);
+}
+
+static void watch_fetch(void)
+{
+    if (!s_nwatch) {
+        return;
+    }
+    char* body = malloc(BODY_N);
+    if (!body) {
+        return;
+    }
+    time_t utc;
+    s_today    = cal_time_now(&utc) ? (long)(utc / 86400) : -1;
+    bool moved = false;
+    for (int i = 0; i < s_nwatch; i++) {
+        watch_one(i, body, BODY_N, &moved);
+    }
+    free(body);
+    taskENTER_CRITICAL(&s_mux);
+    s_snap.nw = s_nwatch;
+    taskEXIT_CRITICAL(&s_mux);
+    if (moved) {
+        beeper_play(BEEP_DONE, g_set.alarm_vol / 2 + 10);
+    }
+}
+
 static void task(void* arg)
 {
+    int64_t next_board = 0;
     while (1) {
         if (configured()) {
             if (!wifi_ip()) {
@@ -524,9 +715,18 @@ static void task(void* arg)
                 ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(3000));
                 continue;
             }
-            fetch();
+            const int64_t now = esp_timer_get_time() / 1000;
+            if (now >= next_board || s_force) {
+                s_force = false;
+                fetch();
+                next_board = now + (s_snap.state == TR_ERR ? 60000 : EVERY_MS);
+            }
+            watch_fetch();
         }
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(s_snap.state == TR_ERR ? 60000 : EVERY_MS));
+        /* every minute (the watched cards); the board every 5 */
+        if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(60000))) {
+            s_force = true;
+        }
     }
 }
 
@@ -555,7 +755,7 @@ static void esc_json(char* o, int n, const char* s)
 static esp_err_t trello_get(httpd_req_t* req)
 {
     trello_snap_t* tp = malloc(sizeof *tp);
-    char*          m  = malloc(3600);
+    char*          m  = malloc(6000);
     if (!tp || !m) {
         free(tp), free(m);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory");
@@ -563,31 +763,47 @@ static esp_err_t trello_get(httpd_req_t* req)
     trello_snapshot(tp);
     char        b[120];
     esc_json(b, sizeof b, tp->board);
-    int o = snprintf(m, (size_t)3600, "{\"words\":{");
+    int o = snprintf(m, (size_t)6000, "{\"words\":{");
     for (int k = 1; k < TR_KIND_COUNT; k++) {
-        o += snprintf(m + o, (size_t)3600 - o, "%s\"%s\":\"%s\"", k > 1 ? "," : "", KIND_KEY[k], s_cfg.w[k]);  // words are clean()ed
+        o += snprintf(m + o, (size_t)6000 - o, "%s\"%s\":\"%s\"", k > 1 ? "," : "", KIND_KEY[k], s_cfg.w[k]);  // words are clean()ed
     }
-    o += snprintf(m + o, (size_t)3600 - o, "},\"kind_n\":[");
+    o += snprintf(m + o, (size_t)6000 - o, "},\"kind_n\":[");
     for (int k = 0; k < TR_KIND_COUNT; k++) {
-        o += snprintf(m + o, (size_t)3600 - o, "%s%d", k ? "," : "", tp->kind_n[k]);
+        o += snprintf(m + o, (size_t)6000 - o, "%s%d", k ? "," : "", tp->kind_n[k]);
     }
-    o += snprintf(m + o, (size_t)3600 - o, "],\"ship_this\":%d,\"ship_last\":%d,\"qa_oldest_d\":%d,\"qa_stale\":%d,\"queue\":[",
+    o += snprintf(m + o, (size_t)6000 - o, "],\"ship_this\":%d,\"ship_last\":%d,\"qa_oldest_d\":%d,\"qa_stale\":%d,\"queue\":[",
                   tp->ship_this, tp->ship_last, tp->qa_oldest_d, tp->qa_stale);
     for (int i = 0; i < tp->nqa; i++) {
         esc_json(b, sizeof b, tp->qa_cards[i].name);
-        o += snprintf(m + o, (size_t)3600 - o, "%s{\"name\":\"%s\",\"age_d\":%d}", i ? "," : "", b, tp->qa_cards[i].age_d);
+        o += snprintf(m + o, (size_t)6000 - o, "%s{\"name\":\"%s\",\"age_d\":%d}", i ? "," : "", b, tp->qa_cards[i].age_d);
+    }
+    o += snprintf(m + o, (size_t)6000 - o, "],\"watch\":[");
+    time_t utc;
+    const int64_t now_utc = cal_time_now(&utc) ? (int64_t)utc : 0;
+    for (int i = 0; i < s_nwatch; i++) {  // ids always; the rest once fetched in the Trello mode
+        copy(tp->w[i].id, sizeof tp->w[i].id, s_watch[i]);
+        char nm[150], ls[60], a0[200], a1[200];
+        esc_json(nm, sizeof nm, tp->w[i].name), esc_json(ls, sizeof ls, tp->w[i].list);
+        esc_json(a0, sizeof a0, tp->w[i].act[0]), esc_json(a1, sizeof a1, tp->w[i].act[1]);
+        o += snprintf(m + o, (size_t)6000 - o,
+                      "%s{\"id\":\"%s\",\"name\":\"%s\",\"list\":\"%s\",\"kind\":%d,\"age_d\":%d,\"due\":\"%s\",\"done\":%d,"
+                      "\"closed\":%d,\"err\":\"%s\",\"act\":[\"%s\",\"%s\"],\"ago_s\":[%lld,%lld]}",
+                      i ? "," : "", tp->w[i].id, nm, ls, tp->w[i].kind, tp->w[i].age_d, tp->w[i].due, tp->w[i].due_done,
+                      tp->w[i].closed, tp->w[i].err, a0, a1,
+                      tp->w[i].act_t[0] && now_utc ? (long long)(now_utc - tp->w[i].act_t[0]) : -1LL,
+                      tp->w[i].act_t[1] && now_utc ? (long long)(now_utc - tp->w[i].act_t[1]) : -1LL);
     }
     esc_json(b, sizeof b, tp->board);
-    o += snprintf(m + o, (size_t)3600 - o,
+    o += snprintf(m + o, (size_t)6000 - o,
                      "],\"key\":%d,\"token\":%d,\"board\":\"%s\",\"running\":%d,"
                      "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"perm\":\"%s\",\"expires\":\"%s\",\"user\":\"%s\",\"lists\":[",
                      s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, s_task != NULL, tp->state, tp->err, b, tp->have,
                      tp->total, tp->qa, tp->dev, tp->have ? (long long)(esp_timer_get_time() / 1000 - tp->updated_ms) / 1000 : -1LL, s_perm, s_exp, s_user);
-    for (int i = 0; i < tp->nlists && o < (int)(size_t)3600 - 80; i++) {
+    for (int i = 0; i < tp->nlists && o < (int)(size_t)6000 - 80; i++) {
         esc_json(b, sizeof b, tp->lists[i].name);
-        o += snprintf(m + o, (size_t)3600 - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, tp->lists[i].n, tp->lists[i].kind);
+        o += snprintf(m + o, (size_t)6000 - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, tp->lists[i].n, tp->lists[i].kind);
     }
-    snprintf(m + o, (size_t)3600 - o, "]}");
+    snprintf(m + o, (size_t)6000 - o, "]}");
     httpd_resp_set_type(req, "application/json");
     const esp_err_t e = httpd_resp_sendstr(req, m);
     free(tp), free(m);
@@ -670,6 +886,40 @@ static esp_err_t trello_post(httpd_req_t* req)
         if (httpd_query_key_value(body, KIND_KEY[k], v, sizeof v) == ESP_OK) {
             url_dec(v), clean(v, ", -_");
             copy(s_cfg.w[k], WORDS_N, v), changed = true;
+        }
+    }
+    if (httpd_query_key_value(body, "watch_add", v, sizeof v) == ESP_OK && s_nwatch < TRELLO_WATCH) {
+        url_dec(v);
+        const char* c = strstr(v, "/c/");  // https://trello.com/c/PjTcOPhx/4424-... -> PjTcOPhx
+        char        id[12];
+        copy(id, sizeof id, c ? c + 3 : v);
+        char* sl = strpbrk(id, "/?#");
+        if (sl) {
+            *sl = 0;
+        }
+        clean(id, "");
+        bool dup = false;
+        for (int i = 0; i < s_nwatch; i++) {
+            dup |= !strcmp(s_watch[i], id);
+        }
+        if (id[0] && !dup) {
+            copy(s_watch[s_nwatch++], 12, id);
+            save();
+            s_force = true;
+            trello_refresh();
+        }
+    }
+    if (httpd_query_key_value(body, "watch_del", v, sizeof v) == ESP_OK) {
+        const int i = atoi(v);
+        if (i >= 0 && i < s_nwatch) {
+            memmove(s_watch[i], s_watch[i + 1], (s_nwatch - i - 1) * 12);
+            s_nwatch--;
+            taskENTER_CRITICAL(&s_mux);
+            memmove(&s_snap.w[i], &s_snap.w[i + 1], (TRELLO_WATCH - i - 1) * sizeof s_snap.w[0]);
+            memset(&s_snap.w[TRELLO_WATCH - 1], 0, sizeof s_snap.w[0]);
+            s_snap.nw = s_nwatch;
+            taskEXIT_CRITICAL(&s_mux);
+            save();
         }
     }
     if (changed) {

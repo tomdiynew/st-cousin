@@ -471,6 +471,13 @@ void trello_snapshot(trello_snap_t* t)  /* SIM_TRELLO=1: a sample board, else "n
     }
     t->qa = t->kind_n[TR_KIND_QA], t->dev = t->kind_n[TR_KIND_DEV];
     t->ship_this = 22, t->ship_last = 59, t->qa_oldest_d = 9, t->qa_stale = 3, t->nqa = 8;
+    t->nw = 1;
+    snprintf(t->w[0].name, sizeof t->w[0].name, "[STE Android] Release 2.50 with the new scanner and offline mode");
+    snprintf(t->w[0].list, sizeof t->w[0].list, "QA Review");
+    t->w[0].kind = TR_KIND_QA, t->w[0].age_d = 2;
+    snprintf(t->w[0].due, sizeof t->w[0].due, "2026-12-18");
+    snprintf(t->w[0].act[0], sizeof t->w[0].act[0], "Anna B moved it to QA Review");
+    snprintf(t->w[0].act[1], sizeof t->w[0].act[1], "Marco R: \"Build 2.50.3 is on TestFlight, please check the login flow\"");
     for (int i = 0; i < 8; i++) {
         snprintf(t->qa_cards[i].name, sizeof t->qa_cards[i].name, "%s", Q[i].n);
         t->qa_cards[i].age_d = (int16_t)Q[i].d;

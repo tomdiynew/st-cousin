@@ -15,6 +15,7 @@
 enum { TR_KIND_OTHER, TR_KIND_TODO, TR_KIND_DEV, TR_KIND_REVIEW, TR_KIND_QA, TR_KIND_PASSED, TR_KIND_RELEASE,
        TR_KIND_DELIVERED, TR_KIND_COUNT };
 #define TRELLO_QA_CARDS 8
+#define TRELLO_WATCH    4  // cards to watch closely (their links on the web page), fetched every minute
 enum { TR_NOCFG, TR_WAIT, TR_OK, TR_ERR };  // not set up / first fetch running or no Wi-Fi / fresh data / last fetch failed
 
 typedef struct {
@@ -31,6 +32,21 @@ typedef struct {
         char    name[56];
         int16_t age_d;
     } qa_cards[TRELLO_QA_CARDS];
+    int     nw;                         // watched cards
+    struct {
+        char    id[12];                 // short link from the card's URL
+        char    name[72];
+        char    list[28];               // the list it is in now
+        uint8_t kind;                   // TR_KIND_* of that list
+        int16_t age_d;                  // days since it last changed, -1 = unknown
+        char    due[11];                // "2026-12-18" or ""
+        bool    due_done, closed;
+        char    act[2][96];             // latest activity, newest first ("Anna moved it to QA Review")
+        int64_t act_t[2];               // when (UTC seconds), 0 = none
+        char    err[24];                // "Card not found" ...
+    } w[TRELLO_WATCH];
+    uint32_t moved_seq;                 // +1 each time a watched card moves to another list
+    int      moved_idx;                 // ... which one
     int     nlists;
     struct {
         char    name[28];

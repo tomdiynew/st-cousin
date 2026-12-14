@@ -222,6 +222,11 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint" id="tr_toklink"></p>
     <p class="hint">The key and token are kept on this board only and are never shown again (the fields stay empty; leave them empty to keep the saved ones). The token is read-only. The board fetches from Trello every 5 minutes, only while the Trello mode runs.</p>
   </div>
+  <div class="card"><h2>Watched cards</h2>
+    <p class="hint" style="margin-top:0">Cards you want to follow closely (up to 4): the board checks them every minute and shows where each is, how long it has been quiet, the due date and the last two moves or comments. When one moves to another list the board chimes and shows it.</p>
+    <div id="tr_watch"></div>
+    <div class="row"><input id="tr_wurl" placeholder="https://trello.com/c/AbCd1234/…" style="width:72%"><button class="btn" id="tr_wadd" style="width:auto;padding:8px 14px">+ Watch</button></div>
+  </div>
   <div class="card"><h2>QA queue (oldest first)</h2><div id="tr_queue" class="hint" style="margin:0">…</div></div>
   <div class="card"><h2>Which lists are which step</h2>
     <p class="hint" style="margin-top:0">Words that may appear in a list's name, separated by commas (case does not matter). Checked from the bottom up: Delivered first, To do last — so "QA Review" is QA and "Code Review" is code review. Delivered lists are not counted as open; "Delivered &lt;Month&gt; &lt;year&gt;" lists give the delivered-this-month numbers.</p>
@@ -515,6 +520,15 @@ async function tr(kv){
   try{const r=await fetch('/api/trello',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
     const j=await r.json();
     TRW.forEach(k=>{if(document.activeElement!==$('trw_'+k[0]))$('trw_'+k[0]).value=j.words[k[0]]});
+    const ago=s=>s<0?'':s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago';
+    $('tr_watch').innerHTML=j.watch.map((w,i)=>'<div class="item" style="align-items:flex-start"><span class="t"><a target="_blank" href="https://trello.com/c/'+esc(w.id)+'"><b>'+esc(w.name||w.id)+'</b></a><br>'+
+      (w.list?'<span class="pill" style="background:'+TRK[w.kind][1]+'">'+esc(w.closed?'Archived':w.list)+'</span> ':'')+
+      (w.age_d>=0?'<span class="hint">quiet '+w.age_d+' d</span>':'')+(w.due?' <span class="hint">· due '+esc(w.due)+(w.done?' ✓':'')+'</span>':'')+
+      (w.err?'<br><span style="color:#ff5a50">'+esc(w.err)+'</span>':'')+
+      w.act.map((a,k)=>a?'<br><span class="hint">• '+esc(a)+(w.ago_s[k]>=0?' — '+ago(w.ago_s[k]):'')+'</span>':'').join('')+
+      (!w.name&&!w.err?'<br><span class="hint">'+(j.running?'loading…':'shown once the board is in the Trello mode')+'</span>':'')+
+      '</span><button class="mini" data-wdel="'+i+'">✕</button></div>').join('')||'<p class="hint">No cards watched yet.</p>';
+    $('tr_watch').querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>tr({watch_del:b.dataset.wdel}));
     $('tr_queue').innerHTML=j.queue.length?j.queue.map(c=>'<div class="item"><span class="pill" style="background:'+(c.age_d<0?'#6e727c':c.age_d<2?'#3cc878':c.age_d<5?'#ffb432':'#ff5a50')+'">'+(c.age_d<0?'?':c.age_d+'d')+'</span> <span class="t">'+esc(c.name)+'</span></div>').join('')+
       (j.qa_n>j.queue.length?'<p class="hint">+ '+(j.qa_n-j.queue.length)+' more</p>':''):j.have?'Nothing waiting for QA.':'…';
     if(document.activeElement!==$('tr_board')&&!$('tr_board').value)$('tr_board').value=j.board;
@@ -534,6 +548,8 @@ function trLink(){const k=$('tr_key').value.trim();
     'Paste the API key first, then a link to get the token appears here.'}
 $('tr_key').oninput=trLink;trLink();
 $('tr_save').onclick=()=>{tr({key:$('tr_key').value.trim(),token:$('tr_tok').value.trim(),board:$('tr_board').value.trim()});$('tr_key').value=$('tr_tok').value='';trLink();toast('Saved')};
+$('tr_wadd').onclick=()=>{const u=$('tr_wurl').value.trim();if(!/trello\.com\/c\/|^[A-Za-z0-9]{6,12}$/.test(u))return toast('Paste a card link: trello.com/c/…');
+  tr({watch_add:u});$('tr_wurl').value='';toast('Watching: loading…');setTimeout(tr,8000)};
 $('tr_forget').onclick=()=>{tr({forget:1});toast('Key and token removed')};
 $('tr_wsave').onclick=()=>{const kv={};TRW.forEach(k=>kv[k[0]]=$('trw_'+k[0]).value);tr(kv);toast('Saved')};
 $('tr_refresh').onclick=()=>{tr({refresh:1});toast('Fetching…');setTimeout(tr,6000)};
