@@ -13,3 +13,4 @@ dependencies.lock
 .board_ip
 enclosure/preview.html
 build-release/
+.claude/worktrees/
