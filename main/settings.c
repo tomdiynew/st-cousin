@@ -33,7 +33,6 @@ void settings_load(void)
         return;  // nothing saved yet: defaults
     }
     get_u8(h, "boot", &g_set.boot);
-    get_u8(h, "keys", &g_set.keys);
     get_u8(h, "xvol", &g_set.xmas_vol);
     get_u8(h, "xloop", &g_set.xmas_loop);
     get_u8(h, "xgap", &g_set.xmas_gap);
@@ -79,7 +78,6 @@ esp_err_t settings_save(void)
         return err;
     }
     nvs_set_u8(h, "boot", g_set.boot);
-    nvs_set_u8(h, "keys", g_set.keys);
     nvs_set_u8(h, "xvol", g_set.xmas_vol);
     nvs_set_u8(h, "xloop", g_set.xmas_loop);
     nvs_set_u8(h, "xgap", g_set.xmas_gap);

@@ -71,7 +71,7 @@ static void v_cvol(char* o, int n) { pct(o, n, g_set.claude_vol); }
 static void c_cvol(int d) { g_set.claude_vol = (uint8_t)step10(g_set.claude_vol, d, 0, 100), beeper_play(BEEP_DONE, g_set.claude_vol); }
 static const prow_t P_CLAUDE[] = {
     {"Strip shows Claude", v_cled, c_cled}, {"Brightness", v_cbri, c_cbri}, {"Sound", v_csnd, c_csnd},
-    {"Volume", v_cvol, c_cvol}, {"Next session", NULL, (void (*)(int))claude_long}, ROW_LED,
+    {"Volume", v_cvol, c_cvol}, ROW_LED,
 };
 
 /* ---- Calendar ---- */
@@ -97,13 +97,13 @@ static void c_rot(int d)
     g_set.cal_rot = ROT[(i + d + 4) % 4];
 }
 static const prow_t P_CAL[] = {
-    {"Next view", NULL, (void (*)(int))calendar_long}, {"24-hour clock", v_24, c_24}, {"Degrees", v_unit, c_unit},
+    {"24-hour clock", v_24, c_24}, {"Degrees", v_unit, c_unit},
     {"Auto view", v_rot, c_rot}, ROW_LED, ROW_BRI, ROW_WHEN, ROW_AVOL,
 };
 
 /* ---- To-do ---- */
 static const prow_t P_TODO[] = {
-    {"Next page", NULL, (void (*)(int))todo_next_page}, ROW_LED, ROW_BRI, ROW_WHEN, ROW_AVOL,
+    ROW_LED, ROW_BRI, ROW_WHEN, ROW_AVOL,
 };
 
 /* ---- Eye Care: the lamp is the light ---- */

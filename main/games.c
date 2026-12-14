@@ -193,8 +193,8 @@ static void sn_key(int ev)
 {
     if (ev == BUTTON_LEFT) {
         sn_turn(-1);
-    } else if (ev == BUTTON_RIGHT || (ev == BUTTON_DOWN && !g_set.keys)) {
-        sn_turn(1);  // one key: every press turns right
+    } else if (ev == BUTTON_RIGHT) {
+        sn_turn(1);
     }
 }
 
@@ -251,7 +251,7 @@ static void sn_render(uint16_t* s, int y0, int y1)
 #define BR_R    5.f
 
 static uint8_t br_alive[BR_ROWS][BR_COLS];
-static int     br_left, br_lives, br_level, br_mdir = 1;
+static int     br_left, br_lives, br_level;
 static float   br_px, br_bx, br_by, br_vx, br_vy, br_speed;
 static bool    br_stuck;
 static const uint16_t BR_COL[BR_ROWS] = {UI_RGB(240, 84, 84), UI_RGB(245, 150, 60), UI_RGB(240, 210, 70),
@@ -287,17 +287,11 @@ static void br_launch(void)
 static void br_tick(int dt)
 {
     const float sec = dt / 1000.f;
-    if (!g_set.keys) {  // one key: the paddle runs by itself, a press turns it round
-        br_px += br_mdir * 200 * sec;
-    } else {
-        br_px += ((button_is_down(BUTTON_RIGHT) ? 1 : 0) - (button_is_down(BUTTON_LEFT) ? 1 : 0)) * 260 * sec;
-    }
+    br_px += ((button_is_down(BUTTON_RIGHT) ? 1 : 0) - (button_is_down(BUTTON_LEFT) ? 1 : 0)) * 260 * sec;
     if (br_px < BR_PW / 2) {
-        br_px   = BR_PW / 2;
-        br_mdir = 1;
+        br_px = BR_PW / 2;
     } else if (br_px > W - BR_PW / 2) {
-        br_px   = W - BR_PW / 2;
-        br_mdir = -1;
+        br_px = W - BR_PW / 2;
     }
     if (br_stuck) {
         br_bx = br_px;
@@ -369,8 +363,6 @@ static void br_key(int ev)
     if (ev == BUTTON_DOWN) {
         if (br_stuck) {
             br_launch();
-        } else if (!g_set.keys) {
-            br_mdir = -br_mdir;
         }
     } else if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {  // a tap nudges (holding moves smoothly in tick)
         br_px += ev == BUTTON_LEFT ? -10 : 10;
@@ -395,7 +387,7 @@ static void br_render(uint16_t* s, int y0, int y1)
     ui_rrect((int)br_px - BR_PW / 2, BR_PY, BR_PW, 8, 4, UI_RGB(220, 226, 240), s, y0, y1);
     gfx_circle(br_bx, br_by, BR_R, C_WHITE, 1, s, y0, y1);
     if (br_stuck && !s_over) {
-        ui_text_center(&ui_font_s, g_set.keys ? "OK  launch" : "Press  launch", W / 2, 180, C_GREY, s, y0, y1);
+        ui_text_center(&ui_font_s, "OK  launch", W / 2, 180, C_GREY, s, y0, y1);
     }
     char mid[24];
     snprintf(mid, sizeof mid, "Level %d", br_level);
@@ -665,10 +657,8 @@ static void bk_render(uint16_t* s, int y0, int y1)
             }
         }
     }
-    if (g_set.keys) {
-        ui_text_center(&ui_font_s, "OK: turn", 238, 170, UI_RGB(110, 114, 124), s, y0, y1);
-        ui_text_center(&ui_font_s, "Hold: drop", 238, 188, UI_RGB(110, 114, 124), s, y0, y1);
-    }
+    ui_text_center(&ui_font_s, "OK: turn", 238, 170, UI_RGB(110, 114, 124), s, y0, y1);
+    ui_text_center(&ui_font_s, "Hold: drop", 238, 188, UI_RGB(110, 114, 124), s, y0, y1);
 }
 
 /* ---------------------------------------------------------------- picker */
@@ -743,7 +733,7 @@ static void picker_render(uint16_t* s, int y0, int y1)
         snprintf(t, sizeof t, "Best %lu", (unsigned long)s_best[g]);
         ui_text_center(&ui_font_s, t, x + 63, y + 66, C_GREY, s, y0, y1);
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "< >  choose     OK  play     Back  menu" : "Short: next   Long: play   Double: menu",
+    ui_text_center(&ui_font_s, "< >  choose     OK  play     Back  menu",
                    W / 2, 228 - SCR_CUT_B, C_GREY, s, y0, y1);
 }
 
@@ -791,32 +781,30 @@ void games_render(int64_t now, uint16_t* s, int y0, int y1)
         return;
     }
     G[s_cur].render(s, y0, y1);
-    const bool four = g_set.keys;
     if (s_over) {
         char t[32];
         snprintf(t, sizeof t, "Score %lu", (unsigned long)s_score);
         ui_message_box(s_newbest ? "New best!" : "Game over", t,
-                       four ? "OK  again      Back  games" : "Press  again    Double  games", s, y0, y1);
+                       "OK  again      Back  games", s, y0, y1);
     } else if (s_paused) {
-        ui_message_box("Paused", four ? "OK  go on" : "Press  go on", four ? "Back  quit" : "Double  quit", s, y0, y1);
+        ui_message_box("Paused", "OK  go on", "Back  quit", s, y0, y1);
     }
 }
 
 bool games_key(int ev)
 {
-    const bool four = g_set.keys;
     if (s_cur < 0) {
-        if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT || (!four && ev == BUTTON_SHORT)) {
+        if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
             s_sel = (s_sel + (ev == BUTTON_LEFT ? NGAMES - 1 : 1)) % NGAMES;
             return true;
         }
-        if (four ? ev == BUTTON_SHORT : ev == BUTTON_LONG) {
+        if (ev == BUTTON_SHORT) {
             play(s_sel);
             return true;
         }
-        return ev == BUTTON_DOWN || ev == BUTTON_UP;  // back / double: the main menu
+        return ev == BUTTON_DOWN || ev == BUTTON_UP;  // back: the main menu
     }
-    const bool back = ev == BUTTON_BACK || (!four && ev == BUTTON_DOUBLE);
+    const bool back = ev == BUTTON_BACK;
     if (s_over) {
         if (back) {
             s_cur = -1;

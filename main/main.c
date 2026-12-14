@@ -1,5 +1,5 @@
 /*
- * st-cousin: classic ESP32 + 1.50" 240x280 GC9306, one key (BOOT), four modes (README).
+ * st-cousin: classic ESP32 + 1.50" 240x280 GC9306, four front keys, eight modes (README).
  *
  *  - Power on: always mode 1 (Christmas: dancing Santa + the song).
  *  - Short press: the main menu (list of the modes). In the menu a short press moves to the next mode, a long press
@@ -188,7 +188,7 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
                 g_modes[s_mode].render(now, bufs[cur], y0, y1);
             }
             if (s_menu >= 0) {
-                menu_render(s_started ? s_mode : -1, g_set.keys, bufs[cur], y0, y1);
+                menu_render(s_started ? s_mode : -1, bufs[cur], y0, y1);
             }
             toast_render(now, bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
@@ -233,17 +233,6 @@ static void toast_render(int64_t now, uint16_t* strip, int y0, int y1)
     const int w = ui_text_width(&ui_font_m, s_toast) + 32;
     ui_rrect((W - w) / 2, SCR_VIS_H - 52, w, 36, 18, UI_RGB(40, 44, 56), strip, y0, y1);
     ui_text_center(&ui_font_m, s_toast, W / 2, SCR_VIS_H - 34, UI_RGB(255, 255, 255), strip, y0, y1);
-}
-
-/* Four-key mode starts the first time left / right / back is pressed (saved; the System tab can reset it) */
-static void four_keys_seen(void)
-{
-    if (!g_set.keys) {
-        g_set.keys = 1;
-        settings_save();
-        button_set_fast(true);
-        ESP_LOGI(TAG, "four front keys found");
-    }
 }
 
 /* Christmas music stops while the menu is open and starts from the top when the mode comes back */
@@ -296,20 +285,17 @@ static void open_picked(void)
     }
 }
 
-/* Keys:
- *  one key  : short = menu / next card, long = the mode's action / open the card
- *  four keys: OK short = menu / open, OK long = the mode's action; left/right = the mode's previous/next
- *             (calendar view, to-do page, Claude session, Christmas volume), in the menu: slide;
- *             back = the menu, from anywhere (in the menu it does nothing) */
+/* Keys: OK short = menu / open, OK long = this mode's settings panel; left/right = the mode's previous/next
+ * (calendar view, to-do page, Claude session, Christmas volume), in the menu: slide;
+ * back = the menu, from anywhere (in the menu it does nothing) */
 static void handle_key(button_event_t ev)
 {
-    const bool four = g_set.keys;
-    const int  dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
+    const int dir  = ev == BUTTON_LEFT ? -1 : ev == BUTTON_RIGHT ? 1 : 0;
     if (s_menu < 0 && g_modes[s_mode].on_key && g_modes[s_mode].on_key(ev)) {
         return;
     }
     if (s_menu < 0) {
-        if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || ev == BUTTON_BACK) {
+        if (ev == BUTTON_SHORT || ev == BUTTON_BACK) {
             menu_show();  // back = always the menu (Christmas music stops)
         } else if (ev == BUTTON_LONG && g_panels[s_mode].n) {
             panel_open(s_mode);  // long OK: this mode's settings (its own, its light, its sound)
@@ -325,9 +311,6 @@ static void handle_key(button_event_t ev)
         s_menu = menu_sel();
     } else if (ev == BUTTON_BACK) {
         // already in the menu: stay there
-    } else if ((ev == BUTTON_SHORT || ev == BUTTON_DOUBLE) && !four) {
-        menu_step(ev == BUTTON_DOUBLE ? 2 : 1);
-        s_menu = menu_sel();
     } else if (ev == BUTTON_SHORT || ev == BUTTON_LONG) {
         open_picked();
     }
@@ -383,7 +366,6 @@ void app_main(void)
     gpio_set_level(BOARD_LED, 0);
     button_init();
     lights_init();
-    button_set_fast(g_set.keys);
     button_flush();  // ignore a BOOT key still held from the reset
     ESP_LOGI(TAG, "ready, free heap %u", (unsigned)esp_get_free_heap_size());
     net_start(s_mode);  // Wi-Fi + update API + settings page
@@ -396,9 +378,6 @@ void app_main(void)
         const int64_t t0 = now_ms();
         button_event_t ev;
         while ((ev = button_get(0)) != BUTTON_NONE) {
-            if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT || ev == BUTTON_BACK) {
-                four_keys_seen();
-            }
             if (ev == BUTTON_DOWN || ev == BUTTON_UP) {
                 if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && !s_alarms_show && !panel_shown() && s_menu < 0 && g_modes[s_mode].on_key) {
                     g_modes[s_mode].on_key(ev);  // games react on the press itself

@@ -46,14 +46,13 @@ void panel_key(int ev)
         return;
     }
     const panel_def_t* p    = &g_panels[s_mode];
-    const bool         four = g_set.keys;
-    if (ev == BUTTON_BACK || (!four && ev == BUTTON_DOUBLE)) {
+    if (ev == BUTTON_BACK) {
         panel_close();
         return;
     }
     if (ev == BUTTON_SHORT) {
         s_row = (s_row + 1) % p->n;
-    } else if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT || (ev == BUTTON_LONG && !four)) {
+    } else if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
         const prow_t* r = &p->rows[s_row];
         if (!r->value) {
             panel_close();
@@ -119,6 +118,6 @@ void panel_render(uint16_t* s, int y0, int y1)
             ui_text_center(&ui_font_s, "v", SCR_W - 10, ROW0 + VIS * ROW_H - 6, UI_RGB(130, 134, 144), s, y0, y1);
         }
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "OK  next    < >  change    Back  done" : "Short: next   Long: change   Double: done",
+    ui_text_center(&ui_font_s, "OK  next    < >  change    Back  done",
                    SCR_W / 2, 212, UI_RGB(150, 154, 162), s, y0, y1);
 }

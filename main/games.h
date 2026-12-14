@@ -2,7 +2,7 @@
 
 /* Games mode: a picker with three small games (Snake, Bricks, Blocks).
  * Four keys: < > choose / steer, OK play / action, Back pause -> games -> menu.
- * One key: short = next game, long = play, press = action, double click = back. Best scores in NVS. */
+ * Best scores in NVS. */
 #include <stdbool.h>
 #include <stdint.h>
 

@@ -19,7 +19,6 @@ typedef struct {
     uint8_t cal_24h;       // 1 = 24-hour clock
     uint8_t cal_week;      // first day of the week: 0 = Monday, 1 = Sunday
     uint8_t cal_hol;       // holiday country, CAL_HOL_* (cal_data.h)
-    uint8_t keys;          // 1 = four front keys (left / OK / right / back), 0 = one key; set by the first left/right/back press
     uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press
     uint8_t alarm_vol;     // 0..100 %
     uint8_t claude_snd;    // chime: 0 off, 1 needs you + done, 2 needs you only, 3 done only

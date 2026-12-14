@@ -337,7 +337,6 @@ void           wifi_setup_now(void) {}
 const char*    wifi_ip(void) { return getenv("SIM_OFFLINE") ? NULL : "10.188.253.123"; }
 void           button_init(void) {}
 void           button_flush(void) {}
-void           button_set_fast(bool f) { (void)f; }
 uint32_t       button_held_ms(void) { return 0; }
 bool           button_is_down(button_event_t k) { (void)k; return false; }
 button_event_t button_get(TickType_t timeout)
@@ -363,7 +362,6 @@ static void parse_script(const char* s)
         }
         s_keys[s_nkeys].t  = atoll(tok);
         s_keys[s_nkeys].ev = strcmp(c + 1, "long") == 0     ? BUTTON_LONG
-                             : strcmp(c + 1, "double") == 0 ? BUTTON_DOUBLE
                              : strcmp(c + 1, "left") == 0   ? BUTTON_LEFT
                              : strcmp(c + 1, "right") == 0  ? BUTTON_RIGHT
                              : strcmp(c + 1, "back") == 0   ? BUTTON_BACK

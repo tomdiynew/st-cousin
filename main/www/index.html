@@ -136,9 +136,9 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
   <button data-t="trello"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="7.5" y="7.5" width="3" height="9" rx=".5"/><rect x="13.5" y="7.5" width="3" height="5" rx=".5"/></svg>Trello</button>
   <button data-t="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/></svg>Site monitor</button>
   <button data-t="todo"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2 2.3-2.2M4 18l1.2 1.2 2.3-2.2"/></svg>To-do</button>
-  <div class="sh">Board</div>
   <button data-t="lights"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Lights</button>
   <button data-t="alarm"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4L3 6M19 4l2 2"/></svg>Alarms</button>
+  <div class="sh">Board</div>
   <button data-t="sys"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>System</button>
   <div class="sh">Help</div>
   <button data-t="help"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Manual · 说明</button>
@@ -371,10 +371,6 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <div class="row"><label>Turn the picture upside down</label><label class="sw"><input type="checkbox" id="flip"><span></span></label></div>
     <p class="hint">For a board mounted the other way round. Changes at once.</p>
   </div>
-  <div class="card"><h2>Buttons</h2>
-    <select id="keys" style="width:100%"><option value="0">One key (OK / BOOT): short = next, long = open</option><option value="1">Four keys: ◀ ▶ choose, OK open, Back</option></select>
-    <p class="hint">Switches to four keys by itself the first time ◀, ▶ or Back is pressed.</p>
-  </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
     <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button><button data-go="6">📋 Trello</button><button data-go="7">🌍 Sites</button></div>
   </div>
@@ -438,7 +434,7 @@ function show(s){
   if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n;$('led_ma').value=s.led_ma}
   if(s.led_fx!==undefined){LED=s;$('led_when').value=s.led_when;$('led_spd').value=s.led_spd;$('led_spd_v').textContent=s.led_spd;
     for(const k of ['led_c1','led_c2','led_c3'])if(document.activeElement!==$(k))$(k).value='#'+s[k];fxDraw()}
-  $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;$('keys').value=s.keys||0;if(s.flip!==undefined)$('flip').checked=!!s.flip;
+  $('boot_xmas').checked=s.boot==0;$('boot').value=s.boot;if(s.flip!==undefined)$('flip').checked=!!s.flip;
   if(s.city!==undefined){
     const tz=s.tz_off/3600;
     $('c_now').innerHTML='<b>'+esc(s.city)+'</b> ('+s.lat+', '+s.lon+'), UTC'+(tz>=0?'+':'')+tz;
@@ -494,7 +490,6 @@ $('eye_rem').onchange=e=>save({eye_rem:e.target.value});
 $('led_n').onchange=e=>save({led_n:Math.max(1,Math.min(150,+e.target.value||1))});
 $('boot_xmas').onchange=e=>save({boot:e.target.checked?0:-1});
 $('boot').onchange=e=>save({boot:e.target.value});
-$('keys').onchange=e=>save({keys:e.target.value});
 $('flip').onchange=e=>save({flip:e.target.checked?1:0});
 $('replay').onclick=()=>S.mode==0?act('do=replay','Playing again'):toast('Switch to Christmas first');
 $('restart').onclick=()=>{if(confirm('Restart the board?'))act('do=restart','Restarting…')};

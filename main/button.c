@@ -15,10 +15,8 @@ static const char* TAG = "button";
 static QueueHandle_t     s_events;
 static volatile uint32_t s_held_ms;
 static volatile bool     s_flush_req;
-static volatile bool     s_fast;
 static volatile bool     s_down[4];  // left, right, back, OK
 
-void button_set_fast(bool fast) { s_fast = fast; }
 
 /* The front panel keys: debounced, BUTTON_LEFT/RIGHT/BACK on press */
 static const struct {
@@ -39,8 +37,6 @@ static void button_task(void* arg)
     uint32_t held      = 0;      // ms the key has been down
     bool     long_sent = false;  // this press already produced BUTTON_LONG
     bool     ignore    = false;  // swallow everything until the key is released
-    int      clicks    = 0;      // short clicks waiting for the double-click window
-    uint32_t idle      = 0;      // ms since the last release
     bool     x_down[N_EXTRA] = {0};
     int      x_stable[N_EXTRA] = {0};
 
@@ -73,7 +69,6 @@ static void button_task(void* arg)
             }
         }
         if (s_flush_req) {
-            clicks      = 0;
             ignore      = ignore || pressed;
             s_held_ms   = 0;
             s_flush_req = false;  // last: button_flush() returns once this is seen
@@ -96,13 +91,9 @@ static void button_task(void* arg)
                 ignore = false;
             } else {
                 emit(BUTTON_UP);
-                if (!long_sent && s_fast) {
-                    emit(BUTTON_SHORT);  // four-key mode: no double click to wait for
-                } else if (!long_sent && ++clicks == 2) {
-                    emit(BUTTON_DOUBLE);
-                    clicks = 0;
+                if (!long_sent) {
+                    emit(BUTTON_SHORT);
                 }
-                idle = 0;
             }
         }
 
@@ -111,13 +102,6 @@ static void button_task(void* arg)
             if (!long_sent && held >= BUTTON_LONG_MS) {
                 emit(BUTTON_LONG);
                 long_sent = true;
-                clicks    = 0;  // a long press cancels a pending click
-            }
-        } else if (clicks == 1) {
-            idle += POLL_MS;
-            if (idle >= BUTTON_DOUBLE_MS) {
-                emit(BUTTON_SHORT);
-                clicks = 0;
             }
         }
         s_held_ms = pressed && !ignore ? held : 0;

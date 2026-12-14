@@ -1,7 +1,7 @@
 #pragma once
 /* The settings panel of a mode: a long OK press in any mode opens it (rows of the mode's own settings, its light
- * and sound). OK (short) = next row, left/right = change, Back = save and close. One key: short = next row,
- * long = change, double click = close. A row without value() is an action ("Play again"): left/right/long runs
+ * and sound). OK (short) = next row, left/right = change, Back = save and close.
+ * A row without value() is an action ("Play again"): left/right runs
  * it and closes the panel. The rows of every mode are in mode_panels.c. */
 #include <stdbool.h>
 #include <stdint.h>

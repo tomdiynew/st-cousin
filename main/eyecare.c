@@ -143,6 +143,6 @@ void eye_render(int64_t now, uint16_t* s, int y0, int y1)
         snprintf(t, sizeof t, "Eye break in %d min", m < 1 ? 1 : m);
         ui_text_center(&ui_font_s, t, cx, 184, UI_RGB(150, 190, 165), s, y0, y1);
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "< >  brightness     hold OK  warmth" : "Hold: warmth", cx, 222 - SCR_CUT_B,
+    ui_text_center(&ui_font_s, "< >  brightness     hold OK  settings", cx, 222 - SCR_CUT_B,
                    UI_RGB(140, 126, 112), s, y0, y1);
 }

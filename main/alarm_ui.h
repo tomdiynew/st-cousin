@@ -1,7 +1,7 @@
 #pragma once
 
 /* Menu card "Alarms": the alarms and the countdown timer on the board's own screen.
- * List  : < > choose, OK open, Back menu.   One key: short next, long open, double menu.
+ * List  : < > choose, OK open, Back menu.
  * Alarm : OK next field, < > change, Back save + list (hour, minute in 5 min steps, repeat, on/off, delete).
  * Timer : < > minutes, OK start / stop, Back list.
  * The web page (Alarms tab) can still do everything, incl. labels and odd minutes. */

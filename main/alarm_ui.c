@@ -156,17 +156,16 @@ static void timer_toggle(void)
 
 bool alarm_ui_key(int ev)
 {
-    const bool four = g_set.keys;
-    const bool back = ev == BUTTON_BACK || (!four && ev == BUTTON_DOUBLE);
+    const bool back = ev == BUTTON_BACK;
     switch (s_view) {
     case V_LIST: {
         if (back) {
             return false;
         }
         const int n = nrows();
-        if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT || (!four && ev == BUTTON_SHORT)) {
+        if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
             s_sel = (s_sel + (ev == BUTTON_LEFT ? -1 : 1) + n) % n;
-        } else if ((four && ev == BUTTON_SHORT) || (!four && ev == BUTTON_LONG)) {
+        } else if (ev == BUTTON_SHORT) {
             if (s_sel == 0) {
                 s_view = V_TIMER;
             } else {
@@ -183,21 +182,15 @@ bool alarm_ui_key(int ev)
             s_del_armed = false;
         } else if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
             edit_change(ev == BUTTON_LEFT ? -1 : 1);
-        } else if (ev == BUTTON_LONG && !four) {
-            edit_change(1);
         }
         break;
     default:  // timer
         if (back) {
             s_view = V_LIST;
-        } else if ((four && ev == BUTTON_SHORT) || (!four && ev == BUTTON_LONG)) {
+        } else if (ev == BUTTON_SHORT) {
             timer_toggle();
-        } else if (alarm_timer_left() < 0) {
-            if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
-                s_tmin = (s_tmin + (ev == BUTTON_LEFT ? -1 : 1) + NMIN) % NMIN;
-            } else if (!four && ev == BUTTON_SHORT) {
-                s_tmin = (s_tmin + 1) % NMIN;
-            }
+        } else if (alarm_timer_left() < 0 && (ev == BUTTON_LEFT || ev == BUTTON_RIGHT)) {
+            s_tmin = (s_tmin + (ev == BUTTON_LEFT ? -1 : 1) + NMIN) % NMIN;
         }
         break;
     }
@@ -300,7 +293,7 @@ static void render_list(uint16_t* s, int y0, int y1)
             gfx_tri(SCR_W / 2 - 5, b + 1, SCR_W / 2 + 5, b + 1, SCR_W / 2, b + 6, C_DIM, 1, s, y0, y1);
         }
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "< >  choose      OK  open      Back  menu" : "Short: next   Long: open   Double: menu",
+    ui_text_center(&ui_font_s, "< >  choose      OK  open      Back  menu",
                    SCR_W / 2, HINT_Y, C_DIM, s, y0, y1);
 }
 
@@ -339,7 +332,7 @@ static void render_edit(uint16_t* s, int y0, int y1)
             ui_text_center(&ui_font_m, ">", SCR_W - 20, cy, ACC, s, y0, y1);
         }
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "OK  next    < >  change    Back  save" : "Short: next   Long: change   Double: save",
+    ui_text_center(&ui_font_s, "OK  next    < >  change    Back  save",
                    SCR_W / 2, HINT_Y, C_DIM, s, y0, y1);
 }
 
@@ -352,7 +345,7 @@ static void render_timer(uint16_t* s, int y0, int y1)
         timer_str(left, t, sizeof t);
         ui_text_center(&ui_font_clock, t, SCR_W / 2, 104, ACC, s, y0, y1);
         ui_text_center(&ui_font_m, "left", SCR_W / 2, 152, C_DIM, s, y0, y1);
-        ui_text_center(&ui_font_s, g_set.keys ? "OK  stop          Back  list" : "Long: stop     Double: back", SCR_W / 2,
+        ui_text_center(&ui_font_s, "OK  stop          Back  list", SCR_W / 2,
                        HINT_Y, C_DIM, s, y0, y1);
     } else {
         snprintf(t, sizeof t, "%d", MINUTES[s_tmin]);
@@ -360,7 +353,7 @@ static void render_timer(uint16_t* s, int y0, int y1)
         ui_text_center(&ui_font_m, "minutes", SCR_W / 2, 152, C_DIM, s, y0, y1);
         ui_text_center(&ui_font_l, "<", 52, 104, ACC, s, y0, y1);
         ui_text_center(&ui_font_l, ">", SCR_W - 52, 104, ACC, s, y0, y1);
-        ui_text_center(&ui_font_s, g_set.keys ? "< >  minutes      OK  start      Back  list" : "Short: more   Long: start   Double: back",
+        ui_text_center(&ui_font_s, "< >  minutes      OK  start      Back  list",
                        SCR_W / 2, HINT_Y, C_DIM, s, y0, y1);
     }
 }

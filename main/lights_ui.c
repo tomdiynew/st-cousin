@@ -58,9 +58,7 @@ static void change(int dir)
 
 bool lights_ui_key(int ev)
 {
-    const bool four = g_set.keys;
-    const bool back = ev == BUTTON_BACK || (!four && ev == BUTTON_DOUBLE);
-    if (back) {
+    if (ev == BUTTON_BACK) {
         if (s_dirty) {
             settings_save();
             s_dirty = false;
@@ -71,8 +69,6 @@ bool lights_ui_key(int ev)
         s_row = (s_row + 1) % NROWS;
     } else if (ev == BUTTON_LEFT || ev == BUTTON_RIGHT) {
         change(ev == BUTTON_LEFT ? -1 : 1);
-    } else if (ev == BUTTON_LONG && !four) {
-        change(1);
     }
     return true;
 }
@@ -123,6 +119,6 @@ void lights_ui_render(uint16_t* s, int y0, int y1)
         snprintf(t, sizeof t, "Safe limit %d.%d A (power supply)", ma / 1000, ma % 1000 / 100);
     }
     ui_text_center(&ui_font_s, t, SCR_W / 2, 200, lim >= 0 && lim < 100 ? UI_RGB(255, 170, 90) : UI_RGB(130, 134, 144), s, y0, y1);
-    ui_text_center(&ui_font_s, g_set.keys ? "OK  next    < >  change    Back  done" : "Short: next   Long: change   Double: done",
+    ui_text_center(&ui_font_s, "OK  next    < >  change    Back  done",
                    SCR_W / 2, 228 - SCR_CUT_B, UI_RGB(150, 154, 162), s, y0, y1);
 }
