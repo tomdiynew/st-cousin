@@ -431,8 +431,8 @@ void trello_start(void) {}
 void trello_refresh(void) {}
 void trello_snapshot(trello_snap_t* t)  /* SIM_TRELLO=1: a sample board, else "not set up" */
 {
-    static const struct { const char* n; int c, k; } L[] = {{"Backlog", 14, 0}, {"To do", 9, 0}, {"In progress", 5, 2},
-        {"Code review", 3, 1}, {"QA review", 4, 1}, {"Done", 31, 3}};
+    static const struct { const char* n; int c, k; } L[] = {{"Please Test (for NEW cards)", 6, 1}, {"Portal", 103, 0}, {"PORTAL-known-issues-wont-fi", 16, 0},
+        {"In progress", 5, 2}, {"QA review", 4, 1}, {"Done", 31, 3}};
     memset(t, 0, sizeof *t);
     if (!getenv("SIM_TRELLO")) { t->state = TR_NOCFG; return; }
     snprintf(t->board, sizeof t->board, "Team sprint");
