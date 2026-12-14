@@ -28,6 +28,7 @@ static struct {
 static trello_snap_t     s_snap;
 static portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
 static TaskHandle_t      s_task;
+static char              s_perm[24], s_exp[16], s_user[40];  // what the token may do (asked Trello once per token)
 static char              s_ids[TRELLO_MAX_LISTS][25];  // list ids, same order as s_snap.lists (fetch task only)
 
 static void copy(char* d, size_t n, const char* s)  // like strlcpy
@@ -130,31 +131,75 @@ static bool matches(const char* name, const char* words)
     return false;
 }
 
-/* a JSON string value at p (just after the opening quote) into out as ASCII (\uXXXX and others -> '?') */
+/* a code point outside ASCII -> a look-alike ASCII sign, or 0 = drop it (emoji etc.: the fonts are ASCII only) */
+static char ascii_of(unsigned cp)
+{
+    if (cp == 0x2013 || cp == 0x2014 || cp == 0x2010 || cp == 0x2011 || cp == 0x2212) {
+        return '-';
+    }
+    if (cp == 0x2018 || cp == 0x2019 || cp == 0x2032) {
+        return '\'';
+    }
+    if (cp == 0x201C || cp == 0x201D) {
+        return '"';
+    }
+    if (cp == 0x2192 || cp == 0x27A1) {
+        return '>';
+    }
+    if (cp == 0x2190) {
+        return '<';
+    }
+    if (cp == 0xA0 || cp == 0x2009 || cp == 0x202F || cp == 0x3000) {
+        return ' ';
+    }
+    if (cp == 0x2022 || cp == 0xB7) {
+        return '-';
+    }
+    if (cp >= 0xC0 && cp <= 0x17F) {  // Latin letters with accents: the base letter is near enough
+        static const char L[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty";
+        if (cp < 0x100) {
+            return L[cp - 0xC0];
+        }
+        return 0;
+    }
+    return 0;
+}
+
+/* a JSON string value at p (just after the opening quote) into out as ASCII: \uXXXX and UTF-8 are decoded,
+ * mapped by ascii_of(), runs of spaces collapsed and the ends trimmed */
 static const char* json_str(const char* p, char* out, int n)
 {
     int o = 0;
     while (*p && *p != '"') {
-        char c = *p++;
-        if (c == '\\' && *p) {
-            c = *p++;
-            if (c == 'u') {
+        unsigned cp = (unsigned char)*p++;
+        if (cp == '\\' && *p) {
+            cp = (unsigned char)*p++;
+            if (cp == 'u') {
+                char hex[5] = {0};
                 for (int i = 0; i < 4 && *p; i++) {
-                    p++;
+                    hex[i] = *p++;
                 }
-                c = '?';
-            } else if (c == 'n' || c == 't' || c == 'r') {
-                c = ' ';
+                cp = (unsigned)strtoul(hex, NULL, 16);  // surrogate halves map to nothing (dropped)
+            } else if (cp == 'n' || cp == 't' || cp == 'r') {
+                cp = ' ';
             }
-        } else if ((unsigned char)c >= 0x80) {
-            while (((unsigned char)*p & 0xC0) == 0x80) {
-                p++;  // one '?' per UTF-8 character
+        } else if (cp >= 0x80) {
+            int more = cp >= 0xF0 ? 3 : cp >= 0xE0 ? 2 : cp >= 0xC0 ? 1 : 0;
+            cp &= more == 3 ? 0x07 : more == 2 ? 0x0F : 0x1F;
+            while (more-- && ((unsigned char)*p & 0xC0) == 0x80) {
+                cp = cp << 6 | ((unsigned char)*p++ & 0x3F);
             }
-            c = '?';
         }
-        if (o < n - 1 && c >= 32 && c < 127) {
+        const char c = cp < 0x80 ? (char)cp : ascii_of(cp);
+        if (c < 32 || c >= 127 || (c == ' ' && (o == 0 || out[o - 1] == ' '))) {
+            continue;
+        }
+        if (o < n - 1) {
             out[o++] = c;
         }
+    }
+    while (o && out[o - 1] == ' ') {
+        o--;
     }
     out[o] = 0;
     return *p ? p + 1 : p;
@@ -290,6 +335,26 @@ static void fetch(void)
     taskENTER_CRITICAL(&s_mux);
     s_snap = t;
     taskEXIT_CRITICAL(&s_mux);
+    if (!s_perm[0]) {  /* the token itself: read-only? expires? whose? (GET /1/tokens/<token>, /1/members/me) */
+        char tp[140];
+        snprintf(tp, sizeof tp, "tokens/%s?fields=dateExpires,permissions", s_cfg.tok);
+        if (get(tp, body, sizeof body, NULL) == 200) {
+            copy(s_perm, sizeof s_perm, strstr(body, "\"write\":true") ? "read + WRITE" : "read only");
+            const char* e = strstr(body, "\"dateExpires\":");
+            if (e && e[14] == '"') {
+                snprintf(s_exp, sizeof s_exp, "%.10s", e + 15);
+            } else {
+                copy(s_exp, sizeof s_exp, "never");
+            }
+            ESP_LOGI(TAG, "token: %s, expires %s", s_perm, s_exp);
+        }
+        if (get("members/me?fields=username", body, sizeof body, NULL) == 200) {
+            const char* u = strstr(body, "\"username\":\"");
+            if (u) {
+                json_str(u + 12, s_user, sizeof s_user);
+            }
+        }
+    }
     ESP_LOGI(TAG, "%s: %d cards in %d lists, total %d, QA %d, dev %d", t.board, s_cards, t.nlists, t.total, t.qa, t.dev);
 }
 
@@ -343,9 +408,9 @@ static esp_err_t trello_get(httpd_req_t* req)
     esc_json(b, sizeof b, t.board), esc_json(q, sizeof q, s_cfg.qa), esc_json(d, sizeof d, s_cfg.dev), esc_json(dn, sizeof dn, s_cfg.done);
     int o = snprintf(m, sizeof m,
                      "{\"key\":%d,\"token\":%d,\"board\":\"%s\",\"qa\":\"%s\",\"dev\":\"%s\",\"done\":\"%s\",\"running\":%d,"
-                     "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"lists\":[",
+                     "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"perm\":\"%s\",\"expires\":\"%s\",\"user\":\"%s\",\"lists\":[",
                      s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, q, d, dn, s_task != NULL, t.state, t.err, b, t.have,
-                     t.total, t.qa, t.dev, t.have ? (long long)(esp_timer_get_time() / 1000 - t.updated_ms) / 1000 : -1LL);
+                     t.total, t.qa, t.dev, t.have ? (long long)(esp_timer_get_time() / 1000 - t.updated_ms) / 1000 : -1LL, s_perm, s_exp, s_user);
     for (int i = 0; i < t.nlists && o < (int)sizeof m - 80; i++) {
         esc_json(b, sizeof b, t.lists[i].name);
         o += snprintf(m + o, sizeof m - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, t.lists[i].n, t.lists[i].kind);
@@ -438,6 +503,7 @@ static esp_err_t trello_post(httpd_req_t* req)
         }
     }
     if (changed) {
+        s_perm[0] = s_exp[0] = s_user[0] = 0;  // ask Trello again about the (new) token
         save();
     }
     if (changed || (httpd_query_key_value(body, "refresh", v, sizeof v) == ESP_OK)) {

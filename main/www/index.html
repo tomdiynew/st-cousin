@@ -496,7 +496,8 @@ async function tr(kv){
       !j.running?'Saved. Switch the board to the Trello mode to fetch.':
       j.state==3?'⚠️ '+esc(j.err):j.have?'':'Loading…';
     $('tr_stat').innerHTML=(j.have?'<b>'+esc(j.name)+'</b>: <b>'+j.total+'</b> open · <b style="color:#ff9632">'+j.qa_n+'</b> in QA review · <b style="color:#3cc878">'+j.dev_n+
-      '</b> in development<br>updated '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+(st?'<br>':''):'')+st;
+      '</b> in development<br>updated '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+(st?'<br>':''):'')+st+
+      (j.perm?'<br>Token: <b style="color:'+(j.perm=='read only'?'#3cc878':'#ff6a5a')+'">'+esc(j.perm)+'</b> · expires '+esc(j.expires)+(j.user?' · account <b>'+esc(j.user)+'</b>':''):'');
     $('tr_lists').innerHTML=j.lists.map(l=>'<div class="item"><span class="t">'+esc(l.name)+'</span>'+(l.kind?'<span class="pill" style="background:'+TRK[l.kind][1]+'">'+TRK[l.kind][0]+'</span>':'')+' <b>'+l.n+'</b></div>').join('');
   }catch(e){}
 }
