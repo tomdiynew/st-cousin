@@ -249,12 +249,12 @@ static esp_err_t pw_post(httpd_req_t* req)
     body_of(req, b, sizeof b);
     httpd_query_key_value(b, "new", pw, sizeof pw);
     url_dec(pw);
+    if (pw[0] && strlen(pw) < 4) {
+        httpd_resp_set_status(req, "400 Bad Request");
+        return httpd_resp_sendstr(req, "{\"error\":\"At least 4 characters\"}");
+    }
     esp_fill_random(s_key, sizeof s_key);
     if (pw[0]) {
-        if (strlen(pw) < 4) {
-            httpd_resp_set_status(req, "400 Bad Request");
-            return httpd_resp_sendstr(req, "{\"error\":\"At least 4 characters\"}");
-        }
         esp_fill_random(s_salt, sizeof s_salt);
         pw_hash(pw, s_salt, s_hash);
         s_has_pw = true;
