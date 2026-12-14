@@ -18,3 +18,5 @@ CONFIG_ESP_TASK_WDT_PANIC=y
 # The screen is drawn by the main task: run it on CPU1, away from the MP3 decoder and Wi-Fi on CPU0
 # (Christmas mode dropped to ~20 fps with all three on CPU0)
 CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1=y
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y

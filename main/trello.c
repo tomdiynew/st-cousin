@@ -241,9 +241,9 @@ static int get(const char* path, char* buf, int n, chunk_fn chunk)
     if (esp_http_client_open(c, 0) == ESP_OK) {
         esp_http_client_fetch_headers(c);
         status = esp_http_client_get_status_code(c);
-        static char tmp[1024];
-        int         r;
-        while ((r = esp_http_client_read(c, chunk ? tmp : buf + got, chunk ? (int)sizeof tmp : n - 1 - got)) > 0) {
+        char* tmp = chunk ? malloc(1024) : NULL;
+        int   r;
+        while ((!chunk || tmp) && (r = esp_http_client_read(c, chunk ? tmp : buf + got, chunk ? 1024 : n - 1 - got)) > 0) {
             if (chunk) {
                 chunk(tmp, r);
             } else {
@@ -253,6 +253,7 @@ static int get(const char* path, char* buf, int n, chunk_fn chunk)
                 }
             }
         }
+        free(tmp);
         if (buf) {
             buf[got] = 0;
         }
@@ -277,6 +278,7 @@ static uint8_t s_kind[TRELLO_MAX_LISTS + 1];
 static long    s_today;  // days since 1970 (UTC), -1 = clock not set
 static int     s_oldest, s_stale, s_pend_list, s_pend_day;
 static char    s_carry[64];
+static char*   s_cbuf;  // 1024 + 64, only during a fetch
 static int     s_carry_n;
 static void card_age(int k, long day)
 {
@@ -290,7 +292,7 @@ static void card_chunk(const char* d, int len)
 {
     static const char PL_[] = "\"idList\":\"", PD_[] = "\"dateLastActivity\":\"";
     enum { PL = sizeof PL_ - 1, PD = sizeof PD_ - 1, M = PL + 25 };  // M >= PD + 10 too
-    static char b[1024 + 64];
+    char* b = s_cbuf;
     memcpy(b, s_carry, s_carry_n);
     memcpy(b + s_carry_n, d, len);
     const int n = s_carry_n + len;
@@ -370,12 +372,27 @@ static void qa_queue(trello_snap_t* t, const char* id, char* body, int n)
     }
 }
 
+#define BODY_N 6144
+static void fetch_in(char* body);
 static void fetch(void)
 {
-    static char body[6144];
-    char        path[96];
+    char* body = malloc(BODY_N);
+    s_cbuf     = malloc(1024 + 64);
+    if (body && s_cbuf) {
+        fetch_in(body);
+    } else {
+        set_err("Out of memory");
+    }
+    free(body);
+    free(s_cbuf);
+    s_cbuf = NULL;
+}
+
+static void fetch_in(char* body)
+{
+    char path[96];
     snprintf(path, sizeof path, "boards/%s?fields=name&lists=open&list_fields=name", s_cfg.board);
-    int st = get(path, body, sizeof body, NULL);
+    int st = get(path, body, BODY_N, NULL);
     if (st != 200) {
         set_err(st == 401 ? "Key or token rejected" : st == 400 || st == 404 ? "Board not found" : st < 0 ? "No connection to Trello" : "Trello error");
         if (st > 0) {
@@ -462,7 +479,7 @@ static void fetch(void)
     t.qa_stale    = s_stale;
     for (int i = 0; i < t.nlists; i++) {
         if (t.lists[i].kind == TR_KIND_QA) {
-            qa_queue(&t, s_ids[i], body, sizeof body);
+            qa_queue(&t, s_ids[i], body, BODY_N);
         }
     }
     t.state      = TR_OK;
@@ -474,7 +491,7 @@ static void fetch(void)
     if (!s_perm[0]) {  /* the token itself: read-only? expires? whose? (GET /1/tokens/<token>, /1/members/me) */
         char tp[140];
         snprintf(tp, sizeof tp, "tokens/%s?fields=dateExpires,permissions", s_cfg.tok);
-        if (get(tp, body, sizeof body, NULL) == 200) {
+        if (get(tp, body, BODY_N, NULL) == 200) {
             copy(s_perm, sizeof s_perm, strstr(body, "\"write\":true") ? "read + WRITE" : "read only");
             const char* e = strstr(body, "\"dateExpires\":");
             if (e && e[14] == '"') {
@@ -484,7 +501,7 @@ static void fetch(void)
             }
             ESP_LOGI(TAG, "token: %s, expires %s", s_perm, s_exp);
         }
-        if (get("members/me?fields=username", body, sizeof body, NULL) == 200) {
+        if (get("members/me?fields=username", body, BODY_N, NULL) == 200) {
             const char* u = strstr(body, "\"username\":\"");
             if (u) {
                 json_str(u + 12, s_user, sizeof s_user);
@@ -537,38 +554,44 @@ static void esc_json(char* o, int n, const char* s)
 
 static esp_err_t trello_get(httpd_req_t* req)
 {
-    static trello_snap_t t;
-    trello_snapshot(&t);
-    static char m[3600];
+    trello_snap_t* tp = malloc(sizeof *tp);
+    char*          m  = malloc(3600);
+    if (!tp || !m) {
+        free(tp), free(m);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory");
+    }
+    trello_snapshot(tp);
     char        b[120];
-    esc_json(b, sizeof b, t.board);
-    int o = snprintf(m, sizeof m, "{\"words\":{");
+    esc_json(b, sizeof b, tp->board);
+    int o = snprintf(m, (size_t)3600, "{\"words\":{");
     for (int k = 1; k < TR_KIND_COUNT; k++) {
-        o += snprintf(m + o, sizeof m - o, "%s\"%s\":\"%s\"", k > 1 ? "," : "", KIND_KEY[k], s_cfg.w[k]);  // words are clean()ed
+        o += snprintf(m + o, (size_t)3600 - o, "%s\"%s\":\"%s\"", k > 1 ? "," : "", KIND_KEY[k], s_cfg.w[k]);  // words are clean()ed
     }
-    o += snprintf(m + o, sizeof m - o, "},\"kind_n\":[");
+    o += snprintf(m + o, (size_t)3600 - o, "},\"kind_n\":[");
     for (int k = 0; k < TR_KIND_COUNT; k++) {
-        o += snprintf(m + o, sizeof m - o, "%s%d", k ? "," : "", t.kind_n[k]);
+        o += snprintf(m + o, (size_t)3600 - o, "%s%d", k ? "," : "", tp->kind_n[k]);
     }
-    o += snprintf(m + o, sizeof m - o, "],\"ship_this\":%d,\"ship_last\":%d,\"qa_oldest_d\":%d,\"qa_stale\":%d,\"queue\":[",
-                  t.ship_this, t.ship_last, t.qa_oldest_d, t.qa_stale);
-    for (int i = 0; i < t.nqa; i++) {
-        esc_json(b, sizeof b, t.qa_cards[i].name);
-        o += snprintf(m + o, sizeof m - o, "%s{\"name\":\"%s\",\"age_d\":%d}", i ? "," : "", b, t.qa_cards[i].age_d);
+    o += snprintf(m + o, (size_t)3600 - o, "],\"ship_this\":%d,\"ship_last\":%d,\"qa_oldest_d\":%d,\"qa_stale\":%d,\"queue\":[",
+                  tp->ship_this, tp->ship_last, tp->qa_oldest_d, tp->qa_stale);
+    for (int i = 0; i < tp->nqa; i++) {
+        esc_json(b, sizeof b, tp->qa_cards[i].name);
+        o += snprintf(m + o, (size_t)3600 - o, "%s{\"name\":\"%s\",\"age_d\":%d}", i ? "," : "", b, tp->qa_cards[i].age_d);
     }
-    esc_json(b, sizeof b, t.board);
-    o += snprintf(m + o, sizeof m - o,
+    esc_json(b, sizeof b, tp->board);
+    o += snprintf(m + o, (size_t)3600 - o,
                      "],\"key\":%d,\"token\":%d,\"board\":\"%s\",\"running\":%d,"
                      "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"perm\":\"%s\",\"expires\":\"%s\",\"user\":\"%s\",\"lists\":[",
-                     s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, s_task != NULL, t.state, t.err, b, t.have,
-                     t.total, t.qa, t.dev, t.have ? (long long)(esp_timer_get_time() / 1000 - t.updated_ms) / 1000 : -1LL, s_perm, s_exp, s_user);
-    for (int i = 0; i < t.nlists && o < (int)sizeof m - 80; i++) {
-        esc_json(b, sizeof b, t.lists[i].name);
-        o += snprintf(m + o, sizeof m - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, t.lists[i].n, t.lists[i].kind);
+                     s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, s_task != NULL, tp->state, tp->err, b, tp->have,
+                     tp->total, tp->qa, tp->dev, tp->have ? (long long)(esp_timer_get_time() / 1000 - tp->updated_ms) / 1000 : -1LL, s_perm, s_exp, s_user);
+    for (int i = 0; i < tp->nlists && o < (int)(size_t)3600 - 80; i++) {
+        esc_json(b, sizeof b, tp->lists[i].name);
+        o += snprintf(m + o, (size_t)3600 - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, tp->lists[i].n, tp->lists[i].kind);
     }
-    snprintf(m + o, sizeof m - o, "]}");
+    snprintf(m + o, (size_t)3600 - o, "]}");
     httpd_resp_set_type(req, "application/json");
-    return httpd_resp_sendstr(req, m);
+    const esp_err_t e = httpd_resp_sendstr(req, m);
+    free(tp), free(m);
+    return e;
 }
 
 static void url_dec(char* s)
@@ -603,7 +626,7 @@ static void clean(char* s, const char* extra)
 /* POST /api/trello: key, token, board (short link, id or the board's URL), words per kind (KIND_KEY); refresh=1; forget=1 */
 static esp_err_t trello_post(httpd_req_t* req)
 {
-    static char body[1024];
+    char body[1024];
     const int   n = req->content_len < (int)sizeof body - 1 ? req->content_len : (int)sizeof body - 1;
     for (int got = 0; got < n;) {
         const int r = httpd_req_recv(req, body + got, n - got);

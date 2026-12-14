@@ -426,6 +426,25 @@ void logbuf_init(void) {}
 void lights_init(void) {}
 void lights_preview(int ms) { (void)ms; }
 void lights_lamp(uint32_t rgb, int pct) { (void)rgb, (void)pct; }
+#include "sites.h"
+void sites_start(void) {}
+void sites_check_now(void) {}
+void sites_snapshot(sites_snap_t* t)  /* SIM_SITES=1: sample sites */
+{
+    static const struct { const char* n; int st, ms; const char* e; } S[] = {{"tomexp.com", 1, 182, ""},
+        {"printer.tomexp.com", 2, 0, "HTTP 502"}, {"stelingo.com", 1, 240, ""}, {"tomlucky.com", 1, 610, ""},
+        {"A very long site name for the wrap", 1, 95, ""}, {"mini1.tomexp.com", 1, 130, ""}};
+    memset(t, 0, sizeof *t);
+    t->checking = -1;
+    if (!getenv("SIM_SITES")) return;
+    t->n = 6, t->every_min = 10, t->checked_ms = 1, t->next_ms = 7 * 60000;
+    for (int i = 0; i < 6; i++) {
+        snprintf(t->s[i].name, sizeof t->s[i].name, "%s", S[i].n);
+        t->s[i].state = (uint8_t)S[i].st, t->s[i].ms = (uint16_t)S[i].ms;
+        snprintf(t->s[i].err, sizeof t->s[i].err, "%s", S[i].e);
+        t->up += S[i].st == 1, t->down += S[i].st == 2;
+    }
+}
 #include "trello.h"
 void trello_start(void) {}
 void trello_refresh(void) {}

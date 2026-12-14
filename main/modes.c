@@ -10,6 +10,7 @@
 #include "games.h"
 #include "eyecare.h"
 #include "trello.h"
+#include "sites.h"
 #include "dance.h"
 #include "gfx.h"
 #include "screen.h"
@@ -58,4 +59,5 @@ const mode_def_t g_modes[MODE_COUNT] = {
     [MODE_GAMES]   = {"games", "Games", UI_RGB(150, 90, 220), games_start, games_render, NULL, NULL, games_key},
     [MODE_EYE]     = {"eyecare", "Eye Care", UI_RGB(230, 160, 80), eye_start, eye_render, eye_long, eye_step, eye_key},
     [MODE_TRELLO]  = {"trello", "Trello", UI_RGB(40, 130, 220), trello_start, trello_render, trello_long, trello_step},
+    [MODE_SITES]   = {"sites", "Sites", UI_RGB(40, 180, 120), sites_start, sites_render, sites_long, sites_step},
 };

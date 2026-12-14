@@ -47,3 +47,7 @@ void ui_dim_rrect(int x, int y, int w, int h, int r, uint16_t* strip, int y0, in
 
 /* Centered message box for games: big `title`, then up to two small lines (NULL = none) */
 void ui_message_box(const char* title, const char* line1, const char* line2, uint16_t* strip, int y0, int y1);
+
+/* text into one or two lines of at most w px: breaks at the last space (or after a '-') that fits, else mid-word;
+ * a second line that is still too long ends in "..". Returns the number of lines (1 or 2). */
+int ui_wrap2(const ui_font_t* f, const char* text, int w, char* l1, char* l2, int n);

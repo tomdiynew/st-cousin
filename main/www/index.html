@@ -72,6 +72,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2d313d;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
 #toast.show{opacity:1}
 footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
+.si .bars{display:flex;gap:2px;margin-top:4px}.si .bars i{width:6px;height:10px;border-radius:2px}.mini{border:0;background:none;color:var(--dim);font-size:16px;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -82,6 +83,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 Calendar</button>
   <button data-t="trello">📋 Trello</button>
+  <button data-t="sites">🌍 Sites</button>
   <button data-t="todo">✅ To-do</button>
   <button data-t="alarm">⏰ Alarms</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
@@ -229,6 +231,29 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button class="btn gray" data-go="6">Switch to Trello</button>
 </section>
 
+<section id="sites">
+  <div class="card"><h2>Site monitor</h2><div id="si_stat" class="hint" style="margin:0">…</div><div id="si_list"></div>
+    <button class="btn" id="si_check" style="margin-top:10px">↻ Check now</button></div>
+  <div class="card"><h2>Add a site</h2>
+    <div class="row"><label>Address</label><input id="si_url" placeholder="https://example.com" style="width:60%"></div>
+    <div class="row"><label>Name (optional)</label><input id="si_name" maxlength="23" style="width:60%"></div>
+    <button class="btn" id="si_add">+ Add</button>
+    <p class="hint">Up to 12 sites. "Up" = the site answers with a status below 400 (or 401/403: alive, wants a login). A failed check is tried again after 5 s before the site counts as down.</p>
+  </div>
+  <div class="card"><h2>Options</h2>
+    <div class="row"><label>Check every</label><select id="si_every"><option value="1">1 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div>
+    <div class="row"><label>LED strip red while a site is down</label><label class="sw"><input type="checkbox" id="si_led"><span></span></label></div>
+    <p class="hint">The checks run while the board is in the Sites mode.</p>
+  </div>
+  <div class="card"><h2>Sound</h2>
+    <div class="row"><label>Play a sound</label><select id="si_snd"><option value="0">Never</option><option value="1">When a site goes down</option><option value="2">When a site goes down or is back up</option></select></div>
+    <div class="row"><label>Volume</label><span class="val" id="si_vol_v"></span></div>
+    <input type="range" id="si_vol" min="0" max="100" step="5">
+    <div class="row" style="gap:8px"><button class="btn gray" id="si_t1">▶ Site down</button><button class="btn gray" id="si_t2">▶ Back up</button></div>
+  </div>
+  <button class="btn gray" data-go="7">Switch to Sites</button>
+</section>
+
 <section id="cal">
   <div class="card"><h2>City (weather and time zone)</h2>
     <div class="hint" style="margin-top:0;color:var(--txt)" id="c_now">…</div>
@@ -270,7 +295,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="sys">
   <div class="card"><h2>At power on</h2>
-    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option><option value="6">Trello</option></select>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option><option value="6">Trello</option><option value="7">Sites</option></select>
   </div>
   <div class="card"><h2>Screen</h2>
     <div class="row"><label>Turn the picture upside down</label><label class="sw"><input type="checkbox" id="flip"><span></span></label></div>
@@ -281,7 +306,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Switches to four keys by itself the first time ◀, ▶ or Back is pressed.</p>
   </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button><button data-go="6">📋 Trello</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button><button data-go="6">📋 Trello</button><button data-go="7">🌍 Sites</button></div>
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
@@ -296,7 +321,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['Christmas','Claude','Calendar','To-do','Games','Eye Care','Trello'];
+const MODES=['Christmas','Claude','Calendar','To-do','Games','Eye Care','Trello','Sites'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -514,6 +539,43 @@ $('tr_wsave').onclick=()=>{const kv={};TRW.forEach(k=>kv[k[0]]=$('trw_'+k[0]).va
 $('tr_refresh').onclick=()=>{tr({refresh:1});toast('Fetching…');setTimeout(tr,6000)};
 document.querySelector('nav button[data-t="trello"]').addEventListener('click',()=>tr());
 setInterval(()=>{if($('trello').classList.contains('sel'))tr()},10000);
+
+/* ---- Sites ---- */
+let SI=[];
+async function si(kv){
+  try{const r=await fetch('/api/sites',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    const j=await r.json();SI=j.sites;
+    if(document.activeElement!==$('si_every'))$('si_every').value=j.every;$('si_led').checked=!!j.led;
+    if(document.activeElement!==$('si_snd'))$('si_snd').value=j.snd;
+    if(document.activeElement!==$('si_vol')){$('si_vol').value=j.vol;$('si_vol_v').textContent=j.vol+'%'}
+    const up=SI.filter(x=>x.state==1).length,dn=SI.filter(x=>x.state==2).length;
+    $('si_stat').innerHTML=!SI.length?'No sites yet: add one below.':
+      (dn?'<b style="color:#ff5a50">'+dn+' down</b> · ':'')+'<b style="color:#3cc878">'+up+' up</b>'+(SI.length-up-dn?' · '+(SI.length-up-dn)+' not checked yet':'')+
+      '<br>'+(j.checking>=0?'Checking '+(j.checking+1)+' of '+SI.length+'…':j.ago_s>=0?'checked '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+' · next in '+Math.max(0,Math.round(j.next_s/60))+' min':'')+
+      (j.running?'':'<br>Switch the board to the Sites mode to start checking.');
+    const fmt=s=>s<0?'':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d';
+    $('si_list').innerHTML=SI.map((x,i)=>{
+      const bars=[...Array(x.checks)].map((_,b)=>'<i style="background:'+((x.hist>>>(x.checks-1-b))&1?'#3cc878':'#ff5a50')+'"></i>').join('');
+      return '<div class="item si"><span class="pill" style="background:'+['#6e727c','#3cc878','#ff5a50'][x.state]+'">'+['…','up','down'][x.state]+'</span>'+
+      '<span class="t"><b>'+esc(x.name)+'</b> <a href="'+esc(x.url)+'" target="_blank" class="hint">'+esc(x.url)+'</a><br><span class="hint">'+
+      (x.state==2?esc(x.err)+' · down for '+fmt(x.for_s):x.state==1?x.ms+' ms · HTTP '+x.code+(x.for_s>=0?' · up for '+fmt(x.for_s):''):'not checked yet')+
+      (x.checks?' · '+Math.round(100*x.ups/x.checks)+'% of the last '+x.checks+' checks':'')+'</span><span class="bars">'+bars+'</span></span>'+
+      (i?'<button class="mini" data-up="'+i+'">↑</button>':'')+'<button class="mini" data-del="'+i+'">✕</button></div>'}).join('');
+    $('si_list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>si({op:'del',i:b.dataset.del}));
+    $('si_list').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>si({op:'up',i:b.dataset.up}));
+  }catch(e){}
+}
+$('si_add').onclick=()=>{const u=$('si_url').value.trim();if(!u)return toast('Enter an address');if(SI.length>=12)return toast('12 sites at most');
+  si({op:'set',i:SI.length,url:u,name:$('si_name').value.trim()});$('si_url').value=$('si_name').value='';toast('Added: checking')};
+$('si_check').onclick=()=>{si({op:'check'});toast('Checking…')};
+$('si_every').onchange=e=>si({every:e.target.value});
+$('si_led').onchange=e=>si({led:e.target.checked?1:0});
+$('si_snd').onchange=e=>si({snd:e.target.value});
+$('si_vol').oninput=e=>$('si_vol_v').textContent=e.target.value+'%';
+$('si_vol').onchange=e=>si({vol:e.target.value});
+$('si_t1').onclick=()=>si({test:1});$('si_t2').onclick=()=>si({test:2});
+document.querySelector('nav button[data-t="sites"]').addEventListener('click',()=>si());
+setInterval(()=>{if($('sites').classList.contains('sel'))si()},5000);
 
 /* ---- Claude ---- */
 const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['Done','#1e9664'],ready:['Ready','#5a606e']};

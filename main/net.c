@@ -34,6 +34,7 @@
 #include "lights.h"
 #include "eyecare.h"
 #include "trello.h"
+#include "sites.h"
 #include "wifi.h"
 #include "song.h"
 
@@ -440,6 +441,7 @@ void net_start(int mode)
     todo_register_http(srv);
     claude_register_http(srv);
     trello_register_http(srv);
+    sites_register_http(srv);
     logbuf_register_http(srv);
     manual_register_http(srv);
     cal_net_start();  // clock + weather (and time zone) in every mode: alarms need the time

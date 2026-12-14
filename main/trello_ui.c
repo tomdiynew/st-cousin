@@ -1,5 +1,6 @@
 /* Trello mode screen (see trello.h). View 0 = the three counts, views 1.. = the lists (a name too long for one line takes two). */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "gfx.h"
@@ -35,44 +36,6 @@ static uint16_t age_col(int d)
     return d < 0 ? UI_RGB(110, 114, 124) : d < 2 ? UI_RGB(60, 200, 120) : d < 5 ? UI_RGB(255, 180, 50) : UI_RGB(255, 90, 80);
 }
 
-/* name into one or two lines that fit `w` px: break at the last space that fits (else mid-word);
- * a second line that is still too long ends in ".." */
-static int split(const ui_font_t* f, const char* name, int w, char* l1, char* l2, int n)
-{
-    snprintf(l1, n, "%s", name);
-    l2[0] = 0;
-    if (ui_text_width(f, l1) <= w) {
-        return 1;
-    }
-    int cut = (int)strlen(l1);
-    while (cut > 1) {  // longest start that fits
-        l1[cut] = 0;
-        if (ui_text_width(f, l1) <= w) {
-            break;
-        }
-        cut--;
-    }
-    int brk = cut;
-    for (int i = cut; i > cut / 2; i--) {  // prefer a space in the second half
-        if (name[i] == ' ' || name[i] == '-') {
-            brk = name[i] == '-' ? i + 1 : i;
-            break;
-        }
-    }
-    snprintf(l1, n, "%.*s", brk, name);
-    const char* rest = name + brk;
-    while (*rest == ' ') {
-        rest++;
-    }
-    snprintf(l2, n, "%s", rest);
-    if (ui_text_width(f, l2) > w) {
-        for (int k = (int)strlen(l2) - 1; k > 0 && ui_text_width(f, l2) > w; k--) {
-            snprintf(l2 + k, n - k, "..");  // keeps l2[0..k) and ends in ".."
-        }
-    }
-    return 2;
-}
-
 static int name_w(const trello_snap_t* t, int i)  // room for the name next to the count
 {
     char c[12];
@@ -86,7 +49,7 @@ static int pages(const trello_snap_t* t, int* first)
     int np = 0, y = LIST_Y1;
     for (int i = 0; i < t->nlists; i++) {
         char      a[32], b[32];
-        const int h = split(&ui_font_m, t->lists[i].name, name_w(t, i), a, b, sizeof a) * LINE_H + ROW_GAP;
+        const int h = ui_wrap2(&ui_font_m, t->lists[i].name, name_w(t, i), a, b, sizeof a) * LINE_H + ROW_GAP;
         if (y + h > LIST_Y1 && np < MAX_PAGES) {
             first[np++] = i;
             y           = LIST_Y0;
@@ -99,10 +62,14 @@ static int pages(const trello_snap_t* t, int* first)
 
 void trello_step(int dir)
 {
-    static trello_snap_t t;
-    trello_snapshot(&t);
+    trello_snap_t* t = malloc(sizeof *t);
+    if (!t) {
+        return;
+    }
+    trello_snapshot(t);
     int       first[MAX_PAGES + 1];
-    const int n = N_FIXED + pages(&t, first);
+    const int n = N_FIXED + pages(t, first);
+    free(t);
     s_view      = ((s_view + dir) % n + n) % n;
 }
 
@@ -136,9 +103,13 @@ static void tile(int x, int w, int v, const char* label, uint16_t col, uint16_t*
 
 void trello_render(int64_t now, uint16_t* s, int y0, int y1)
 {
-    static trello_snap_t t;
+    static trello_snap_t* tp;  // allocated in this mode only (no static RAM taken in the other modes)
+    if (!tp && !(tp = malloc(sizeof *tp))) {
+        return;
+    }
+#define t (*tp)  // the code below reads t.xxx
     if (y0 == 0) {
-        trello_snapshot(&t);  // once per frame
+        trello_snapshot(tp);  // once per frame
     }
     gfx_vgrad(0, SCR_H, 0x0E1420, 0x07090E, s, y0, y1);
     const int      cx    = SCR_W / 2;
@@ -233,7 +204,7 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
         int y = 52, shown = 0;
         for (int i = 0; i < t.nqa; i++) {
             char      a[56], b[56];
-            const int nl = split(&ui_font_s, t.qa_cards[i].name, SCR_W - 62 - 14, a, b, sizeof a);
+            const int nl = ui_wrap2(&ui_font_s, t.qa_cards[i].name, SCR_W - 62 - 14, a, b, sizeof a);
             if (y + nl * 16 > 172) {
                 break;
             }
@@ -262,7 +233,7 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
         int y = LIST_Y0;
         for (int i = first[s_view - N_FIXED]; i < first[s_view - N_FIXED + 1]; i++) {
             char      a[32], b[32];
-            const int nl = split(&ui_font_m, t.lists[i].name, name_w(&t, i), a, b, sizeof a);
+            const int nl = ui_wrap2(&ui_font_m, t.lists[i].name, name_w(&t, i), a, b, sizeof a);
             gfx_circle(24, y + 11, 5, KIND_COL[t.lists[i].kind], 1, s, y0, y1);
             ui_text(&ui_font_m, a, 38, y, fg, s, y0, y1);
             if (nl == 2) {
@@ -286,3 +257,4 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
         gfx_circle(dx, 211, i == s_view ? 3.5f : 2.2f, i == s_view ? fg : UI_RGB(80, 84, 96), 1, s, y0, y1);
     }
 }
+#undef t

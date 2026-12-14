@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 
 #include "screen.h"
@@ -114,3 +115,42 @@ void ui_message_box(const char* title, const char* line1, const char* line2, uin
         ui_text_center(&ui_font_s, line2, W / 2, y + 80, UI_RGB(210, 214, 225), strip, y0, y1);
     }
 }
+
+/* name into one or two lines that fit `w` px: break at the last space that fits (else mid-word);
+ * a second line that is still too long ends in ".." */
+int ui_wrap2(const ui_font_t* f, const char* name, int w, char* l1, char* l2, int n)
+{
+    snprintf(l1, n, "%s", name);
+    l2[0] = 0;
+    if (ui_text_width(f, l1) <= w) {
+        return 1;
+    }
+    int cut = (int)strlen(l1);
+    while (cut > 1) {  // longest start that fits
+        l1[cut] = 0;
+        if (ui_text_width(f, l1) <= w) {
+            break;
+        }
+        cut--;
+    }
+    int brk = cut;
+    for (int i = cut; i > cut / 2; i--) {  // prefer a space in the second half
+        if (name[i] == ' ' || name[i] == '-' || name[i] == '.' || name[i] == '/') {
+            brk = name[i] == ' ' ? i : i + 1;
+            break;
+        }
+    }
+    snprintf(l1, n, "%.*s", brk, name);
+    const char* rest = name + brk;
+    while (*rest == ' ') {
+        rest++;
+    }
+    snprintf(l2, n, "%s", rest);
+    if (ui_text_width(f, l2) > w) {
+        for (int k = (int)strlen(l2) - 1; k > 0 && ui_text_width(f, l2) > w; k--) {
+            snprintf(l2 + k, n - k, "..");  // keeps l2[0..k) and ends in ".."
+        }
+    }
+    return 2;
+}
+

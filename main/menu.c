@@ -161,6 +161,16 @@ static void icon(int m, float x, float y, float k, uint16_t fg, uint16_t acc, fl
         rrect((int)(x - 5 * k), (int)(y - 15 * k), (int)(10 * k), (int)(16 * k), (int)(2 * k), acc, s, y0, y1);
         rrect((int)(x + 7 * k), (int)(y - 15 * k), (int)(10 * k), (int)(21 * k), (int)(2 * k), acc, s, y0, y1);
         break;
+    case MODE_SITES:  // a screen with a pulse line
+        rrect((int)(x - 22 * k), (int)(y - 17 * k), (int)(44 * k), (int)(32 * k), (int)(5 * k), fg, s, y0, y1);
+        rrect((int)(x - 18 * k), (int)(y - 13 * k), (int)(36 * k), (int)(24 * k), (int)(3 * k), acc, s, y0, y1);
+        gfx_capsule(x - 15 * k, y, x - 7 * k, y, 1.8f * k, fg, a, s, y0, y1);
+        gfx_capsule(x - 7 * k, y, x - 3 * k, y - 8 * k, 1.8f * k, fg, a, s, y0, y1);
+        gfx_capsule(x - 3 * k, y - 8 * k, x + 2 * k, y + 7 * k, 1.8f * k, fg, a, s, y0, y1);
+        gfx_capsule(x + 2 * k, y + 7 * k, x + 6 * k, y, 1.8f * k, fg, a, s, y0, y1);
+        gfx_capsule(x + 6 * k, y, x + 15 * k, y, 1.8f * k, fg, a, s, y0, y1);
+        gfx_capsule(x - 8 * k, y + 21 * k, x + 8 * k, y + 21 * k, 2.4f * k, fg, a, s, y0, y1);
+        break;
     default:  // to-do: three ticked / open rows
         for (int r = 0; r < 3; r++) {
             const float ry = y - 14 * k + r * 14 * k;
