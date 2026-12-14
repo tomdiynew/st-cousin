@@ -3,30 +3,40 @@
 > **在新电脑上开发 / 升级板子 / 发版本：看 [DEVELOP.md](DEVELOP.md)**（`tools/setup.sh` 一键搭环境）。用户说明书：`manual/`，也在板子设置页的 📖 标签里。各版本固件：GitHub Releases。
 
 经典 ESP32（ESP32-WROOM-32，`a4:cf:12:81:71:04`）+ 1.5" 240×280 屏（FPC-1502401 / GC9306，和 C3 眼睛板同一块）+ 功放（首选 MAX98357A I2S 模块，备选手上的 HAA8002D）。
-**一个按键**（板载 BOOT 键）在三个模式之间切换。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库：
+四个前面板按键（◀ GPIO32、▶ GPIO25、OK GPIO21 = BOOT、返回 GPIO19；只接 BOOT 也能用单键操作）+ 48 灯 WS2812B 灯带（GPIO22）。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库。
 
-
-| 模式 | 内容 | 用到的无线 |
+| 模式（菜单顺序 = NVS 里的编号） | 内容 | 网络 |
 |---|---|---|
-| 1 圣诞 | 圣诞老人弹吉他跳舞 + 循环播放 Feliz Navidad（和 C3 眼睛板 v1.4.3 一样） | 全关 |
-| 2 Claude | 电脑上 Claude Code 的状态（工作中 / 等你确认 / 完成 / 睡觉）→ 不同表情 | Wi-Fi（钩子直接发到板子） |
-| 3 日历 | 时间、日期、星期、周数、天气和五天预报、节日倒数、待办；长按换画面 | Wi-Fi |
-| 4 待办 | 待办清单（网页编辑），长按翻页 | Wi-Fi 网页 |
-| 任何模式 | 闹钟（网页设置，短按停、长按贪睡） | Wi-Fi 对时 |
+| 0 圣诞 | 圣诞老人弹吉他跳舞 + Feliz Navidad，灯带随音乐 | 不需要 |
+| 1 Claude | 电脑上 Claude Code 的状态 → 表情 + 灯带 + 提示音（最多 4 个会话） | Wi-Fi（hook 直接 POST 到板子） |
+| 2 日历 | 时间、日期、周数、天气 + 五天预报、节日倒数、待办 | Wi-Fi（SNTP + Open-Meteo） |
+| 3 待办 | 待办清单（网页编辑） | 网页 |
+| 4 游戏 | Snake、Bricks、Blocks | 不需要 |
+| 5 护眼灯 | 灯带当暖白台灯 + 20-20-20 休息提醒 | 不需要 |
+| 6 Trello | QA 台、QA 队列、各列数量、最多 4 张关注卡片（每分钟） | Wi-Fi（HTTPS 直连 Trello） |
+| 7 网站监控 | 最多 12 个网站，每 N 分钟检查，挂了响 + 灯带变红 | Wi-Fi（HTTP/HTTPS） |
+| 任何模式 | 闹钟 + 倒计时（菜单卡片 ⏰ Alarms），灯光设置（菜单卡片 💡 Lights） | 对时 |
 
-状态：**开发中**。v0.3.0（2026-12-09）：模式 1 圣诞（动画 + 歌）、主菜单、Wi-Fi 更新；2–4 还是占位页。NES 游戏机模式已删除（用户 2026-12-09）。
+状态：v0.34.1（2026-12-14）。各版本见 git tag / GitHub Releases。
 
 > 计划 + 直观接线图（ESP32 俯视图，30/38 针可切换）合在一页：https://claude.ai/artifact/CZ5vSQoKKWe132yH6BduR6（源：`plan/` + `docs/wiring.html`）
 
-## 按键（只有一个：BOOT = GPIO0）
+## 按键
 
-- **上电**：打开主菜单（背后是静音的圣诞画面），**不放音乐**（v0.5.1 起，用户 2026-12-09）。长按进入某个模式才开始（选圣诞才放歌）。
-- **短按**：打开主菜单（三个模式的列表，当前模式标 now）。菜单里短按 = 下一项，长按 = 进入；进入当前模式 = 关闭菜单。
-- **长按 ≥ 1 s**（菜单外）：模式内操作
-  - 1 圣诞：再放一遍；Claude、日历：以后再定
-- 进入别的模式 = 把它写进 NVS（键 `once`，只管下一次启动）后**重启**（约 1.5 s）。原因：WROOM-32 没有 PSRAM（只有 520 KB 内存），经典蓝牙、BLE、Wi-Fi 不能同时常驻，每次只启动当前模式需要的那一个，最稳。断电再上电又回到主菜单。
-- 外壳上想要一个大按钮：并联在 GPIO0 和 GND 之间即可（或接 GPIO32，见下）。
-- 注意：按住 BOOT 再上电/复位 = 进入烧录模式，这是正常的。
+| | 在模式里 | 在菜单里 |
+|---|---|---|
+| OK 短按 | 打开菜单 | 打开选中的模式 / 卡片 |
+| **OK 长按** | **这个模式的设置面板**（v0.34 起，见下） | 打开 |
+| ◀ ▶ | 模式内上一个 / 下一个（日历画面、待办页、Claude 会话、圣诞音量…） | 左右滑 |
+| 返回 | 回菜单 | — |
+| 按住 8 秒 | 打开 Wi-Fi 设置热点 | |
+
+- 单键（只有 BOOT）：短按 = 菜单 / 下一项，长按 = 设置面板 / 打开，双击 = 返回。第一次按 ◀ ▶ 返回时自动切到四键用法。
+- 进入别的模式 = 把它写进 NVS（键 `once`）后**重启**（约 2 s）：WROOM-32 没有 PSRAM，每次只启动当前模式需要的东西。
+- 开机按着的键会被忽略（v0.14.1）。按住 BOOT 再上电 = 烧录模式。
+
+### 设置面板（v0.34.0，`main/panel.c` + `main/mode_panels.c`）
+每个模式（游戏除外）长按 OK 打开自己的设置面板：模式自己的设置 + 它的灯光 + 它的声音；原来长按的功能（再放一遍、下一个画面、下一页、立即刷新、立即检查、下一个会话）变成面板里的 **Go** 行。OK 下一行，◀ ▶ 改值（声音、灯光马上试听 / 预览），返回保存关闭。新模式要加面板：在 `mode_panels.c` 写 `prow_t` 数组并加进 `g_panels[]`。
 
 ## 引脚
 
@@ -101,18 +111,24 @@ USB 5 V 供电即可。功放大音量时峰值电流约 1 A，USB 口最好能�
 
 v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + 动画）。注意：将来加经典蓝牙音箱（A2DP）可能超过 1.56 MB，那时要么改用 `-Os` 编译，要么缩小 song 分区（歌转低码率），分区表一改就得再插一次 USB。
 
-## 设置网页（v0.6.0 起）
+## 设置网页
 
-- 手机连同一个热点，打开 **http://st-cousin.local**（mDNS；不行就用 IP，菜单模式下 `tools/push.sh info` 能看到）。页面在固件里（`main/www/index.html`），没有密码（只在局域网）。
-- 分页：圣诞（音量马上生效、循环、每遍停顿、再放一遍、开机直接进圣诞）、Claude / 日历（还没做）、系统（开机进入：主菜单或某个模式；切换模式；状态；重启）。
-- 设置存在 NVS `buddy`（`main/settings.c`）；接口 `GET/POST /api/settings`（`key=value&...`）、`POST /api/action?do=mode&m=N|replay|restart`。
-- 蓝牙模式下 Wi-Fi 关着，页面打不开：拔电再插回到菜单。
-- 功放：开机先关，没声音 1 秒后自动关（SD 拉低），有声音再开，静音时不沙沙。I2S 时钟用 APLL。
+- 打开 **http://<板子 IP>**（或 http://st-cousin.local）。页面在固件里（`main/www/index.html`）。
+- v0.32 起：白色侧边栏（Modes / Board / Help 三组，线条图标，选中项浅蓝），浅色主题、蓝色主色 #15bbf0；手机上侧边栏收成 ☰ 抽屉。站点名和标志都是 st-cousin 自己的。
+- 分页：Christmas、Claude Code、Calendar、Trello、Site monitor、To-do、Lights、Alarms、System（v0.34.1 起 Wi-Fi 的添加 / 删除也在 System 最上面；旧链接 `#wifi` 自动跳到 System）、Manual。
+- Claude 页的安装命令用板子当前的真实 IP；没联网、在设置热点上或拿不到 IP 时显示 `{your IP}`。说明书里的 `{your IP}` 也在加载时换成板子的 IP。
+- 设置存在 NVS `buddy`（`main/settings.c`）；接口 `GET/POST /api/settings`、`POST /api/action?do=mode&m=N|replay|restart|setup`。
+
+### 密码（v0.32.0，`main/auth.c`）
+- 可选。System → Password 设置 / 修改 / 删除；设了以后新浏览器先看到 “Sign in to st-cousin” 登录页，cookie `stc` 一年有效；改密码 = 其他浏览器全部退出。
+- 密码只存加盐 SHA-256（2000 轮）；连续错 5 次锁 60 秒。
+- 不需要登录：`/`、`/api/info`、`/m/*`（说明书 + hook 安装脚本）、Claude hook 的事件 POST。开发版固件里请求头 `X-Token: <.admin_token>` 也能通过（`tools/push.sh` 用它）；发布版的 token 是公开的 `st-cousin`，所以设了密码后不能用它绕过。
+- 忘了密码：板子上按住 OK 8 秒打开设置热点，热点开着时页面不要密码。
 
 ## Wi-Fi 设置（v0.8.0 起，不再写死在固件里）
 
 - 记住最多 **5 个** Wi-Fi（NVS `wifi`/`nets`），开机连能找到的那个。第一次开机从 `secrets.h` 导入原来的网络（A15 热点、Redmi2、TomPixel9、Redmi7）。
-- **换网络**：页面 🌐 Wi-Fi → 扫描 → 点一个 → 输密码 → 连接。板子先试新的，连上才保存（排第一）；连不上 20 秒内自动回到原来的网络（实测 12 秒）。
+- **换网络**：页面 ⚙️ System 最上面的 Wi-Fi 卡片 → 扫描 → 点一个 → 输密码 → 连接。板子先试新的，连上才保存（排第一）；连不上 20 秒内自动回到原来的网络（实测 12 秒）。
 - **到了新地方**：记住的都连不上 1 分钟后，板子自己开热点 **`st-cousin`**（没有密码），屏幕显示二维码（`WIFI:S:st-cousin;T:nopass;;`），手机相机扫码或手动连上后会自动弹出设置页（DNS 全部指向 192.168.4.1 + 未知网址 302 跳转，iOS/Android 的连网检测都会弹）。后台继续试旧网络，连上 30 秒且没人连热点就关热点。
 - **强制打开**：按住键 8 秒，或页面「现在打开设置热点」（10 分钟），或 `POST /api/action?do=setup`。
 - **忘记**：页面里删单个，或「忘记全部 Wi-Fi」（送人之前用）。
@@ -183,12 +199,23 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 ### 2 Claude 状态（v0.10.0 起，用 Wi-Fi 不用蓝牙）
 - 电脑上 Claude Code 的钩子（`tools/claude/st-cousin-hook.py`）把每一步 POST 到板子 `/api/claude`：会话 id、事件、项目文件夹名、工具名。钩子 fork 到后台发送，不拖慢 Claude。
 - 装（不需要仓库，v0.20+）：`curl -s http://<板子 IP>/m/claude-install.sh | ST_COUSIN=<板子 IP> sh`（板子从 roms 分区提供 install.sh 和 hook，`tools/push.sh manual` 更新；网页 🤖 页有复制按钮）。或者在仓库里：`ST_COUSIN=<板子 IP> tools/claude/install.sh`（记住地址到 `~/.config/st-cousin/host`；不给就用 st-cousin.local，但 A15 热点上 mDNS 不通）。卸载 `--remove`。改的是 `~/.claude/settings.json`（备份 `.bak-st-cousin`），新开的会话生效（当前会话也实测生效）。
-- 屏幕：robot-eyes（`main/robot_eyes.c`，拷自 tomdiynew/robot-eyes 5d82f78）。Working = 四处看 + 工具名；Needs you! = 惊讶 + 橙框闪；Done = 开心（8 秒后眨眼）；5 分钟没动静 = 疑惑 "Quiet..."；10 分钟 = 睡。最多 4 个会话，显示最急的，右上 "+N"；长按 = 下一个会话。Claude 模式下有提示音（设置页可关）。
+- 屏幕：robot-eyes（`main/robot_eyes.c`，拷自 tomdiynew/robot-eyes 5d82f78）。Working = 四处看 + 工具名；Needs you! = 惊讶 + 橙框闪；Done = 开心（8 秒后眨眼）；5 分钟没动静 = 疑惑 "Quiet..."；10 分钟 = 睡。最多 4 个会话，显示最急的，右上 "+N"；◀ ▶ 换会话。声音（v0.33）：什么时候响（关 / 两种 / 只在需要你时 / 只在完成时）+ 单独音量（NVS `csnd`、`cvol`），网页和设置面板都能改。
 
 ### 4 待办 + 闹钟（v0.10.0 起）
-- 待办：20 条 × 46 字母（只能英文），NVS `todo`；设置页增删、勾选、上移、清除已完成。屏幕：模式 4「To-do」，也是日历的第 4 个画面；多于 7 条时长按翻页。
+- 待办：20 条 × 46 字母（只能英文），NVS `todo`；设置页增删、勾选、上移、清除已完成。屏幕：模式 4「To-do」，也是日历的第 4 个画面；多于 7 条时 ◀ ▶ 翻页。
 - 闹钟：6 个，时间 + 星期（不选 = 一次性，响后自动关）+ 标签，NVS `alarms`。任何模式都检查；响铃时全屏铃铛 + 嘀嘀声（30 秒内渐响，最多 3 分钟），短按停、长按贪睡 5 分钟。圣诞歌在响铃时暂停（`main/beeper.c` 的 `g_audio_hold`）。设置页可测试、调音量（默认 60 %）。
 - 对时和天气现在所有模式都跑（闹钟要时间）。
+
+### 6 Trello（v0.28–v0.31，`main/trello.c`、`trello_ui.c`）
+- 板子自己用 HTTPS 访问 api.trello.com（证书包 + 交叉签名根证书），只在这个模式下每 5 分钟取一次。key + token 只存在 NVS `trello`，网页只写不读。token 是只读的。
+- 按列名关键词把每列归到流程的某一步（网页可改）；QA 台、QA 队列（按等待天数着色）、各列分页。
+- **关注卡片**（v0.31）：网页粘贴卡片链接（最多 4 张，NVS `watch` 存短链接 id），每分钟取一次 `cards/<id>?list=true&actions=…`：名称、所在列、几天没动、截止日期、最近两条移动 / 评论。卡片被移动时响一声并跳到它（开关 + 音量 NVS `tsnd`、`tvol`）。
+- 坑：请求 URL 原来只有 300 字节，带 token 的长 URL 被截断 → Trello 回 “invalid app token”；现在 600 字节，太长就报错不发。
+
+### 7 网站监控（v0.30，`main/sites.c`、`sites_ui.c`）
+- 网页编辑最多 12 个网站（NVS `sites`），每 N 分钟（默认 10）在这个模式下检查：状态码 < 400 或 401/403 = 正常；失败 5 秒后再试一次才算挂。
+- 挂了：提示音（关 / 挂了时 / 挂了和恢复时，单独音量）+ 灯带变红（可关）。
+- 坑：Cloudflare 的站点证书链经 GTS Root R4 交叉签到 GlobalSign Root CA，需要 `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y`；TLS 内存不够要 `CONFIG_MBEDTLS_DYNAMIC_BUFFER=y`，Trello / Sites 的大缓冲只在用的时候 malloc。
 
 ### 调试
 - `curl http://<板子>/api/log`：重启原因 + 上次启动的最后 3 KB 日志（RTC 内存，崩溃也不丢）+ 这次的日志。
@@ -259,11 +286,11 @@ tools/push.sh song x.mp3        # 换歌（≤ 576 KB）
 - 充电器至少 5 V 3 A（ESP32 ~0.5 A + 功放 ~0.8 A 峰值 + 灯带 1.2 A）。
 - 灯效：圣诞跟音乐跳彩虹、Claude 状态色（工作橙、等你红闪、完成绿）、音箱音量条、日历按天气配色。
 
-## 使用说明书（v0.11）
+## 使用说明书
 
-设置页「📖 Manual」标签显示详细说明书（English / 中文 / Українська，跟浏览器语言，可切换），每个功能都有屏幕截图和设置页截图。
-说明书不在固件里，而在 `roms` 数据分区（256 KB）里，板子用 `/m/<文件名>` 提供（`main/manual.c`，html 以 gzip 存放）。
+设置页「Manual · 说明」显示详细说明书，**只有 English 和中文**（2026-12-14 用户：乌克兰语去掉，不做其他语言），跟浏览器语言，可切换；每个功能都有屏幕截图和设置页截图。
+说明书不在固件里，而在 `roms` 数据分区（256 KB，现在用了约 94 %）里，板子用 `/m/<文件名>` 提供（`main/manual.c`，html 以 gzip 存放）。
 
-- 文字：`manual/manual-{en,zh,uk}.html`（HTML 片段，图片写 `/m/<名>`）
-- 截图：`tools/manual_shots.sh` → `manual/img/`（屏幕来自模拟器 tools/sim，设置页截图用 headless Chrome 经本地代理加载本仓库的页面 + 板子的 API；需要板子在线，先在板子上放点示例待办/闹钟）
+- 文字：`manual/manual-{en,zh}.html`（HTML 片段，图片写 `/m/<名>`；写 `{your IP}` 的地方在网页上自动换成板子的 IP）
+- 截图：`tools/manual_shots.sh` → `manual/img/`（屏幕来自模拟器 tools/sim，64 色 PNG；设置页截图用 headless Chrome 经本地代理加载本仓库的页面 + 板子的 API（带 `.admin_token`，所以设了密码也行），400 px 宽 WebP q35）
 - 打包上传：`tools/push.sh manual`（`tools/make_manual.py` → build/manual.bin → `/api/part/roms`），不用刷固件

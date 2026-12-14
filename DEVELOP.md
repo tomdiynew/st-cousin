@@ -57,7 +57,7 @@ curl http://st-cousin.local/api/log   # 看日志：重启原因 + 上次和这�
 | `tools/manual_shots.sh` | 重新生成说明书里的截图（要板子在线） |
 | `tools/sim/run_demo.sh` | 录模拟器演示 → `art/sim-demo.gif` |
 
-板子在设置页 **http://st-cousin.local**（没有 mDNS 的系统用 IP）。模拟器跑的是真实固件代码，只是没有声音和网络，参数见 README「模拟器」。
+板子在设置页 **http://st-cousin.local**（没有 mDNS 的系统用 IP）。网页可以设密码（System → Password）；忘了就在板子上按住 OK 8 秒开设置热点，热点开着时不要密码。模拟器跑的是真实固件代码，只是没有声音和网络，参数见 README「模拟器」。
 
 ## 4. 版本号和发布
 
@@ -104,10 +104,10 @@ ST_COUSIN=st-cousin.local tools/claude/install.sh      # 卸载：tools/claude/i
 
 | 路径 | 内容 |
 |---|---|
-| `main/` | 固件：`main.c`（主循环、按键分发）、`modes.c`（4 个模式）、`menu.c`、`calendar.c`、`claude.c`、`todo.c`、`alarm.c`、`song.c`/`beeper.c`/`audio_out.c`（声音）、`net.c`（网页和 API）、`wifi.c`、`button.c`、`board.h`（**所有引脚**） |
+| `main/` | 固件：`main.c`（主循环、按键分发）、`modes.c`（8 个模式）、`panel.c` + `mode_panels.c`（长按 OK 的设置面板）、`menu.c`、`calendar.c`、`claude.c`、`todo.c`、`alarm.c`、`trello.c`、`sites.c`、`auth.c`（网页密码）、`song.c`/`beeper.c`/`audio_out.c`（声音）、`net.c`（网页和 API）、`wifi.c`、`button.c`、`board.h`（**所有引脚**） |
 | `main/www/index.html` | 设置网页（编进固件） |
 | `components/esp_lcd_gc9306` | 屏幕驱动（GC9306 / GC9307 自动识别） |
-| `manual/` | 用户说明书（英 / 中 / 乌克兰语）+ 图片，`tools/make_manual.py` 打包 |
+| `manual/` | 用户说明书（只有英文和中文）+ 图片，`tools/make_manual.py` 打包 |
 | `tools/` | `setup.sh`、`push.sh`、`release.sh`、`sim/`（模拟器）、`claude/`（hook）、`manual_shots.sh` |
 | `docs/` | 接线图（`wiring.html`）、外壳草图（`enclosure.html`），都会嵌进计划页 |
 | `plan/` | 计划页：`tasks.json` → `python3 plan/build_plan.py` → `plan.html` |
@@ -116,6 +116,6 @@ ST_COUSIN=st-cousin.local tools/claude/install.sh      # 卸载：tools/claude/i
 ## 8. 常见问题
 
 - **`tools/push.sh` 找不到板子**：先看板子屏幕上是不是在设置热点；能打开 http://st-cousin.local 就用 `HOST=st-cousin.local tools/push.sh …`。macOS 第一次可能要在「系统设置 → 隐私与安全性 → 本地网络」里允许终端。
-- **`401` / 口令错误**：`.admin_token` 和板子固件里的不一样，见第 2 节。
+- **`401` / 口令错误**：`.admin_token` 和板子固件里的不一样，见第 2 节。网页设了密码时，curl 要带 `-H "X-Token: $(cat .admin_token)"`（开发版固件才认；发布版的公开 token 不能绕过密码）。
 - **编译报一堆奇怪的错**：确认是 ESP-IDF v6.1（`git -C ~/esp/esp-idf describe --tags`），删掉 `build/` 重来；`sdkconfig` 不进 git，会从 `sdkconfig.defaults` 重新生成。
 - **开机就自动打开圣诞放歌**：OK 键（GPIO21）那根线接错、一直是按下状态。4 脚按键要接对角两脚。v0.14.1 起开机时已经按下的键会被忽略。
