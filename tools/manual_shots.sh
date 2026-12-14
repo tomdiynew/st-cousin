@@ -69,7 +69,7 @@ for f in glob.glob("manual/img/*"):
     os.remove(f)
 for d in sorted(glob.glob(O + "/raw/*")):
     fs = sorted(glob.glob(d + "/f_*.ppm"))
-    q = Image.open(fs[-1]).convert("RGB").quantize(colors=96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    q = Image.open(fs[-1]).convert("RGB").quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     q.save("manual/img/%s.png" % os.path.basename(d), optimize=True)
 for f in sorted(glob.glob(O + "/page/*.png")):
     im = Image.open(f).convert("RGB")
