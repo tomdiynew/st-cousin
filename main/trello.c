@@ -16,14 +16,24 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "wifi.h"
+#include "cal_data.h"
+#include "cal_net.h"
 
 static const char* TAG = "trello";
 
 #define EVERY_MS (5 * 60 * 1000)
 
+/* words per kind (index = TR_KIND_*), NVS keys w1..w7 */
+#define WORDS_N 48
 static struct {
-    char key[40], tok[100], board[32], qa[48], dev[48], done[48];
-} s_cfg = {.qa = "qa,review,test", .dev = "progress,doing,dev,develop,coding", .done = "done,closed,released,shipped,archive"};
+    char key[40], tok[100], board[32];
+    char w[TR_KIND_COUNT][WORDS_N];
+} s_cfg = {.w = {[TR_KIND_TODO] = "to do,todo,backlog", [TR_KIND_DEV] = "develop,progress,doing,translat,coding",
+                 [TR_KIND_REVIEW] = "review", [TR_KIND_QA] = "qa,test", [TR_KIND_PASSED] = "done,passed",
+                 [TR_KIND_RELEASE] = "release", [TR_KIND_DELIVERED] = "deliver,shipped,released,archive"}};
+static const char* const KIND_KEY[TR_KIND_COUNT] = {"", "todo", "dev", "review", "qa", "passed", "release", "delivered"};
+static const uint8_t     KIND_ORDER[] = {TR_KIND_DELIVERED, TR_KIND_RELEASE, TR_KIND_PASSED, TR_KIND_QA,
+                                         TR_KIND_REVIEW, TR_KIND_DEV, TR_KIND_TODO};
 
 static trello_snap_t     s_snap;
 static portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -55,8 +65,13 @@ static void load(void)
     }
     size_t n;
 #define GET(k, f) (n = sizeof s_cfg.f, nvs_get_str(h, k, s_cfg.f, &n))
-    GET("key", key), GET("tok", tok), GET("board", board), GET("qa", qa), GET("dev", dev), GET("done", done);
+    GET("key", key), GET("tok", tok), GET("board", board);
 #undef GET
+    for (int k = 1; k < TR_KIND_COUNT; k++) {
+        const char nk[] = {'w', (char)('0' + k), 0};
+        n               = WORDS_N;
+        nvs_get_str(h, nk, s_cfg.w[k], &n);
+    }
     nvs_close(h);
 }
 
@@ -67,7 +82,10 @@ static void save(void)
         return;
     }
     nvs_set_str(h, "key", s_cfg.key), nvs_set_str(h, "tok", s_cfg.tok), nvs_set_str(h, "board", s_cfg.board);
-    nvs_set_str(h, "qa", s_cfg.qa), nvs_set_str(h, "dev", s_cfg.dev), nvs_set_str(h, "done", s_cfg.done);
+    for (int k = 1; k < TR_KIND_COUNT; k++) {
+        const char nk[] = {'w', (char)('0' + k), 0};
+        nvs_set_str(h, nk, s_cfg.w[k]);
+    }
     nvs_commit(h);
     nvs_close(h);
 }
@@ -242,34 +260,113 @@ static int get(const char* path, char* buf, int n, chunk_fn chunk)
     return status;
 }
 
-/* card stream: count `"idList":"<24 hex>"` per list; matches may straddle two chunks */
-static int  s_cnt[TRELLO_MAX_LISTS + 1], s_cards;
-static char s_carry[64];
-static int  s_carry_n;
+/* "2026-12-10..." -> days since 1970 (-1 if not a date) */
+static long day_of(const char* p)
+{
+    if (p[4] != '-' || p[7] != '-') {
+        return -1;
+    }
+    return cal_day_number(atoi(p), atoi(p + 5), atoi(p + 8));
+}
+
+/* card stream: count `"idList":"<24 hex>"` per list and pair it with the card's `"dateLastActivity":"<date>"` (either
+ * order) for the QA ages; matches may straddle two chunks */
+static int     s_cnt[TRELLO_MAX_LISTS + 1], s_cards;
+static uint8_t s_kind[TRELLO_MAX_LISTS + 1];
+static long    s_today;  // days since 1970 (UTC), -1 = clock not set
+static int     s_oldest, s_stale, s_pend_list, s_pend_day;
+static char    s_carry[64];
+static int     s_carry_n;
+static void card_age(int k, long day)
+{
+    if (s_kind[k] == TR_KIND_QA && s_today >= 0 && day >= 0) {
+        const int age = (int)(s_today - day);
+        s_oldest      = age > s_oldest ? age : s_oldest;
+        s_stale += age >= 3;
+    }
+}
 static void card_chunk(const char* d, int len)
 {
-    static const char PAT[] = "\"idList\":\"";
-    enum { PL = sizeof PAT - 1, M = PL + 24 };
+    static const char PL_[] = "\"idList\":\"", PD_[] = "\"dateLastActivity\":\"";
+    enum { PL = sizeof PL_ - 1, PD = sizeof PD_ - 1, M = PL + 25 };  // M >= PD + 10 too
     static char b[1024 + 64];
     memcpy(b, s_carry, s_carry_n);
     memcpy(b + s_carry_n, d, len);
     const int n = s_carry_n + len;
     int       i = 0;
     while (i + M <= n) {
-        if (!memcmp(b + i, PAT, PL)) {
+        if (!memcmp(b + i, PL_, PL)) {
             int k = 0;
             while (k < s_snap.nlists && memcmp(s_ids[k], b + i + PL, 24)) {
                 k++;
             }
             s_cnt[k]++;  // k == nlists: a list we do not know (closed or past TRELLO_MAX_LISTS)
             s_cards++;
-            i += M;
+            if (s_pend_day >= 0) {
+                card_age(k, s_pend_day), s_pend_day = -1;
+            } else {
+                s_pend_list = k;
+            }
+            i += PL + 24;
+        } else if (!memcmp(b + i, PD_, PD)) {
+            const long day = day_of(b + i + PD);
+            if (s_pend_list >= 0) {
+                card_age(s_pend_list, day), s_pend_list = -1;
+            } else {
+                s_pend_day = day < 0 ? -2 : (int)day;  // -2: had a date field but no date
+            }
+            i += PD + 10;
         } else {
             i++;
         }
     }
     s_carry_n = n - i;
     memcpy(s_carry, b + i, s_carry_n);
+}
+
+/* GET lists/<id>/cards: names + ages of the cards in a QA list into t->qa_cards (oldest first) */
+static void qa_queue(trello_snap_t* t, const char* id, char* body, int n)
+{
+    char path[96];
+    snprintf(path, sizeof path, "lists/%.24s/cards?fields=name,dateLastActivity", id);
+    if (get(path, body, n, NULL) != 200) {
+        return;
+    }
+    char* p = strstr(body, "{\"id\":\"");
+    while (p) {
+        char* next = strstr(p + 1, "{\"id\":\"");
+        char  keep = 0;
+        if (next) {
+            keep  = *next;
+            *next = 0;
+        }
+        const char* nm = strstr(p, "\"name\":\"");
+        const char* dt = strstr(p, "\"dateLastActivity\":\"");
+        char        name[56] = "?";
+        if (nm) {
+            json_str(nm + 8, name, sizeof name);
+        }
+        const long day = dt ? day_of(dt + 20) : -1;
+        const int  age = s_today >= 0 && day >= 0 ? (int)(s_today - day) : -1;
+        if (next) {
+            *next = keep;
+        }
+        /* insert sorted by age, oldest first; keep TRELLO_QA_CARDS */
+        int at = t->nqa;
+        while (at > 0 && t->qa_cards[at - 1].age_d < age) {
+            at--;
+        }
+        if (at < TRELLO_QA_CARDS) {
+            const int last = t->nqa < TRELLO_QA_CARDS ? t->nqa : TRELLO_QA_CARDS - 1;
+            memmove(&t->qa_cards[at + 1], &t->qa_cards[at], (last - at) * sizeof t->qa_cards[0]);
+            copy(t->qa_cards[at].name, sizeof t->qa_cards[0].name, name);
+            t->qa_cards[at].age_d = (int16_t)age;
+            if (t->nqa < TRELLO_QA_CARDS) {
+                t->nqa++;
+            }
+        }
+        p = next;
+    }
 }
 
 static void fetch(void)
@@ -304,31 +401,69 @@ static void fetch(void)
             break;
         }
         p = json_str(nm + 8, t.lists[t.nlists].name, sizeof t.lists[0].name);
-        const char* nmv = t.lists[t.nlists].name;
-        t.lists[t.nlists].kind = matches(nmv, s_cfg.done) ? TR_KIND_DONE : matches(nmv, s_cfg.qa) ? TR_KIND_QA
-                               : matches(nmv, s_cfg.dev)  ? TR_KIND_DEV  : TR_KIND_OTHER;
+        t.lists[t.nlists].kind = TR_KIND_OTHER;
+        for (size_t o = 0; o < sizeof KIND_ORDER; o++) {
+            if (matches(t.lists[t.nlists].name, s_cfg.w[KIND_ORDER[o]])) {
+                t.lists[t.nlists].kind = KIND_ORDER[o];
+                break;
+            }
+        }
+        s_kind[t.nlists] = t.lists[t.nlists].kind;
         t.nlists++;
     }
     taskENTER_CRITICAL(&s_mux);
     s_snap.nlists = t.nlists;  // card_chunk looks the ids up against this count
     taskEXIT_CRITICAL(&s_mux);
+    s_kind[t.nlists] = TR_KIND_OTHER;
     memset(s_cnt, 0, sizeof s_cnt);
-    s_cards = s_carry_n = 0;
-    snprintf(path, sizeof path, "boards/%s/cards/open?fields=idList", s_cfg.board);
+    s_cards = s_carry_n = s_oldest = s_stale = 0;
+    s_pend_list = s_pend_day = -1;
+    time_t utc;
+    s_today = cal_time_now(&utc) ? (long)(utc / 86400) : -1;
+    snprintf(path, sizeof path, "boards/%s/cards/open?fields=idList,dateLastActivity", s_cfg.board);
     st = get(path, NULL, 0, card_chunk);
     if (st != 200) {
         set_err(st == 401 ? "Key or token rejected" : st < 0 ? "No connection to Trello" : "Trello error (cards)");
         return;
     }
+    /* this / last month's "Delivered <Month> <year>" list */
+    static const char* const MON[] = {"january", "february", "march", "april", "may", "june", "july", "august",
+                                      "september", "october", "november", "december"};
+    int y = 0, m = 0, dd;
+    if (s_today >= 0) {
+        cal_from_day_number(s_today, &y, &m, &dd);
+    }
+    char this_m[24], last_m[24];
+    snprintf(this_m, sizeof this_m, "%s", m ? MON[m - 1] : "-");
+    snprintf(last_m, sizeof last_m, "%s", m ? MON[(m + 10) % 12] : "-");
+    char ty[8], ly[8];
+    snprintf(ty, sizeof ty, "%d", y);
+    snprintf(ly, sizeof ly, "%d", m == 1 ? y - 1 : y);
+    t.ship_this = t.ship_last = -1;
     for (int i = 0; i < t.nlists; i++) {
         t.lists[i].n = s_cnt[i];
-        if (t.lists[i].kind != TR_KIND_DONE) {
-            t.total += s_cnt[i];
+        t.kind_n[t.lists[i].kind] += s_cnt[i];
+        if (t.lists[i].kind == TR_KIND_DELIVERED && m) {
+            if (matches(t.lists[i].name, this_m) && matches(t.lists[i].name, ty)) {
+                t.ship_this = (t.ship_this < 0 ? 0 : t.ship_this) + s_cnt[i];
+            } else if (matches(t.lists[i].name, last_m) && matches(t.lists[i].name, ly)) {
+                t.ship_last = (t.ship_last < 0 ? 0 : t.ship_last) + s_cnt[i];
+            }
         }
-        t.qa += t.lists[i].kind == TR_KIND_QA ? s_cnt[i] : 0;
-        t.dev += t.lists[i].kind == TR_KIND_DEV ? s_cnt[i] : 0;
     }
-    t.total += s_cnt[t.nlists];
+    t.kind_n[TR_KIND_OTHER] += s_cnt[t.nlists];
+    for (int k = 0; k < TR_KIND_COUNT; k++) {
+        t.total += k == TR_KIND_DELIVERED ? 0 : t.kind_n[k];
+    }
+    t.qa          = t.kind_n[TR_KIND_QA];
+    t.dev         = t.kind_n[TR_KIND_DEV];
+    t.qa_oldest_d = s_oldest;
+    t.qa_stale    = s_stale;
+    for (int i = 0; i < t.nlists; i++) {
+        if (t.lists[i].kind == TR_KIND_QA) {
+            qa_queue(&t, s_ids[i], body, sizeof body);
+        }
+    }
     t.state      = TR_OK;
     t.have       = true;
     t.updated_ms = esp_timer_get_time() / 1000;
@@ -403,13 +538,28 @@ static esp_err_t trello_get(httpd_req_t* req)
 {
     static trello_snap_t t;
     trello_snapshot(&t);
-    static char m[2200];
-    char        b[64], q[100], d[100], dn[100];
-    esc_json(b, sizeof b, t.board), esc_json(q, sizeof q, s_cfg.qa), esc_json(d, sizeof d, s_cfg.dev), esc_json(dn, sizeof dn, s_cfg.done);
-    int o = snprintf(m, sizeof m,
-                     "{\"key\":%d,\"token\":%d,\"board\":\"%s\",\"qa\":\"%s\",\"dev\":\"%s\",\"done\":\"%s\",\"running\":%d,"
+    static char m[3600];
+    char        b[120];
+    esc_json(b, sizeof b, t.board);
+    int o = snprintf(m, sizeof m, "{\"words\":{");
+    for (int k = 1; k < TR_KIND_COUNT; k++) {
+        o += snprintf(m + o, sizeof m - o, "%s\"%s\":\"%s\"", k > 1 ? "," : "", KIND_KEY[k], s_cfg.w[k]);  // words are clean()ed
+    }
+    o += snprintf(m + o, sizeof m - o, "},\"kind_n\":[");
+    for (int k = 0; k < TR_KIND_COUNT; k++) {
+        o += snprintf(m + o, sizeof m - o, "%s%d", k ? "," : "", t.kind_n[k]);
+    }
+    o += snprintf(m + o, sizeof m - o, "],\"ship_this\":%d,\"ship_last\":%d,\"qa_oldest_d\":%d,\"qa_stale\":%d,\"queue\":[",
+                  t.ship_this, t.ship_last, t.qa_oldest_d, t.qa_stale);
+    for (int i = 0; i < t.nqa; i++) {
+        esc_json(b, sizeof b, t.qa_cards[i].name);
+        o += snprintf(m + o, sizeof m - o, "%s{\"name\":\"%s\",\"age_d\":%d}", i ? "," : "", b, t.qa_cards[i].age_d);
+    }
+    esc_json(b, sizeof b, t.board);
+    o += snprintf(m + o, sizeof m - o,
+                     "],\"key\":%d,\"token\":%d,\"board\":\"%s\",\"running\":%d,"
                      "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"perm\":\"%s\",\"expires\":\"%s\",\"user\":\"%s\",\"lists\":[",
-                     s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, q, d, dn, s_task != NULL, t.state, t.err, b, t.have,
+                     s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, s_task != NULL, t.state, t.err, b, t.have,
                      t.total, t.qa, t.dev, t.have ? (long long)(esp_timer_get_time() / 1000 - t.updated_ms) / 1000 : -1LL, s_perm, s_exp, s_user);
     for (int i = 0; i < t.nlists && o < (int)sizeof m - 80; i++) {
         esc_json(b, sizeof b, t.lists[i].name);
@@ -449,10 +599,10 @@ static void clean(char* s, const char* extra)
     *o = 0;
 }
 
-/* POST /api/trello: key, token, board (short link, id or the board's URL), qa, dev, done; refresh=1; forget=1 */
+/* POST /api/trello: key, token, board (short link, id or the board's URL), words per kind (KIND_KEY); refresh=1; forget=1 */
 static esp_err_t trello_post(httpd_req_t* req)
 {
-    static char body[640];
+    static char body[1024];
     const int   n = req->content_len < (int)sizeof body - 1 ? req->content_len : (int)sizeof body - 1;
     for (int got = 0; got < n;) {
         const int r = httpd_req_recv(req, body + got, n - got);
@@ -492,14 +642,10 @@ static esp_err_t trello_post(httpd_req_t* req)
         clean(s, "");
         copy(s_cfg.board, sizeof s_cfg.board, s), changed = true;
     }
-    static const struct {
-        const char* k;
-        char*       f;
-    } W[] = {{"qa", s_cfg.qa}, {"dev", s_cfg.dev}, {"done", s_cfg.done}};
-    for (int i = 0; i < 3; i++) {
-        if (httpd_query_key_value(body, W[i].k, v, sizeof v) == ESP_OK) {
+    for (int k = 1; k < TR_KIND_COUNT; k++) {  // words: todo=..&dev=..&review=..&qa=..&passed=..&release=..&delivered=..
+        if (httpd_query_key_value(body, KIND_KEY[k], v, sizeof v) == ESP_OK) {
             url_dec(v), clean(v, ", -_");
-            copy(W[i].f, 48, v), changed = true;
+            copy(s_cfg.w[k], WORDS_N, v), changed = true;
         }
     }
     if (changed) {

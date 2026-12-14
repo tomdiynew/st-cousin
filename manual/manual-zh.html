@@ -171,12 +171,12 @@
 <p><b>眼睛休息（20-20-20 法则）</b>：每 20 分钟屏幕提醒你看 6 米（20 英尺）以外的东西 20 秒，并轻响一声。按任意键跳过。在网页 💡 Lights 页的“Eye-care lamp”卡片里可以设色温、亮度和提醒方式（屏幕 + 提示音、只用屏幕、关闭）。电源限流在这里同样生效：用电脑 USB 供电（0.5 A）时灯带到不了满亮度，屏幕上会显示被限制到多少。</p>
 </div>
 <div class="card"><h2>📋 Trello</h2>
-<figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>一个看板上的未完成卡片数、QA review 中的卡片数、开发中的卡片数。◀ ▶ 查看每一列的数量。</figcaption></figure>
+<figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>QA 台：QA review 中的卡片数、最久的一张等了几天、下一批要来的（code review）、已通过 QA 等发布的、整个流程的比例条，以及本月交付数。◀ ▶：QA 队列，然后是每一列。</figcaption></figure>
 <p>菜单 → <b>Trello</b>：统计一个 Trello 看板上未完成的卡片。板子自己每 5 分钟向 Trello 取一次（只在这个模式下）；<b>长按 OK</b> 立即刷新。</p>
 <p><b>设置</b>（网页 📋 Trello 页）：在 trello.com/power-ups/admin 打开你的 app → <b>Trello Auth</b> → 复制 <b>API key</b>（不需要 Secret，也不用 OAuth 2.0）。把 key 粘到网页上，会出现一个获取只读 token 的链接：点 Allow，再把 token 粘回来。填上看板网址，点保存。key 和 token 只存在板子里，之后不会再显示。</p>
 <p>Trello 的 token 能读授权账号的<b>所有</b>看板。要让 st-cousin 只能看到一个看板，可以另建一个 Trello 账号，只把它加进那个看板，并用这个账号登录后授权 token。</p>
-<p>哪些列算 QA / 开发中 / 已完成，由列名里的关键词决定（📋 Trello 页可改）：例如 “QA review” 算 QA，“In progress” 算开发中，“Done” 不计入总数。</p>
-<figure class="shot"><img src="/m/trello_lists.png" width="280" height="240" alt="Trello 列表" loading="lazy"><figcaption>各列：橙色 = QA，绿色 = 开发中，深色 = 已完成。</figcaption></figure>
+<p>每一列按列名里的关键词归到流程的某一步（📋 Trello 页可改）：待办、开发中、code review、QA review、已通过 QA、待发布、已交付。名为 “Delivered &lt;月份&gt; &lt;年份&gt;” 的列用来算本月交付数。天数 = 卡片上次变动（包括被移动）到现在的天数。</p>
+<figure class="shot"><img src="/m/trello_queue.png" width="280" height="240" alt="Trello 列表" loading="lazy"><figcaption>QA 队列，最久的排前面：绿色 = 不到 2 天，黄色 = 不到 5 天，红色 = 5 天以上。</figcaption></figure>
 </div>
 <div class="card"><h2>7 · ⏰ 闹钟（Alarms）</h2>
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="闹钟在响" loading="lazy"><figcaption>闹钟响了：铃铛摇摆，屏幕闪烁，显示时间和标签</figcaption></figure>

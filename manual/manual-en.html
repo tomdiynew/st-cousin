@@ -171,12 +171,12 @@
 <p><b>Eye breaks (20-20-20 rule)</b>: every 20 minutes the screen asks you to look at something at least 6 m (20 ft) away for 20 seconds, with a soft chime. Any key skips it. On the 💡 Lights tab (card "Eye-care lamp") you can set the colour temperature, the brightness and the reminder (screen + chime, screen only, or off). The power-supply cap applies here too: with USB power (0.5 A) the strip cannot reach full brightness; the screen then says how far it is capped.</p>
 </div>
 <div class="card"><h2>📋 Trello</h2>
-<figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>Open cards, cards in QA review and cards in development on one board. ◀ ▶ shows every list with its count.</figcaption></figure>
+<figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>The QA desk: cards in QA review, how long the oldest has waited, what comes next (code review), what passed QA and waits for release, the whole flow as one bar, and what was delivered this month. ◀ ▶: the QA queue, then every list.</figcaption></figure>
 <p>Menu → <b>Trello</b> counts the open cards of one Trello board. The board asks Trello itself every 5 minutes (only while this mode runs); <b>hold OK</b> to ask now.</p>
 <p><b>Setting up</b> (web page, tab 📋 Trello): at trello.com/power-ups/admin open your app → <b>Trello Auth</b> → copy the <b>API key</b> (the Secret and OAuth 2.0 are not needed). Paste the key on the page; a link appears that gives a read-only token: press Allow and paste the token. Add the board's link and press Save. Key and token stay on the board and are never shown again.</p>
 <p>A Trello token can read <b>every</b> board of the account that allowed it. To let st-cousin see only one board, make a separate Trello account, add it to that board only, and allow the token while logged in as that account.</p>
-<p>Which lists count as QA / development / done is set by words in the list names (tab 📋 Trello): e.g. "QA review" is QA, "In progress" is development, "Done" is not counted in Open.</p>
-<figure class="shot"><img src="/m/trello_lists.png" width="280" height="240" alt="Trello lists" loading="lazy"><figcaption>The lists: orange = QA, green = development, dark = done.</figcaption></figure>
+<p>Each list is put into a step of the flow by words in its name (tab 📋 Trello): to do, in development, code review, QA review, passed QA, ready for release, delivered. Lists named "Delivered &lt;Month&gt; &lt;year&gt;" give the delivered-this-month numbers. Ages are days since a card last changed (moving it counts).</p>
+<figure class="shot"><img src="/m/trello_queue.png" width="280" height="240" alt="Trello lists" loading="lazy"><figcaption>The QA queue, oldest first: green under 2 days, yellow under 5, red 5 days or more.</figcaption></figure>
 </div>
 <div class="card"><h2>7 · ⏰ Alarms</h2>
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="Alarm ringing" loading="lazy"><figcaption>An alarm ringing: the bell swings, the screen flashes, the time and the label are shown</figcaption></figure>

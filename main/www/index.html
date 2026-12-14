@@ -220,12 +220,11 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint" id="tr_toklink"></p>
     <p class="hint">The key and token are kept on this board only and are never shown again (the fields stay empty; leave them empty to keep the saved ones). The token is read-only. The board fetches from Trello every 5 minutes, only while the Trello mode runs.</p>
   </div>
-  <div class="card"><h2>Which lists count as what</h2>
-    <p class="hint" style="margin-top:0">Words that may appear in a list's name, separated by commas (case does not matter). "Done" lists are not counted in Open; everything else is.</p>
-    <div class="row"><label>QA review</label><input id="tr_qa" style="width:60%"></div>
-    <div class="row"><label>In development</label><input id="tr_dev" style="width:60%"></div>
-    <div class="row"><label>Done (not counted)</label><input id="tr_done" style="width:60%"></div>
-    <button class="btn" id="tr_words">Save</button>
+  <div class="card"><h2>QA queue (oldest first)</h2><div id="tr_queue" class="hint" style="margin:0">…</div></div>
+  <div class="card"><h2>Which lists are which step</h2>
+    <p class="hint" style="margin-top:0">Words that may appear in a list's name, separated by commas (case does not matter). Checked from the bottom up: Delivered first, To do last — so "QA Review" is QA and "Code Review" is code review. Delivered lists are not counted as open; "Delivered &lt;Month&gt; &lt;year&gt;" lists give the delivered-this-month numbers.</p>
+    <div id="tr_words"></div>
+    <button class="btn" id="tr_wsave">Save</button>
   </div>
   <button class="btn gray" data-go="6">Switch to Trello</button>
 </section>
@@ -484,11 +483,15 @@ $('al_stop').onclick=()=>al({op:'stop'});
 al();
 
 /* ---- Trello ---- */
-const TRK=[['','#8a8f9c'],['QA','#ff9632'],['Dev','#3cc878'],['Done','#50566a']];
+const TRK=[['','#787e8c'],['To do','#6e82aa'],['Dev','#3cc878'],['Review','#a078ff'],['QA','#ff9632'],['Passed','#28c8c8'],['Release','#50a0ff'],['Delivered','#50566a']];
+const TRW=[['todo','To do'],['dev','In development'],['review','Code review'],['qa','QA review'],['passed','Passed QA'],['release','Ready for release'],['delivered','Delivered (not open)']];
+$('tr_words').innerHTML=TRW.map((k,i)=>'<div class="row"><label><span class="pill" style="background:'+TRK[i+1][1]+'">'+k[1]+'</span></label><input id="trw_'+k[0]+'" style="width:55%"></div>').join('');
 async function tr(kv){
   try{const r=await fetch('/api/trello',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
     const j=await r.json();
-    for(const k of ['qa','dev','done'])if(document.activeElement!==$('tr_'+k))$('tr_'+k).value=j[k];
+    TRW.forEach(k=>{if(document.activeElement!==$('trw_'+k[0]))$('trw_'+k[0]).value=j.words[k[0]]});
+    $('tr_queue').innerHTML=j.queue.length?j.queue.map(c=>'<div class="item"><span class="pill" style="background:'+(c.age_d<0?'#6e727c':c.age_d<2?'#3cc878':c.age_d<5?'#ffb432':'#ff5a50')+'">'+(c.age_d<0?'?':c.age_d+'d')+'</span> <span class="t">'+esc(c.name)+'</span></div>').join('')+
+      (j.qa_n>j.queue.length?'<p class="hint">+ '+(j.qa_n-j.queue.length)+' more</p>':''):j.have?'Nothing waiting for QA.':'…';
     if(document.activeElement!==$('tr_board')&&!$('tr_board').value)$('tr_board').value=j.board;
     $('tr_key').placeholder=j.key?'saved (leave empty to keep)':'paste the API key';
     $('tr_tok').placeholder=j.token?'saved (leave empty to keep)':'paste the token';
@@ -496,7 +499,7 @@ async function tr(kv){
       !j.running?'Saved. Switch the board to the Trello mode to fetch.':
       j.state==3?'⚠️ '+esc(j.err):j.have?'':'Loading…';
     $('tr_stat').innerHTML=(j.have?'<b>'+esc(j.name)+'</b>: <b>'+j.total+'</b> open · <b style="color:#ff9632">'+j.qa_n+'</b> in QA review · <b style="color:#3cc878">'+j.dev_n+
-      '</b> in development<br>updated '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+(st?'<br>':''):'')+st+
+      '</b> in development'+(j.qa_n?' · oldest in QA <b>'+j.qa_oldest_d+' d</b>, '+j.qa_stale+' waiting 3+ days':'')+(j.ship_this>=0?' · delivered this month <b>'+j.ship_this+'</b>':'')+'<br>updated '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+(st?'<br>':''):'')+st+
       (j.perm?'<br>Token: <b style="color:'+(j.perm=='read only'?'#3cc878':'#ff6a5a')+'">'+esc(j.perm)+'</b> · expires '+esc(j.expires)+(j.user?' · account <b>'+esc(j.user)+'</b>':''):'');
     $('tr_lists').innerHTML=j.lists.map(l=>'<div class="item"><span class="t">'+esc(l.name)+'</span>'+(l.kind?'<span class="pill" style="background:'+TRK[l.kind][1]+'">'+TRK[l.kind][0]+'</span>':'')+' <b>'+l.n+'</b></div>').join('');
   }catch(e){}
@@ -507,7 +510,7 @@ function trLink(){const k=$('tr_key').value.trim();
 $('tr_key').oninput=trLink;trLink();
 $('tr_save').onclick=()=>{tr({key:$('tr_key').value.trim(),token:$('tr_tok').value.trim(),board:$('tr_board').value.trim()});$('tr_key').value=$('tr_tok').value='';trLink();toast('Saved')};
 $('tr_forget').onclick=()=>{tr({forget:1});toast('Key and token removed')};
-$('tr_words').onclick=()=>{tr({qa:$('tr_qa').value,dev:$('tr_dev').value,done:$('tr_done').value});toast('Saved')};
+$('tr_wsave').onclick=()=>{const kv={};TRW.forEach(k=>kv[k[0]]=$('trw_'+k[0]).value);tr(kv);toast('Saved')};
 $('tr_refresh').onclick=()=>{tr({refresh:1});toast('Fetching…');setTimeout(tr,6000)};
 document.querySelector('nav button[data-t="trello"]').addEventListener('click',()=>tr());
 setInterval(()=>{if($('trello').classList.contains('sel'))tr()},10000);

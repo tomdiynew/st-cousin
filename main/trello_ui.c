@@ -10,29 +10,44 @@
 #include "ui.h"
 #include "wifi.h"
 
-#define LIST_Y0  38   // list area: rows from here ...
-#define LIST_Y1  172  // ... to here
+#define LIST_Y0  30   // list area: rows from here ...
+#define LIST_Y1  184  // ... to here
 #define LINE_H   21   // one text line in a row
 #define ROW_GAP  5
 #define MAX_PAGES 16
 
 static int s_view;
 
-static const uint16_t KIND_COL[] = {UI_RGB(120, 126, 140), UI_RGB(255, 150, 50), UI_RGB(60, 200, 120), UI_RGB(80, 86, 100)};
+static const uint16_t KIND_COL[TR_KIND_COUNT] = {
+    UI_RGB(120, 126, 140),  // other
+    UI_RGB(110, 130, 170),  // to do
+    UI_RGB(60, 200, 120),   // dev
+    UI_RGB(160, 120, 255),  // code review
+    UI_RGB(255, 150, 50),   // QA
+    UI_RGB(40, 200, 200),   // passed QA
+    UI_RGB(80, 160, 255),   // ready for release
+    UI_RGB(80, 86, 100),    // delivered
+};
+#define N_FIXED 2  // views before the list pages: 0 QA desk, 1 QA queue
+
+static uint16_t age_col(int d)
+{
+    return d < 0 ? UI_RGB(110, 114, 124) : d < 2 ? UI_RGB(60, 200, 120) : d < 5 ? UI_RGB(255, 180, 50) : UI_RGB(255, 90, 80);
+}
 
 /* name into one or two lines that fit `w` px: break at the last space that fits (else mid-word);
  * a second line that is still too long ends in ".." */
-static int split(const char* name, int w, char* l1, char* l2, int n)
+static int split(const ui_font_t* f, const char* name, int w, char* l1, char* l2, int n)
 {
     snprintf(l1, n, "%s", name);
     l2[0] = 0;
-    if (ui_text_width(&ui_font_m, l1) <= w) {
+    if (ui_text_width(f, l1) <= w) {
         return 1;
     }
     int cut = (int)strlen(l1);
     while (cut > 1) {  // longest start that fits
         l1[cut] = 0;
-        if (ui_text_width(&ui_font_m, l1) <= w) {
+        if (ui_text_width(f, l1) <= w) {
             break;
         }
         cut--;
@@ -50,8 +65,8 @@ static int split(const char* name, int w, char* l1, char* l2, int n)
         rest++;
     }
     snprintf(l2, n, "%s", rest);
-    if (ui_text_width(&ui_font_m, l2) > w) {
-        for (int k = (int)strlen(l2) - 1; k > 0 && ui_text_width(&ui_font_m, l2) > w; k--) {
+    if (ui_text_width(f, l2) > w) {
+        for (int k = (int)strlen(l2) - 1; k > 0 && ui_text_width(f, l2) > w; k--) {
             snprintf(l2 + k, n - k, "..");  // keeps l2[0..k) and ends in ".."
         }
     }
@@ -71,7 +86,7 @@ static int pages(const trello_snap_t* t, int* first)
     int np = 0, y = LIST_Y1;
     for (int i = 0; i < t->nlists; i++) {
         char      a[32], b[32];
-        const int h = split(t->lists[i].name, name_w(t, i), a, b, sizeof a) * LINE_H + ROW_GAP;
+        const int h = split(&ui_font_m, t->lists[i].name, name_w(t, i), a, b, sizeof a) * LINE_H + ROW_GAP;
         if (y + h > LIST_Y1 && np < MAX_PAGES) {
             first[np++] = i;
             y           = LIST_Y0;
@@ -87,7 +102,7 @@ void trello_step(int dir)
     static trello_snap_t t;
     trello_snapshot(&t);
     int       first[MAX_PAGES + 1];
-    const int n = 1 + pages(&t, first);
+    const int n = N_FIXED + pages(&t, first);
     s_view      = ((s_view + dir) % n + n) % n;
 }
 
@@ -129,7 +144,8 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
     const int      cx    = SCR_W / 2;
     const uint16_t blue  = UI_RGB(70, 150, 230);
     const uint16_t grey  = UI_RGB(150, 154, 162);
-    ui_text_center(&ui_font_m, t.board[0] ? t.board : "Trello", cx, 20, UI_RGB(230, 234, 240), s, y0, y1);
+    ui_text_center(t.have ? &ui_font_s : &ui_font_m, t.board[0] ? t.board : "Trello", cx, t.have ? 14 : 20,
+                   t.have ? UI_RGB(170, 176, 188) : UI_RGB(230, 234, 240), s, y0, y1);
     if (t.state == TR_NOCFG) {
         ui_text_center(&ui_font_m, "Not set up yet", cx, 80, blue, s, y0, y1);
         ui_text_center(&ui_font_s, "Open the web page, tab Trello,", cx, 112, grey, s, y0, y1);
@@ -149,24 +165,104 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
         return;
     }
     char line[64];
-    if (s_view == 0) {
-        const int w = (SCR_W - 2 * 16 - 2 * 8) / 3;
-        tile(16, w, t.total, "Open", blue, s, y0, y1);
-        tile(16 + w + 8, w, t.qa, "QA review", KIND_COL[TR_KIND_QA], s, y0, y1);
-        tile(16 + 2 * (w + 8), w, t.dev, "In dev", KIND_COL[TR_KIND_DEV], s, y0, y1);
-    } else {
-        static int first[MAX_PAGES + 1], np;
-        if (y0 == 0) {
-            np = pages(&t, first);
+    static int first[MAX_PAGES + 1], np;
+    if (y0 == 0) {
+        np = pages(&t, first);
+        if (s_view >= N_FIXED + np) {
+            s_view = N_FIXED + np - 1;  // the lists got fewer
         }
-        if (s_view > np) {
-            s_view = np;  // the lists got fewer
+    }
+    const uint16_t fg = UI_RGB(225, 228, 236), dim = UI_RGB(150, 154, 166), card = UI_RGB(28, 32, 44);
+    if (s_view == 0) {  /* QA desk */
+        const uint16_t qa = KIND_COL[TR_KIND_QA];
+        ui_rrect(14, 30, 116, 122, 14, card, s, y0, y1);
+        ui_rrect(30, 30, 84, 4, 2, qa, s, y0, y1);
+        ui_text_center(&ui_font_s, "In QA review", 72, 48, dim, s, y0, y1);
+        snprintf(line, sizeof line, "%d", t.qa);
+        ui_text_center(&ui_font_xl, line, 72, 84, qa, s, y0, y1);
+        if (t.qa > 0) {
+            snprintf(line, sizeof line, "oldest %d day%s", t.qa_oldest_d, t.qa_oldest_d == 1 ? "" : "s");
+            ui_text_center(&ui_font_s, line, 72, 118, age_col(t.qa_oldest_d), s, y0, y1);
+            if (t.qa_stale) {
+                snprintf(line, sizeof line, "%d waiting 3+ days", t.qa_stale);
+            } else {
+                snprintf(line, sizeof line, "none waiting long");
+            }
+            ui_text_center(&ui_font_s, line, 72, 137, t.qa_stale ? UI_RGB(255, 90, 80) : UI_RGB(60, 200, 120), s, y0, y1);
+        } else {
+            ui_text_center(&ui_font_s, "queue is empty", 72, 126, UI_RGB(60, 200, 120), s, y0, y1);
         }
+        static const struct {
+            const char* label;
+            int         kind;
+        } R[] = {{"Code review", TR_KIND_REVIEW}, {"Passed QA", TR_KIND_PASSED}, {"To release", TR_KIND_RELEASE}};
+        for (int i = 0; i < 3; i++) {
+            const int y = 30 + i * 41;
+            ui_rrect(138, y, SCR_W - 138 - 10, 38, 10, card, s, y0, y1);
+            gfx_circle(149, y + 19, 4, KIND_COL[R[i].kind], 1, s, y0, y1);
+            ui_text_center(&ui_font_s, R[i].label, 157 + ui_text_width(&ui_font_s, R[i].label) / 2, y + 19, dim, s, y0, y1);
+            snprintf(line, sizeof line, "%d", t.kind_n[R[i].kind]);
+            ui_text_center(&ui_font_m, line, SCR_W - 20 - ui_text_width(&ui_font_m, line) / 2, y + 19, fg, s, y0, y1);
+        }
+        /* the flow: one bar, a segment per stage before delivery */
+        static const int FLOW[] = {TR_KIND_TODO, TR_KIND_DEV, TR_KIND_REVIEW, TR_KIND_QA, TR_KIND_PASSED, TR_KIND_RELEASE};
+        int sum = 0;
+        for (int i = 0; i < 6; i++) {
+            sum += t.kind_n[FLOW[i]];
+        }
+        if (sum > 0) {
+            int x = 14;
+            for (int i = 0; i < 6; i++) {
+                const int w = i == 5 ? SCR_W - 14 - x : (SCR_W - 28) * t.kind_n[FLOW[i]] / sum;
+                if (w > 0) {
+                    gfx_rect(x, 160, w > 1 ? w - 1 : w, 8, KIND_COL[FLOW[i]], s, y0, y1);
+                }
+                x += w;
+            }
+        }
+        if (t.ship_this >= 0 || t.ship_last >= 0) {
+            snprintf(line, sizeof line, "Delivered this month %d  -  last month %d", t.ship_this < 0 ? 0 : t.ship_this,
+                     t.ship_last < 0 ? 0 : t.ship_last);
+        } else {
+            snprintf(line, sizeof line, "To do %d  -  In dev %d  -  Open %d", t.kind_n[TR_KIND_TODO], t.dev, t.total);
+        }
+        ui_text_center(&ui_font_s, line, cx, 180, dim, s, y0, y1);
+    } else if (s_view == 1) {  /* QA queue, oldest first */
+        snprintf(line, sizeof line, "QA queue  (%d)", t.qa);
+        ui_text_center(&ui_font_m, line, cx, 38, KIND_COL[TR_KIND_QA], s, y0, y1);
+        int y = 52, shown = 0;
+        for (int i = 0; i < t.nqa; i++) {
+            char      a[56], b[56];
+            const int nl = split(&ui_font_s, t.qa_cards[i].name, SCR_W - 62 - 14, a, b, sizeof a);
+            if (y + nl * 16 > 172) {
+                break;
+            }
+            const int d = t.qa_cards[i].age_d;
+            ui_rrect(14, y, 40, 16, 8, age_col(d), s, y0, y1);
+            if (d >= 0) {
+                snprintf(line, sizeof line, "%dd", d);
+            } else {
+                snprintf(line, sizeof line, "?");
+            }
+            ui_text_center(&ui_font_s, line, 34, y + 8, UI_RGB(20, 20, 26), s, y0, y1);
+            ui_text(&ui_font_s, a, 62, y + 1, fg, s, y0, y1);
+            if (nl == 2) {
+                ui_text(&ui_font_s, b, 62, y + 17, fg, s, y0, y1);
+            }
+            y += nl * 16 + 6;
+            shown++;
+        }
+        if (!t.qa) {
+            ui_text_center(&ui_font_m, "Nothing waiting for QA", cx, 100, UI_RGB(60, 200, 120), s, y0, y1);
+        } else if (t.qa > shown) {
+            snprintf(line, sizeof line, "+ %d more", t.qa - shown);
+            ui_text_center(&ui_font_s, line, cx, 180, dim, s, y0, y1);
+        }
+    } else {  /* every list with its count */
         int y = LIST_Y0;
-        for (int i = s_view >= 1 ? first[s_view - 1] : 0; s_view >= 1 && i < first[s_view]; i++) {
+        for (int i = first[s_view - N_FIXED]; i < first[s_view - N_FIXED + 1]; i++) {
             char      a[32], b[32];
-            const int nl = split(t.lists[i].name, name_w(&t, i), a, b, sizeof a);
-            const uint16_t fg = UI_RGB(225, 228, 236);
+            const int nl = split(&ui_font_m, t.lists[i].name, name_w(&t, i), a, b, sizeof a);
             gfx_circle(24, y + 11, 5, KIND_COL[t.lists[i].kind], 1, s, y0, y1);
             ui_text(&ui_font_m, a, 38, y, fg, s, y0, y1);
             if (nl == 2) {
@@ -178,11 +274,15 @@ void trello_render(int64_t now, uint16_t* s, int y0, int y1)
         }
     }
     if (t.state == TR_ERR) {
-        ui_text_center(&ui_font_s, t.err, cx, 186, UI_RGB(255, 110, 90), s, y0, y1);
+        ui_text_center(&ui_font_s, t.err, cx, 196, UI_RGB(255, 110, 90), s, y0, y1);
     } else {
         ago(now, t.updated_ms, line, sizeof line);
-        ui_text_center(&ui_font_s, line, cx, 186, grey, s, y0, y1);
+        ui_text_center(&ui_font_s, line, cx, 196, UI_RGB(110, 114, 124), s, y0, y1);
     }
-    ui_text_center(&ui_font_s, g_set.keys ? "< >  lists       hold OK  refresh" : "Hold: refresh", cx, 222 - SCR_CUT_B,
-                   UI_RGB(120, 124, 134), s, y0, y1);
+    /* page dots */
+    const int nv = N_FIXED + np;
+    for (int i = 0; i < nv; i++) {
+        const float dx = cx + (i - (nv - 1) / 2.f) * 12;
+        gfx_circle(dx, 211, i == s_view ? 3.5f : 2.2f, i == s_view ? fg : UI_RGB(80, 84, 96), 1, s, y0, y1);
+    }
 }

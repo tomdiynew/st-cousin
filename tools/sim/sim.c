@@ -431,18 +431,30 @@ void trello_start(void) {}
 void trello_refresh(void) {}
 void trello_snapshot(trello_snap_t* t)  /* SIM_TRELLO=1: a sample board, else "not set up" */
 {
-    static const struct { const char* n; int c, k; } L[] = {{"Please Test (for NEW cards)", 6, 1}, {"Portal", 103, 0}, {"PORTAL-known-issues-wont-fi", 16, 0},
-        {"In progress", 5, 2}, {"QA review", 4, 1}, {"Done", 31, 3}};
+    static const struct { const char* n; int c, k; } L[] = {
+        {"To Do", 41, TR_KIND_TODO}, {"Development", 28, TR_KIND_DEV}, {"Translation", 3, TR_KIND_DEV},
+        {"Code Review", 18, TR_KIND_REVIEW}, {"QA Review", 10, TR_KIND_QA}, {"Done (only for QA team)", 29, TR_KIND_PASSED},
+        {"Ready for Release", 38, TR_KIND_RELEASE}, {"Delivered December 2026", 22, TR_KIND_DELIVERED},
+        {"Delivered November 2026", 59, TR_KIND_DELIVERED}, {"Delivered October 2026", 28, TR_KIND_DELIVERED}};
+    static const struct { const char* n; int d; } Q[] = {
+        {"Login page loses the language after a password reset", 9}, {"Export to CSV: dates in the wrong time zone", 6},
+        {"Scanner crashes on very old phones", 4}, {"New onboarding screens", 2}, {"Typo on the pricing page", 1},
+        {"Dark mode for the settings", 0}, {"Faster image upload", 0}, {"Push notifications on iOS", 0}};
     memset(t, 0, sizeof *t);
     if (!getenv("SIM_TRELLO")) { t->state = TR_NOCFG; return; }
-    snprintf(t->board, sizeof t->board, "Team sprint");
-    t->state = TR_OK, t->have = true, t->nlists = 6, t->updated_ms = 0;
-    for (int i = 0; i < 6; i++) {
+    snprintf(t->board, sizeof t->board, "Active Development");
+    t->state = TR_OK, t->have = true, t->nlists = 10, t->updated_ms = 0;
+    for (int i = 0; i < 10; i++) {
         snprintf(t->lists[i].name, sizeof t->lists[i].name, "%s", L[i].n);
         t->lists[i].n = L[i].c, t->lists[i].kind = (uint8_t)L[i].k;
-        if (L[i].k != 3) t->total += L[i].c;
-        if (L[i].k == 1) t->qa += L[i].c;
-        if (L[i].k == 2) t->dev += L[i].c;
+        t->kind_n[L[i].k] += L[i].c;
+        if (L[i].k != TR_KIND_DELIVERED) t->total += L[i].c;
+    }
+    t->qa = t->kind_n[TR_KIND_QA], t->dev = t->kind_n[TR_KIND_DEV];
+    t->ship_this = 22, t->ship_last = 59, t->qa_oldest_d = 9, t->qa_stale = 3, t->nqa = 8;
+    for (int i = 0; i < 8; i++) {
+        snprintf(t->qa_cards[i].name, sizeof t->qa_cards[i].name, "%s", Q[i].n);
+        t->qa_cards[i].age_d = (int16_t)Q[i].d;
     }
 }
 int  lights_limit_pct(void) { return getenv("SIM_LEDLIM") ? atoi(getenv("SIM_LEDLIM")) : -1; }
