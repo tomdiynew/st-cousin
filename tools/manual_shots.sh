@@ -28,6 +28,8 @@ r games 5 "300:right" 1000
 r g_snake 5 "200:right,300:left,400:ok,1300:right" 2500
 r g_bricks 5 "200:right,400:ok,700:down" 1800
 r g_blocks 5 "200:right,300:right,400:ok,900:left" 3500
+r trello 7 "" 1200 SIM_TIME=$T SIM_TRELLO=1
+r trello_lists 7 "300:right" 1200 SIM_TIME=$T SIM_TRELLO=1
 r eyecare 6 "" 1200 SIM_TIME=$T
 # the eye break comes after 20 min: a second simulator with a 1 s work time
 SIM_CFLAGS=-DWORK_MS=1000 SIM_OUT="$O/sim-eye" sh tools/sim/build.sh >/dev/null

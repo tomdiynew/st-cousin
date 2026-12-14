@@ -426,6 +426,25 @@ void logbuf_init(void) {}
 void lights_init(void) {}
 void lights_preview(int ms) { (void)ms; }
 void lights_lamp(uint32_t rgb, int pct) { (void)rgb, (void)pct; }
+#include "trello.h"
+void trello_start(void) {}
+void trello_refresh(void) {}
+void trello_snapshot(trello_snap_t* t)  /* SIM_TRELLO=1: a sample board, else "not set up" */
+{
+    static const struct { const char* n; int c, k; } L[] = {{"Backlog", 14, 0}, {"To do", 9, 0}, {"In progress", 5, 2},
+        {"Code review", 3, 1}, {"QA review", 4, 1}, {"Done", 31, 3}};
+    memset(t, 0, sizeof *t);
+    if (!getenv("SIM_TRELLO")) { t->state = TR_NOCFG; return; }
+    snprintf(t->board, sizeof t->board, "Team sprint");
+    t->state = TR_OK, t->have = true, t->nlists = 6, t->updated_ms = 0;
+    for (int i = 0; i < 6; i++) {
+        snprintf(t->lists[i].name, sizeof t->lists[i].name, "%s", L[i].n);
+        t->lists[i].n = L[i].c, t->lists[i].kind = (uint8_t)L[i].k;
+        if (L[i].k != 3) t->total += L[i].c;
+        if (L[i].k == 1) t->qa += L[i].c;
+        if (L[i].k == 2) t->dev += L[i].c;
+    }
+}
 int  lights_limit_pct(void) { return getenv("SIM_LEDLIM") ? atoi(getenv("SIM_LEDLIM")) : -1; }
 esp_err_t lcd_set_flip(bool flip) { (void)flip; return ESP_OK; }
 BaseType_t xSemaphoreGive(SemaphoreHandle_t s)

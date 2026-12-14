@@ -1,0 +1,456 @@
+/* See trello.h. Network + settings side (not in the simulator; the screen is in trello_ui.c). */
+#include "trello.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "esp_crt_bundle.h"
+#include "esp_http_client.h"
+#include "esp_http_server.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "nvs.h"
+#include "wifi.h"
+
+static const char* TAG = "trello";
+
+#define EVERY_MS (5 * 60 * 1000)
+
+static struct {
+    char key[40], tok[100], board[32], qa[48], dev[48], done[48];
+} s_cfg = {.qa = "qa,review,test", .dev = "progress,doing,dev,develop,coding", .done = "done,closed,released,shipped,archive"};
+
+static trello_snap_t     s_snap;
+static portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
+static TaskHandle_t      s_task;
+static char              s_ids[TRELLO_MAX_LISTS][25];  // list ids, same order as s_snap.lists (fetch task only)
+
+static void copy(char* d, size_t n, const char* s)  // like strlcpy
+{
+    size_t i = 0;
+    for (; s[i] && i + 1 < n; i++) {
+        d[i] = s[i];
+    }
+    d[i] = 0;
+}
+
+static bool configured(void) { return s_cfg.key[0] && s_cfg.tok[0] && s_cfg.board[0]; }
+
+static bool s_loaded;
+static void load(void)
+{
+    if (s_loaded) {
+        return;
+    }
+    s_loaded = true;
+    nvs_handle_t h;
+    if (nvs_open("trello", NVS_READONLY, &h) != ESP_OK) {
+        return;
+    }
+    size_t n;
+#define GET(k, f) (n = sizeof s_cfg.f, nvs_get_str(h, k, s_cfg.f, &n))
+    GET("key", key), GET("tok", tok), GET("board", board), GET("qa", qa), GET("dev", dev), GET("done", done);
+#undef GET
+    nvs_close(h);
+}
+
+static void save(void)
+{
+    nvs_handle_t h;
+    if (nvs_open("trello", NVS_READWRITE, &h) != ESP_OK) {
+        return;
+    }
+    nvs_set_str(h, "key", s_cfg.key), nvs_set_str(h, "tok", s_cfg.tok), nvs_set_str(h, "board", s_cfg.board);
+    nvs_set_str(h, "qa", s_cfg.qa), nvs_set_str(h, "dev", s_cfg.dev), nvs_set_str(h, "done", s_cfg.done);
+    nvs_commit(h);
+    nvs_close(h);
+}
+
+void trello_snapshot(trello_snap_t* out)
+{
+    load();
+    taskENTER_CRITICAL(&s_mux);
+    *out = s_snap;
+    taskEXIT_CRITICAL(&s_mux);
+    if (!configured()) {
+        out->state = TR_NOCFG;
+    }
+}
+
+void trello_refresh(void)
+{
+    if (s_task) {
+        xTaskNotifyGive(s_task);
+    }
+}
+
+static void set_err(const char* e)
+{
+    taskENTER_CRITICAL(&s_mux);
+    s_snap.state = TR_ERR;
+    snprintf(s_snap.err, sizeof s_snap.err, "%s", e);
+    taskEXIT_CRITICAL(&s_mux);
+    ESP_LOGW(TAG, "%s", e);
+}
+
+/* does any comma-separated word of `words` occur in `name` (case-insensitive)? */
+static bool matches(const char* name, const char* words)
+{
+    char w[24];
+    while (*words) {
+        int n = 0;
+        while (*words == ' ' || *words == ',') {
+            words++;
+        }
+        while (*words && *words != ',' && n < (int)sizeof w - 1) {
+            w[n++] = (char)tolower((unsigned char)*words++);
+        }
+        while (n && w[n - 1] == ' ') {
+            n--;
+        }
+        w[n] = 0;
+        if (!n) {
+            continue;
+        }
+        for (const char* p = name; *p; p++) {
+            int i = 0;
+            while (w[i] && p[i] && tolower((unsigned char)p[i]) == w[i]) {
+                i++;
+            }
+            if (!w[i]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/* a JSON string value at p (just after the opening quote) into out as ASCII (\uXXXX and others -> '?') */
+static const char* json_str(const char* p, char* out, int n)
+{
+    int o = 0;
+    while (*p && *p != '"') {
+        char c = *p++;
+        if (c == '\\' && *p) {
+            c = *p++;
+            if (c == 'u') {
+                for (int i = 0; i < 4 && *p; i++) {
+                    p++;
+                }
+                c = '?';
+            } else if (c == 'n' || c == 't' || c == 'r') {
+                c = ' ';
+            }
+        } else if ((unsigned char)c >= 0x80) {
+            while (((unsigned char)*p & 0xC0) == 0x80) {
+                p++;  // one '?' per UTF-8 character
+            }
+            c = '?';
+        }
+        if (o < n - 1 && c >= 32 && c < 127) {
+            out[o++] = c;
+        }
+    }
+    out[o] = 0;
+    return *p ? p + 1 : p;
+}
+
+/* GET url; small bodies into buf (len n), else each chunk goes to `chunk` */
+typedef void (*chunk_fn)(const char* d, int len);
+static int get(const char* path, char* buf, int n, chunk_fn chunk)
+{
+    static char url[300];
+    snprintf(url, sizeof url, "https://api.trello.com/1/%s%skey=%s&token=%s", path, strchr(path, '?') ? "&" : "?",
+             s_cfg.key, s_cfg.tok);
+    esp_http_client_config_t cfg = {.url = url, .timeout_ms = 15000, .crt_bundle_attach = esp_crt_bundle_attach,
+                                    .buffer_size = 2048, .buffer_size_tx = 1024};
+    esp_http_client_handle_t c = esp_http_client_init(&cfg);
+    if (!c) {
+        return -1;
+    }
+    int status = -1, got = 0;
+    if (esp_http_client_open(c, 0) == ESP_OK) {
+        esp_http_client_fetch_headers(c);
+        status = esp_http_client_get_status_code(c);
+        static char tmp[1024];
+        int         r;
+        while ((r = esp_http_client_read(c, chunk ? tmp : buf + got, chunk ? (int)sizeof tmp : n - 1 - got)) > 0) {
+            if (chunk) {
+                chunk(tmp, r);
+            } else {
+                got += r;
+                if (got >= n - 1) {
+                    break;
+                }
+            }
+        }
+        if (buf) {
+            buf[got] = 0;
+        }
+    }
+    esp_http_client_cleanup(c);
+    return status;
+}
+
+/* card stream: count `"idList":"<24 hex>"` per list; matches may straddle two chunks */
+static int  s_cnt[TRELLO_MAX_LISTS + 1], s_cards;
+static char s_carry[64];
+static int  s_carry_n;
+static void card_chunk(const char* d, int len)
+{
+    static const char PAT[] = "\"idList\":\"";
+    enum { PL = sizeof PAT - 1, M = PL + 24 };
+    static char b[1024 + 64];
+    memcpy(b, s_carry, s_carry_n);
+    memcpy(b + s_carry_n, d, len);
+    const int n = s_carry_n + len;
+    int       i = 0;
+    while (i + M <= n) {
+        if (!memcmp(b + i, PAT, PL)) {
+            int k = 0;
+            while (k < s_snap.nlists && memcmp(s_ids[k], b + i + PL, 24)) {
+                k++;
+            }
+            s_cnt[k]++;  // k == nlists: a list we do not know (closed or past TRELLO_MAX_LISTS)
+            s_cards++;
+            i += M;
+        } else {
+            i++;
+        }
+    }
+    s_carry_n = n - i;
+    memcpy(s_carry, b + i, s_carry_n);
+}
+
+static void fetch(void)
+{
+    static char body[6144];
+    char        path[96];
+    snprintf(path, sizeof path, "boards/%s?fields=name&lists=open&list_fields=name", s_cfg.board);
+    int st = get(path, body, sizeof body, NULL);
+    if (st != 200) {
+        set_err(st == 401 ? "Key or token rejected" : st == 400 || st == 404 ? "Board not found" : st < 0 ? "No connection to Trello" : "Trello error");
+        if (st > 0) {
+            ESP_LOGW(TAG, "HTTP %d: %.80s", st, body);
+        }
+        return;
+    }
+    /* {"id":"..","name":"Board","lists":[{"id":"..","name":".."},..]} */
+    trello_snap_t t = {0};
+    const char*   l = strstr(body, "\"lists\":[");
+    const char*   p = strstr(body, "\"name\":\"");
+    if (p && (!l || p < l)) {
+        json_str(p + 8, t.board, sizeof t.board);
+    }
+    for (p = l; p && t.nlists < TRELLO_MAX_LISTS;) {
+        const char* id = strstr(p, "\"id\":\"");
+        if (!id) {
+            break;
+        }
+        memcpy(s_ids[t.nlists], id + 6, 24);
+        s_ids[t.nlists][24] = 0;
+        const char* nm      = strstr(id, "\"name\":\"");
+        if (!nm) {
+            break;
+        }
+        p = json_str(nm + 8, t.lists[t.nlists].name, sizeof t.lists[0].name);
+        const char* nmv = t.lists[t.nlists].name;
+        t.lists[t.nlists].kind = matches(nmv, s_cfg.done) ? TR_KIND_DONE : matches(nmv, s_cfg.qa) ? TR_KIND_QA
+                               : matches(nmv, s_cfg.dev)  ? TR_KIND_DEV  : TR_KIND_OTHER;
+        t.nlists++;
+    }
+    taskENTER_CRITICAL(&s_mux);
+    s_snap.nlists = t.nlists;  // card_chunk looks the ids up against this count
+    taskEXIT_CRITICAL(&s_mux);
+    memset(s_cnt, 0, sizeof s_cnt);
+    s_cards = s_carry_n = 0;
+    snprintf(path, sizeof path, "boards/%s/cards/open?fields=idList", s_cfg.board);
+    st = get(path, NULL, 0, card_chunk);
+    if (st != 200) {
+        set_err(st == 401 ? "Key or token rejected" : st < 0 ? "No connection to Trello" : "Trello error (cards)");
+        return;
+    }
+    for (int i = 0; i < t.nlists; i++) {
+        t.lists[i].n = s_cnt[i];
+        if (t.lists[i].kind != TR_KIND_DONE) {
+            t.total += s_cnt[i];
+        }
+        t.qa += t.lists[i].kind == TR_KIND_QA ? s_cnt[i] : 0;
+        t.dev += t.lists[i].kind == TR_KIND_DEV ? s_cnt[i] : 0;
+    }
+    t.total += s_cnt[t.nlists];
+    t.state      = TR_OK;
+    t.have       = true;
+    t.updated_ms = esp_timer_get_time() / 1000;
+    taskENTER_CRITICAL(&s_mux);
+    s_snap = t;
+    taskEXIT_CRITICAL(&s_mux);
+    ESP_LOGI(TAG, "%s: %d cards in %d lists, total %d, QA %d, dev %d", t.board, s_cards, t.nlists, t.total, t.qa, t.dev);
+}
+
+static void task(void* arg)
+{
+    while (1) {
+        if (configured()) {
+            if (!wifi_ip()) {
+                taskENTER_CRITICAL(&s_mux);
+                if (s_snap.state != TR_OK) {
+                    s_snap.state = TR_WAIT;
+                }
+                taskEXIT_CRITICAL(&s_mux);
+                ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(3000));
+                continue;
+            }
+            fetch();
+        }
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(s_snap.state == TR_ERR ? 60000 : EVERY_MS));
+    }
+}
+
+void trello_start(void)
+{
+    load();
+    s_snap.state = TR_WAIT;
+    if (!s_task) {
+        xTaskCreate(task, "trello", 8192, NULL, 3, &s_task);
+    }
+}
+
+/* ---- web page ---- */
+static void esc_json(char* o, int n, const char* s)
+{
+    int k = 0;
+    for (; *s && k < n - 2; s++) {
+        if (*s == '"' || *s == '\\') {
+            o[k++] = '\\';
+        }
+        o[k++] = *s;
+    }
+    o[k] = 0;
+}
+
+static esp_err_t trello_get(httpd_req_t* req)
+{
+    static trello_snap_t t;
+    trello_snapshot(&t);
+    static char m[2200];
+    char        b[64], q[100], d[100], dn[100];
+    esc_json(b, sizeof b, t.board), esc_json(q, sizeof q, s_cfg.qa), esc_json(d, sizeof d, s_cfg.dev), esc_json(dn, sizeof dn, s_cfg.done);
+    int o = snprintf(m, sizeof m,
+                     "{\"key\":%d,\"token\":%d,\"board\":\"%s\",\"qa\":\"%s\",\"dev\":\"%s\",\"done\":\"%s\",\"running\":%d,"
+                     "\"state\":%d,\"err\":\"%s\",\"name\":\"%s\",\"have\":%d,\"total\":%d,\"qa_n\":%d,\"dev_n\":%d,\"ago_s\":%lld,\"lists\":[",
+                     s_cfg.key[0] != 0, s_cfg.tok[0] != 0, s_cfg.board, q, d, dn, s_task != NULL, t.state, t.err, b, t.have,
+                     t.total, t.qa, t.dev, t.have ? (long long)(esp_timer_get_time() / 1000 - t.updated_ms) / 1000 : -1LL);
+    for (int i = 0; i < t.nlists && o < (int)sizeof m - 80; i++) {
+        esc_json(b, sizeof b, t.lists[i].name);
+        o += snprintf(m + o, sizeof m - o, "%s{\"name\":\"%s\",\"n\":%d,\"kind\":%d}", i ? "," : "", b, t.lists[i].n, t.lists[i].kind);
+    }
+    snprintf(m + o, sizeof m - o, "]}");
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, m);
+}
+
+static void url_dec(char* s)
+{
+    char* o = s;
+    for (; *s; s++) {
+        if (*s == '+') {
+            *o++ = ' ';
+        } else if (*s == '%' && s[1] && s[2]) {
+            const char hex[3] = {s[1], s[2], 0};
+            *o++              = (char)strtol(hex, NULL, 16);
+            s += 2;
+        } else {
+            *o++ = *s;
+        }
+    }
+    *o = 0;
+}
+
+/* keep letters, digits and a few safe signs (the values go into a URL or a JSON string) */
+static void clean(char* s, const char* extra)
+{
+    char* o = s;
+    for (; *s; s++) {
+        if (isalnum((unsigned char)*s) || strchr(extra, *s)) {
+            *o++ = *s;
+        }
+    }
+    *o = 0;
+}
+
+/* POST /api/trello: key, token, board (short link, id or the board's URL), qa, dev, done; refresh=1; forget=1 */
+static esp_err_t trello_post(httpd_req_t* req)
+{
+    static char body[640];
+    const int   n = req->content_len < (int)sizeof body - 1 ? req->content_len : (int)sizeof body - 1;
+    for (int got = 0; got < n;) {
+        const int r = httpd_req_recv(req, body + got, n - got);
+        if (r <= 0) {
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "no body");
+        }
+        got += r;
+        body[got] = 0;
+    }
+    char v[200];
+    bool changed = false;
+    if (httpd_query_key_value(body, "forget", v, sizeof v) == ESP_OK && atoi(v)) {
+        s_cfg.key[0] = s_cfg.tok[0] = 0;
+        changed      = true;
+    }
+    if (httpd_query_key_value(body, "key", v, sizeof v) == ESP_OK) {
+        url_dec(v), clean(v, "");
+        if (v[0]) {  // empty = keep
+            copy(s_cfg.key, sizeof s_cfg.key, v), changed = true;
+        }
+    }
+    if (httpd_query_key_value(body, "token", v, sizeof v) == ESP_OK) {
+        url_dec(v), clean(v, "");
+        if (v[0]) {
+            copy(s_cfg.tok, sizeof s_cfg.tok, v), changed = true;
+        }
+    }
+    if (httpd_query_key_value(body, "board", v, sizeof v) == ESP_OK) {
+        url_dec(v);
+        const char* b = strstr(v, "/b/");  // https://trello.com/b/AbCd1234/name -> AbCd1234
+        char        s[32];
+        copy(s, sizeof s, b ? b + 3 : v);
+        char* slash = strchr(s, '/');
+        if (slash) {
+            *slash = 0;
+        }
+        clean(s, "");
+        copy(s_cfg.board, sizeof s_cfg.board, s), changed = true;
+    }
+    static const struct {
+        const char* k;
+        char*       f;
+    } W[] = {{"qa", s_cfg.qa}, {"dev", s_cfg.dev}, {"done", s_cfg.done}};
+    for (int i = 0; i < 3; i++) {
+        if (httpd_query_key_value(body, W[i].k, v, sizeof v) == ESP_OK) {
+            url_dec(v), clean(v, ", -_");
+            copy(W[i].f, 48, v), changed = true;
+        }
+    }
+    if (changed) {
+        save();
+    }
+    if (changed || (httpd_query_key_value(body, "refresh", v, sizeof v) == ESP_OK)) {
+        trello_refresh();
+    }
+    return trello_get(req);
+}
+
+void trello_register_http(void* srv)
+{
+    load();
+    const httpd_uri_t g = {.uri = "/api/trello", .method = HTTP_GET, .handler = trello_get};
+    const httpd_uri_t p = {.uri = "/api/trello", .method = HTTP_POST, .handler = trello_post};
+    httpd_register_uri_handler((httpd_handle_t)srv, &g);
+    httpd_register_uri_handler((httpd_handle_t)srv, &p);
+}

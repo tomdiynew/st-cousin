@@ -81,6 +81,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   <button data-t="lights">💡 Lights</button>
   <button data-t="claude">🤖 Claude</button>
   <button data-t="cal">📅 Calendar</button>
+  <button data-t="trello">📋 Trello</button>
   <button data-t="todo">✅ To-do</button>
   <button data-t="alarm">⏰ Alarms</button>
   <button data-t="wifi">🌐 Wi-Fi</button>
@@ -206,6 +207,29 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
   </div>
 </section>
 
+<section id="trello">
+  <div class="card"><h2>Trello board</h2><div id="tr_stat" class="hint" style="margin:0">…</div><div id="tr_lists"></div>
+    <button class="btn" id="tr_refresh" style="margin-top:10px">↻ Refresh now</button></div>
+  <div class="card"><h2>Connection</h2>
+    <div class="row"><label>API key</label><input id="tr_key" type="password" autocomplete="off" placeholder="" style="width:60%"></div>
+    <div class="row"><label>Token</label><input id="tr_tok" type="password" autocomplete="off" placeholder="" style="width:60%"></div>
+    <div class="row"><label>Board (link)</label><input id="tr_board" placeholder="https://trello.com/b/AbCd1234/…" style="width:60%"></div>
+    <button class="btn" id="tr_save">Save and fetch</button>
+    <button class="btn gray" id="tr_forget" style="margin-top:8px">Forget key and token</button>
+    <p class="hint"><b>Getting a key and token:</b> at <a href="https://trello.com/power-ups/admin" target="_blank">trello.com/power-ups/admin</a> open (or create) your app → <b>Trello Auth</b> (not OAuth 2.0) → copy the <b>API key</b>. Then open the token link below, press <b>Allow</b> and copy the token it shows.</p>
+    <p class="hint" id="tr_toklink"></p>
+    <p class="hint">The key and token are kept on this board only and are never shown again (the fields stay empty; leave them empty to keep the saved ones). The token is read-only. The board fetches from Trello every 5 minutes, only while the Trello mode runs.</p>
+  </div>
+  <div class="card"><h2>Which lists count as what</h2>
+    <p class="hint" style="margin-top:0">Words that may appear in a list's name, separated by commas (case does not matter). "Done" lists are not counted in Open; everything else is.</p>
+    <div class="row"><label>QA review</label><input id="tr_qa" style="width:60%"></div>
+    <div class="row"><label>In development</label><input id="tr_dev" style="width:60%"></div>
+    <div class="row"><label>Done (not counted)</label><input id="tr_done" style="width:60%"></div>
+    <button class="btn" id="tr_words">Save</button>
+  </div>
+  <button class="btn gray" data-go="6">Switch to Trello</button>
+</section>
+
 <section id="cal">
   <div class="card"><h2>City (weather and time zone)</h2>
     <div class="hint" style="margin-top:0;color:var(--txt)" id="c_now">…</div>
@@ -247,7 +271,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 
 <section id="sys">
   <div class="card"><h2>At power on</h2>
-    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option></select>
+    <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option><option value="6">Trello</option></select>
   </div>
   <div class="card"><h2>Screen</h2>
     <div class="row"><label>Turn the picture upside down</label><label class="sw"><input type="checkbox" id="flip"><span></span></label></div>
@@ -258,7 +282,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
     <p class="hint">Switches to four keys by itself the first time ◀, ▶ or Back is pressed.</p>
   </div>
   <div class="card"><h2>Switch mode (the board restarts, about 2 s)</h2>
-    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button></div>
+    <div class="modes" id="modes"><button data-go="0">🎄 Christmas</button><button data-go="1">🤖 Claude</button><button data-go="2">📅 Calendar</button><button data-go="3">✅ To-do</button><button data-go="4">🎮 Games</button><button data-go="5">👁 Eye Care</button><button data-go="6">📋 Trello</button></div>
   </div>
   <div class="card"><h2>Status</h2><table id="info"></table></div>
   <button class="btn gray" id="restart">Restart the board</button>
@@ -273,7 +297,7 @@ footer{text-align:center;color:#5d6370;font-size:12px;padding:10px 0 24px}
 <footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id);
-const MODES=['Christmas','Claude','Calendar','To-do','Games','Eye Care'];
+const MODES=['Christmas','Claude','Calendar','To-do','Games','Eye Care','Trello'];
 let S={};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -458,6 +482,34 @@ $('al_vol').onchange=e=>al({vol:e.target.value});
 $('al_test').onclick=()=>{al({op:'test'});toast('Ringing… (press the button or Stop)')};
 $('al_stop').onclick=()=>al({op:'stop'});
 al();
+
+/* ---- Trello ---- */
+const TRK=[['','#8a8f9c'],['QA','#ff9632'],['Dev','#3cc878'],['Done','#50566a']];
+async function tr(kv){
+  try{const r=await fetch('/api/trello',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
+    const j=await r.json();
+    for(const k of ['qa','dev','done'])if(document.activeElement!==$('tr_'+k))$('tr_'+k).value=j[k];
+    if(document.activeElement!==$('tr_board')&&!$('tr_board').value)$('tr_board').value=j.board;
+    $('tr_key').placeholder=j.key?'saved (leave empty to keep)':'paste the API key';
+    $('tr_tok').placeholder=j.token?'saved (leave empty to keep)':'paste the token';
+    const st=!j.key||!j.token||!j.board?'Not set up yet: fill in the connection below.':
+      !j.running?'Saved. Switch the board to the Trello mode to fetch.':
+      j.state==3?'⚠️ '+esc(j.err):j.have?'':'Loading…';
+    $('tr_stat').innerHTML=(j.have?'<b>'+esc(j.name)+'</b>: <b>'+j.total+'</b> open · <b style="color:#ff9632">'+j.qa_n+'</b> in QA review · <b style="color:#3cc878">'+j.dev_n+
+      '</b> in development<br>updated '+(j.ago_s<60?'just now':Math.round(j.ago_s/60)+' min ago')+(st?'<br>':''):'')+st;
+    $('tr_lists').innerHTML=j.lists.map(l=>'<div class="item"><span class="t">'+esc(l.name)+'</span>'+(l.kind?'<span class="pill" style="background:'+TRK[l.kind][1]+'">'+TRK[l.kind][0]+'</span>':'')+' <b>'+l.n+'</b></div>').join('');
+  }catch(e){}
+}
+function trLink(){const k=$('tr_key').value.trim();
+  $('tr_toklink').innerHTML=k?'<a target="_blank" href="https://trello.com/1/authorize?expiration=never&scope=read&response_type=token&name=st-cousin&key='+encodeURIComponent(k)+'">→ Get a read-only token for this key</a>':
+    'Paste the API key first, then a link to get the token appears here.'}
+$('tr_key').oninput=trLink;trLink();
+$('tr_save').onclick=()=>{tr({key:$('tr_key').value.trim(),token:$('tr_tok').value.trim(),board:$('tr_board').value.trim()});$('tr_key').value=$('tr_tok').value='';trLink();toast('Saved')};
+$('tr_forget').onclick=()=>{tr({forget:1});toast('Key and token removed')};
+$('tr_words').onclick=()=>{tr({qa:$('tr_qa').value,dev:$('tr_dev').value,done:$('tr_done').value});toast('Saved')};
+$('tr_refresh').onclick=()=>{tr({refresh:1});toast('Fetching…');setTimeout(tr,6000)};
+document.querySelector('nav button[data-t="trello"]').addEventListener('click',()=>tr());
+setInterval(()=>{if($('trello').classList.contains('sel'))tr()},10000);
 
 /* ---- Claude ---- */
 const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['Done','#1e9664'],ready:['Ready','#5a606e']};
