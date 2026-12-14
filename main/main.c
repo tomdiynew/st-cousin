@@ -29,6 +29,7 @@
 #include "gfx.h"
 #include "lcd.h"
 #include "modes.h"
+#include "panel.h"
 #include "net.h"
 #include "alarm.h"
 #include "logbuf.h"
@@ -167,6 +168,9 @@ static void    draw_frame(uint16_t* bufs[2], int64_t now)
             setup_screen_render(bufs[cur], y0, y1);
         } else if (s_alarms_show) {
             alarm_ui_render(now, bufs[cur], y0, y1);
+        } else if (panel_shown()) {
+            panel_render(bufs[cur], y0, y1);
+            alarm_badge_render(bufs[cur], y0, y1);
         } else if (s_lights_show) {
             lights_ui_render(bufs[cur], y0, y1);
             alarm_badge_render(bufs[cur], y0, y1);
@@ -307,6 +311,8 @@ static void handle_key(button_event_t ev)
     if (s_menu < 0) {
         if (ev == BUTTON_SHORT || ev == BUTTON_DOUBLE || ev == BUTTON_BACK) {
             menu_show();  // back = always the menu (Christmas music stops)
+        } else if (ev == BUTTON_LONG && g_panels[s_mode].n) {
+            panel_open(s_mode);  // long OK: this mode's settings (its own, its light, its sound)
         } else if (ev == BUTTON_LONG && g_modes[s_mode].on_long) {
             g_modes[s_mode].on_long();
         } else if ((ev == BUTTON_LEFT || ev == BUTTON_RIGHT) && g_modes[s_mode].on_step) {
@@ -394,7 +400,7 @@ void app_main(void)
                 four_keys_seen();
             }
             if (ev == BUTTON_DOWN || ev == BUTTON_UP) {
-                if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && !s_alarms_show && s_menu < 0 && g_modes[s_mode].on_key) {
+                if (!alarm_ringing() && !s_setup_show && !s_info_show && !s_lights_show && !s_alarms_show && !panel_shown() && s_menu < 0 && g_modes[s_mode].on_key) {
                     g_modes[s_mode].on_key(ev);  // games react on the press itself
                 }
                 continue;
@@ -409,6 +415,10 @@ void app_main(void)
             }
             if (s_alarms_show) {
                 s_alarms_show = alarm_ui_key(ev);  // back: to the menu, on the Alarms card
+                continue;
+            }
+            if (panel_shown()) {
+                panel_key(ev);
                 continue;
             }
             if (s_lights_show) {
@@ -437,6 +447,7 @@ void app_main(void)
             s_info_show  = false;
             s_lights_show = false;
             s_alarms_show = false;
+            panel_close();
             s_menu       = -1;
         } else if (!ap) {
             s_setup_show = false;

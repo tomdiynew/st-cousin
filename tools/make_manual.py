@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack the user manual into build/manual.bin for the board's "roms" partition (256 KB), served at /m/<name>.
 
-    manual/manual-<lang>.html   one HTML fragment per language (en, zh, uk), stored gzipped
+    manual/manual-<lang>.html   one HTML fragment per language (en, zh), stored gzipped
     manual/img/*                pictures (tools/manual_shots.sh makes them)
 
 Upload: tools/push.sh manual. Layout: see main/manual.c.

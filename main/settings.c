@@ -10,7 +10,7 @@ settings_t g_set = {
     .boot = SET_BOOT_MENU, .xmas_vol = 30, .xmas_loop = 1, .xmas_gap = 1,
     .city = "Lisbon", .lat = "38.7167", .lon = "-9.1333",
     .cal_unit = 0, .cal_24h = 1, .cal_week = 0, .cal_hol = 1 /* Italy */, .cal_rot = 0,
-    .alarm_vol = 60, .claude_snd = 1, .tz_off = 0,
+    .alarm_vol = 60, .claude_snd = 1, .claude_vol = 40, .trello_snd = 1, .trello_vol = 40, .tz_off = 0,
     .led_on = 1, .led_n = BOARD_LED_STRIP_N, .led_bri = 40, .led_ma = 5, .flip = 1, .led_spd = 5, .led_claude = 1, .led_clbri = 40, .eye_bri = 60, .eye_k = 1, .eye_rem = 1, .led_col = {0xFF1A0A, 0x10FF20, 0xFFA010},
 };
 
@@ -47,6 +47,9 @@ void settings_load(void)
     get_u8(h, "crot", &g_set.cal_rot);
     get_u8(h, "avol", &g_set.alarm_vol);
     get_u8(h, "csnd", &g_set.claude_snd);
+    get_u8(h, "cvol", &g_set.claude_vol);
+    get_u8(h, "tsnd", &g_set.trello_snd);
+    get_u8(h, "tvol", &g_set.trello_vol);
     get_u8(h, "lon", &g_set.led_on);
     get_u8(h, "ln", &g_set.led_n);
     get_u8(h, "lbri", &g_set.led_bri);
@@ -90,6 +93,9 @@ esp_err_t settings_save(void)
     nvs_set_u8(h, "crot", g_set.cal_rot);
     nvs_set_u8(h, "avol", g_set.alarm_vol);
     nvs_set_u8(h, "csnd", g_set.claude_snd);
+    nvs_set_u8(h, "cvol", g_set.claude_vol);
+    nvs_set_u8(h, "tsnd", g_set.trello_snd);
+    nvs_set_u8(h, "tvol", g_set.trello_vol);
     nvs_set_u8(h, "lon", g_set.led_on);
     nvs_set_u8(h, "ln", g_set.led_n);
     nvs_set_u8(h, "lbri", g_set.led_bri);

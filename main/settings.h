@@ -22,7 +22,10 @@ typedef struct {
     uint8_t keys;          // 1 = four front keys (left / OK / right / back), 0 = one key; set by the first left/right/back press
     uint8_t cal_rot;       // seconds per view when rotating by itself, 0 = only by long press
     uint8_t alarm_vol;     // 0..100 %
-    uint8_t claude_snd;    // 1 = chime when Claude needs you / is done
+    uint8_t claude_snd;    // chime: 0 off, 1 needs you + done, 2 needs you only, 3 done only
+    uint8_t claude_vol;    // its volume 0..100 %
+    uint8_t trello_snd;    // 1 = chime when a watched Trello card moves
+    uint8_t trello_vol;    // its volume
     uint8_t led_on;        // 1 = the LED strip follows the Christmas song
     uint8_t led_n;         // pixels on the strip (1..150)
     uint8_t led_bri;       // 0..100 %

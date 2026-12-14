@@ -28,7 +28,7 @@ typedef struct {
 
 static site_cfg_t   s_cfg[SITES_MAX];
 static int          s_n;
-static uint8_t      s_every = 10, s_led = 1, s_snd = 1, s_vol = 40;  // snd: 0 off, 1 when a site goes down, 2 also when it is back
+sites_opts_t g_sites_opt = {.every = 10, .led = 1, .snd = 1, .vol = 40};
 static bool         s_loaded;
 static sites_snap_t s_snap = {.checking = -1};
 static portMUX_TYPE s_mux  = portMUX_INITIALIZER_UNLOCKED;
@@ -50,10 +50,10 @@ static void load(void)
     if (nvs_get_blob(h, "list", s_cfg, &n) == ESP_OK) {
         s_n = (int)(n / sizeof s_cfg[0]);
     }
-    nvs_get_u8(h, "every", &s_every);
-    nvs_get_u8(h, "led", &s_led);
-    nvs_get_u8(h, "snd", &s_snd);
-    nvs_get_u8(h, "vol", &s_vol);
+    nvs_get_u8(h, "every", &g_sites_opt.every);
+    nvs_get_u8(h, "led", &g_sites_opt.led);
+    nvs_get_u8(h, "snd", &g_sites_opt.snd);
+    nvs_get_u8(h, "vol", &g_sites_opt.vol);
     nvs_close(h);
 }
 
@@ -68,10 +68,10 @@ static void save(void)
     } else {
         nvs_erase_key(h, "list");
     }
-    nvs_set_u8(h, "every", s_every);
-    nvs_set_u8(h, "led", s_led);
-    nvs_set_u8(h, "snd", s_snd);
-    nvs_set_u8(h, "vol", s_vol);
+    nvs_set_u8(h, "every", g_sites_opt.every);
+    nvs_set_u8(h, "led", g_sites_opt.led);
+    nvs_set_u8(h, "snd", g_sites_opt.snd);
+    nvs_set_u8(h, "vol", g_sites_opt.vol);
     nvs_commit(h);
     nvs_close(h);
 }
@@ -88,7 +88,7 @@ static void sync_snap(void)
         memcpy(s_snap.s[i].name, s_cfg[i].name, sizeof s_cfg[i].name);
     }
     s_snap.n         = s_n;
-    s_snap.every_min = s_every;
+    s_snap.every_min = g_sites_opt.every;
     s_snap.up = s_snap.down = 0;
     for (int i = 0; i < s_n; i++) {
         s_snap.up += s_snap.s[i].state == SITE_UP;
@@ -109,6 +109,12 @@ void sites_snapshot(sites_snap_t* out)
         *out = s_snap;
         taskEXIT_CRITICAL(&s_mux);
     }
+}
+
+void sites_opts_save(void)
+{
+    save();
+    sync_snap();
 }
 
 void sites_check_now(void)
@@ -191,16 +197,16 @@ static void round_of_checks(void)
     s_snap.checked_ms = ms_now();
     taskEXIT_CRITICAL(&s_mux);
     sync_snap();
-    if (new_down && s_snd) {
-        beeper_play(BEEP_ATTENTION, s_vol);
-    } else if (new_up && s_snd == 2) {
-        beeper_play(BEEP_DONE, s_vol);
+    if (new_down && g_sites_opt.snd) {
+        beeper_play(BEEP_ATTENTION, g_sites_opt.vol);
+    } else if (new_up && g_sites_opt.snd == 2) {
+        beeper_play(BEEP_DONE, g_sites_opt.vol);
     }
 }
 
 static void show_led(void)
 {
-    if (s_led && g_set.led_on && s_snap.down) {
+    if (g_sites_opt.led && g_set.led_on && s_snap.down) {
         lights_lamp(0xFF1800, 30);  // red while something is down
     } else {
         lights_lamp(0, 0);
@@ -214,7 +220,7 @@ static void task(void* arg)
             round_of_checks();
         }
         show_led();
-        const int64_t wait = (int64_t)(s_every ? s_every : 10) * 60000;
+        const int64_t wait = (int64_t)(g_sites_opt.every ? g_sites_opt.every : 10) * 60000;
         taskENTER_CRITICAL(&s_mux);
         s_snap.next_ms = ms_now() + wait;
         taskEXIT_CRITICAL(&s_mux);
@@ -257,7 +263,7 @@ static esp_err_t sites_get(httpd_req_t* req)
     sites_snapshot(tp);
     const int64_t now = ms_now();
     int o = snprintf(m, (size_t)4096, "{\"every\":%d,\"led\":%d,\"snd\":%d,\"vol\":%d,\"running\":%d,\"checking\":%d,\"ago_s\":%lld,\"next_s\":%lld,\"sites\":[",
-                     s_every, s_led, s_snd, s_vol, s_task != NULL, tp->checking, tp->checked_ms ? (long long)(now - tp->checked_ms) / 1000 : -1LL,
+                     g_sites_opt.every, g_sites_opt.led, g_sites_opt.snd, g_sites_opt.vol, s_task != NULL, tp->checking, tp->checked_ms ? (long long)(now - tp->checked_ms) / 1000 : -1LL,
                      tp->next_ms ? (long long)(tp->next_ms - now) / 1000 : -1LL);
     for (int i = 0; i < s_n && o < (int)(size_t)4096 - 300; i++) {
         char n[64], u[220];
@@ -379,25 +385,25 @@ static esp_err_t sites_post(httpd_req_t* req)
     }
     if (httpd_query_key_value(b, "every", v, sizeof v) == ESP_OK) {
         const int e = atoi(v);
-        s_every     = (uint8_t)(e < 1 ? 1 : e > 60 ? 60 : e);
+        g_sites_opt.every     = (uint8_t)(e < 1 ? 1 : e > 60 ? 60 : e);
         changed     = true;
     }
     if (httpd_query_key_value(b, "led", v, sizeof v) == ESP_OK) {
-        s_led   = atoi(v) ? 1 : 0;
+        g_sites_opt.led   = atoi(v) ? 1 : 0;
         changed = true;
     }
     if (httpd_query_key_value(b, "snd", v, sizeof v) == ESP_OK) {
         const int x = atoi(v);
-        s_snd       = (uint8_t)(x < 0 ? 0 : x > 2 ? 2 : x);
+        g_sites_opt.snd       = (uint8_t)(x < 0 ? 0 : x > 2 ? 2 : x);
         changed     = true;
     }
     if (httpd_query_key_value(b, "vol", v, sizeof v) == ESP_OK) {
         const int x = atoi(v);
-        s_vol       = (uint8_t)(x < 0 ? 0 : x > 100 ? 100 : x);
+        g_sites_opt.vol       = (uint8_t)(x < 0 ? 0 : x > 100 ? 100 : x);
         changed     = true;
     }
     if (httpd_query_key_value(b, "test", v, sizeof v) == ESP_OK) {  // play the sound at the set volume
-        beeper_play(atoi(v) == 2 ? BEEP_DONE : BEEP_ATTENTION, s_vol);
+        beeper_play(atoi(v) == 2 ? BEEP_DONE : BEEP_ATTENTION, g_sites_opt.vol);
     }
     if (changed) {
         save();

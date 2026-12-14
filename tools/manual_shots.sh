@@ -29,7 +29,9 @@ r g_snake 5 "200:right,300:left,400:ok,1300:right" 2500
 r g_bricks 5 "200:right,400:ok,700:down" 1800
 r g_blocks 5 "200:right,300:right,400:ok,900:left" 3500
 r trello 7 "" 1200 SIM_TIME=$T SIM_TRELLO=1
-r trello_queue 7 "300:right" 1200 SIM_TIME=$T SIM_TRELLO=1
+r trello_watch 7 "300:right" 1200 SIM_TIME=$T SIM_TRELLO=1
+r trello_queue 7 "300:right,600:right" 1500 SIM_TIME=$T SIM_TRELLO=1
+r sites 8 "" 1200 SIM_TIME=$T SIM_SITES=1
 r eyecare 6 "" 1200 SIM_TIME=$T
 # the eye break comes after 20 min: a second simulator with a 1 s work time
 SIM_CFLAGS=-DWORK_MS=1000 SIM_OUT="$O/sim-eye" sh tools/sim/build.sh >/dev/null
@@ -56,7 +58,7 @@ python3 "$O/proxy.py" & P=$!
 sleep 1
 C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 mkdir -p "$O/page"
-for t in xmas claude cal todo alarm wifi sys; do
+for t in xmas claude cal todo alarm wifi sys sites; do
   "$C" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$O/chrome" --window-size=500,1600 \
     --force-device-scale-factor=1.5 --virtual-time-budget=5000 --screenshot="$O/page/$t.png" "http://127.0.0.1:8977/#$t" >/dev/null 2>&1
 done
@@ -79,8 +81,8 @@ for f in sorted(glob.glob(O + "/page/*.png")):
     while y > 0 and all(sum(abs(a - b) for a, b in zip(px[x, y], bg)) < 12 for x in range(0, w, 5)):
         y -= 1
     im = im.crop((0, 0, w, min(h, y + 20)))
-    im = im.resize((450, round(im.size[1] * 450 / w)), Image.LANCZOS)
-    im.save("manual/img/page_%s.webp" % os.path.basename(f)[:-4], quality=45, method=6)
+    im = im.resize((400, round(im.size[1] * 400 / w)), Image.LANCZOS)
+    im.save("manual/img/page_%s.webp" % os.path.basename(f)[:-4], quality=35, method=6)
 for f in sorted(glob.glob("manual/img/*")):
     print("%-24s %6d" % (os.path.basename(f), os.path.getsize(f)))
 PY

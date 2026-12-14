@@ -219,7 +219,10 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <p class="hint">Only a session number, the kind of step, the project folder name and the tool name are sent — nothing of your code or messages. If the board gets a new address, run the line again.</p>
   </div>
   <div class="card"><h2>Sound</h2>
-    <div class="row"><label>Chime when Claude needs you or is done</label><label class="sw"><input type="checkbox" id="cl_snd"><span></span></label></div>
+    <div class="row"><label>Sound</label><select id="cl_snd"><option value="0">Off</option><option value="1">When Claude needs you or is done</option><option value="2">Only when Claude needs you</option><option value="3">Only when Claude is done</option></select></div>
+    <div class="row"><label>Volume</label><span class="val" id="cl_vol_v"></span></div>
+    <input type="range" id="cl_vol" min="0" max="100" step="5">
+    <div class="row" style="gap:8px"><button class="btn gray" id="cl_t1">▶ Needs you</button><button class="btn gray" id="cl_t2">▶ Done</button></div>
     <div class="row"><label>LED strip shows Claude's state</label><label class="sw"><input type="checkbox" id="cl_led"><span></span></label></div>
     <div class="row"><label>Strip brightness in Claude mode</label><span class="val" id="cl_bri_v"></span></div>
     <input type="range" id="cl_bri" min="5" max="100" step="5">
@@ -286,6 +289,11 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <p class="hint" style="margin-top:0">Cards you want to follow closely (up to 4): the board checks them every minute and shows where each is, how long it has been quiet, the due date and the last two moves or comments. When one moves to another list the board chimes and shows it.</p>
     <div id="tr_watch"></div>
     <div class="row"><input id="tr_wurl" placeholder="https://trello.com/c/AbCd1234/…" style="width:72%"><button class="btn" id="tr_wadd" style="width:auto;padding:8px 14px">+ Watch</button></div>
+  </div>
+  <div class="card"><h2>Sound</h2>
+    <div class="row"><label>Chime when a watched card moves</label><label class="sw"><input type="checkbox" id="tr_snd"><span></span></label></div>
+    <div class="row"><label>Volume</label><span class="val" id="tr_vol_v"></span></div>
+    <input type="range" id="tr_vol" min="0" max="100" step="5">
   </div>
   <div class="card"><h2>QA queue (oldest first)</h2><div id="tr_queue" class="hint" style="margin:0">…</div></div>
   <div class="card"><h2>Which lists are which step</h2>
@@ -383,7 +391,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
 </section>
 
 <section id="help">
-  <div class="langs" style="display:flex;gap:6px;margin-bottom:12px"><button class="ib" style="padding:0 14px" data-l="en">English</button><button class="ib" style="padding:0 14px" data-l="zh">中文</button><button class="ib" style="padding:0 14px" data-l="uk">Українська</button></div>
+  <div class="langs" style="display:flex;gap:6px;margin-bottom:12px"><button class="ib" style="padding:0 14px" data-l="en">English</button><button class="ib" style="padding:0 14px" data-l="zh">中文</button></div>
   <div id="man_body" class="man"><p class="hint">Loading…</p></div>
 </section>
 
@@ -428,6 +436,7 @@ function show(s){
   $('now').textContent='Now: '+(MODES[s.mode]||'?');
   $('xmas_vol').value=s.xmas_vol;$('xmas_vol_v').textContent=s.xmas_vol+'%';
   $('xmas_loop').checked=!!s.xmas_loop;$('xmas_gap').value=s.xmas_gap;
+  if(s.trello_snd!==undefined){$('tr_snd').checked=!!s.trello_snd;$('tr_vol').value=s.trello_vol;$('tr_vol_v').textContent=s.trello_vol+'%'}
   if(s.eye_bri!==undefined){$('eye_bri').value=s.eye_bri;$('eye_bri_v').textContent=s.eye_bri+'%';$('eye_k').value=s.eye_k;$('eye_rem').value=s.eye_rem}
   if(s.led_n!==undefined){$('led_on').checked=!!s.led_on;$('led_bri').value=s.led_bri;$('led_bri_v').textContent=s.led_bri+'%';$('led_n').value=s.led_n;$('led_ma').value=s.led_ma}
   if(s.led_fx!==undefined){LED=s;$('led_when').value=s.led_when;$('led_spd').value=s.led_spd;$('led_spd_v').textContent=s.led_spd;
@@ -531,8 +540,8 @@ async function manLang(l){
   catch(e){$('man_body').innerHTML='<p class="hint">The manual is not installed on this board (tools/push.sh manual).</p>'}
 }
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>manLang(b.dataset.l));
-function manStart(){let l='';try{l=localStorage.getItem('manLang')||''}catch(e){}
- if(!l){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('uk')?'uk':'en'}
+function manStart(){let l='';try{l=localStorage.getItem('manLang')||''}catch(e){}if(l!='zh'&&l!='en')l='';
+ if(!l){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('zh')?'zh':'en'}
  manLang(l)}
 if($('help').classList.contains('sel'))manStart();
 document.querySelector('nav button[data-t="help"]').addEventListener('click',()=>{if(!manLoaded)manStart()});
@@ -675,6 +684,9 @@ $('si_add').onclick=()=>{const u=$('si_url').value.trim();if(!u)return toast('En
 $('si_check').onclick=()=>{si({op:'check'});toast('Checking…')};
 $('si_every').onchange=e=>si({every:e.target.value});
 $('si_led').onchange=e=>si({led:e.target.checked?1:0});
+$('tr_snd').onchange=e=>save({trello_snd:e.target.checked?1:0});
+$('tr_vol').oninput=e=>$('tr_vol_v').textContent=e.target.value+'%';
+$('tr_vol').onchange=e=>save({trello_vol:e.target.value});
 $('si_snd').onchange=e=>si({snd:e.target.value});
 $('si_vol').oninput=e=>$('si_vol_v').textContent=e.target.value+'%';
 $('si_vol').onchange=e=>si({vol:e.target.value});
@@ -686,14 +698,17 @@ setInterval(()=>{if($('sites').classList.contains('sel'))si()},5000);
 const CL={working:['Working','#3c8cff'],waiting:['Needs you','#ff9628'],done:['Done','#1e9664'],ready:['Ready','#5a606e']};
 async function cl(kv){
   try{const r=await fetch('/api/claude',kv?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(kv)}:{});
-    const j=await r.json();$('cl_snd').checked=!!j.sound;$('cl_led').checked=!!j.lights;
+    const j=await r.json();if(document.activeElement!==$('cl_snd'))$('cl_snd').value=j.sound;if(document.activeElement!==$('cl_vol')){$('cl_vol').value=j.vol;$('cl_vol_v').textContent=j.vol+'%'}$('cl_led').checked=!!j.lights;
     if(j.bri!==undefined&&document.activeElement!==$('cl_bri')){$('cl_bri').value=j.bri;$('cl_bri_v').textContent=j.bri+'%'}
     $('cl_list').innerHTML=j.sessions.length?j.sessions.map(x=>'<div class="item"><span class="t"><b>'+esc(x.project||'Claude')+'</b>'+(x.tool&&x.state=='working'?' · '+esc(x.tool):'')+
       '<br><span class="hint">'+(x.ago_s<60?x.ago_s+' s':Math.round(x.ago_s/60)+' min')+' ago</span></span><span class="pill" style="background:'+CL[x.state][1]+'">'+CL[x.state][0]+'</span></div>').join(''):
       'No session yet. Set up a computer (below) and start Claude Code.';
   }catch(e){}
 }
-$('cl_snd').onchange=e=>cl({sound:e.target.checked?1:0});
+$('cl_snd').onchange=e=>cl({sound:e.target.value});
+$('cl_vol').oninput=e=>$('cl_vol_v').textContent=e.target.value+'%';
+$('cl_vol').onchange=e=>cl({vol:e.target.value});
+$('cl_t1').onclick=()=>cl({test:1});$('cl_t2').onclick=()=>cl({test:2});
 function clCmd(ip){const h=ip&&ip!='0.0.0.0'?ip:'{your IP}';
   $('cl_cmd').textContent='curl -s http://'+h+'/m/claude-install.sh | ST_COUSIN='+h+' sh';
   $('cl_rm').textContent='curl -s http://'+h+'/m/claude-install.sh | sh -s -- --remove'}

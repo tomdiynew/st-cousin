@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "beeper.h"
+#include "button.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "gfx.h"
@@ -103,10 +104,10 @@ void claude_event(const char* sid, const char* ev, const char* proj, const char*
     if (st != s->st) {
         s->since = t;
         if (s_active && g_set.claude_snd) {
-            if (st == CS_WAITING) {
-                beeper_play(BEEP_ATTENTION, g_set.alarm_vol / 2 + 10);
-            } else if (st == CS_DONE && s->st == CS_WORKING) {
-                beeper_play(BEEP_DONE, g_set.alarm_vol / 2 + 10);
+            if (st == CS_WAITING && g_set.claude_snd != 3) {
+                beeper_play(BEEP_ATTENTION, g_set.claude_vol);
+            } else if (st == CS_DONE && s->st == CS_WORKING && g_set.claude_snd != 2) {
+                beeper_play(BEEP_DONE, g_set.claude_vol);
             }
         }
     }
@@ -187,10 +188,12 @@ void claude_step(int dir)
     s_pin = -1;
 }
 
-void claude_long(void)
+static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+void claude_long(void)  /* the next live session after the pinned (or the shown) one */
 {
     int n = 0;
-    for (int k = 1; k <= CLAUDE_MAX; k++) {  // the next live session after the pinned (or the shown) one
+    for (int k = 1; k <= CLAUDE_MAX; k++) {
         const int i = ((s_pin < 0 ? 0 : s_pin) + k) % CLAUDE_MAX;
         if (s_s[i].sid[0]) {
             s_pin = i;
@@ -203,11 +206,13 @@ void claude_long(void)
     }
 }
 
+
 void claude_render(int64_t now, uint16_t* strip, int y0, int y1)
 {
     if (!s_active) {
         claude_start();
     }
+
     const int64_t t = now_ms();
     int           count;
     sess_t*       s = pick(t, &count);
@@ -313,7 +318,7 @@ static esp_err_t claude_get(httpd_req_t* req)
 {
     static const char* const ST[] = {"ready", "done", "working", "waiting"};
     char                     out[600];
-    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"lights\":%d,\"bri\":%d,\"sessions\":[", g_set.claude_snd, g_set.led_claude, g_set.led_clbri);
+    int                      o = snprintf(out, sizeof out, "{\"sound\":%d,\"vol\":%d,\"lights\":%d,\"bri\":%d,\"sessions\":[", g_set.claude_snd, g_set.claude_vol, g_set.led_claude, g_set.led_clbri);
     const int64_t            t = now_ms();
     bool                     first = true;
     for (int i = 0; i < CLAUDE_MAX; i++) {
@@ -344,13 +349,24 @@ static esp_err_t claude_post(httpd_req_t* req)
     }
     char sid[16] = "", ev[24] = "", proj[64] = "", tool[64] = "", kind[32] = "", v[8];
     if ((httpd_query_key_value(body, "sound", v, sizeof v) == ESP_OK || httpd_query_key_value(body, "lights", v, sizeof v) == ESP_OK ||
-         httpd_query_key_value(body, "bri", v, sizeof v) == ESP_OK) &&
+         httpd_query_key_value(body, "bri", v, sizeof v) == ESP_OK || httpd_query_key_value(body, "vol", v, sizeof v) == ESP_OK ||
+         httpd_query_key_value(body, "test", v, sizeof v) == ESP_OK) &&
         !auth_guard(req)) {
         return ESP_OK;
     }
     if (httpd_query_key_value(body, "sound", v, sizeof v) == ESP_OK) {
-        g_set.claude_snd = atoi(v) ? 1 : 0;
+        const int x      = atoi(v);
+        g_set.claude_snd = (uint8_t)(x < 0 || x > 3 ? 1 : x);
         settings_save();
+        return claude_get(req);
+    }
+    if (httpd_query_key_value(body, "vol", v, sizeof v) == ESP_OK) {
+        g_set.claude_vol = (uint8_t)clampi(atoi(v), 0, 100);
+        settings_save();
+        return claude_get(req);
+    }
+    if (httpd_query_key_value(body, "test", v, sizeof v) == ESP_OK) {  // 1 = the needs-you sound, 2 = the done sound
+        beeper_play(atoi(v) == 2 ? BEEP_DONE : BEEP_ATTENTION, g_set.claude_vol);
         return claude_get(req);
     }
     if (httpd_query_key_value(body, "lights", v, sizeof v) == ESP_OK) {

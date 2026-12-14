@@ -696,8 +696,8 @@ static void watch_fetch(void)
     taskENTER_CRITICAL(&s_mux);
     s_snap.nw = s_nwatch;
     taskEXIT_CRITICAL(&s_mux);
-    if (moved) {
-        beeper_play(BEEP_DONE, g_set.alarm_vol / 2 + 10);
+    if (moved && g_set.trello_snd) {
+        beeper_play(BEEP_DONE, g_set.trello_vol);
     }
 }
 

@@ -40,3 +40,12 @@ void sites_register_http(void* srv);  // GET / POST /api/sites
 void sites_render(int64_t now_ms, uint16_t* strip, int y0, int y1);
 void sites_step(int dir);
 void sites_long(void);
+/* options (also on the web page); change them, then sites_opts_save() */
+typedef struct {
+    uint8_t every;  // minutes between checks
+    uint8_t led;    // strip red while a site is down
+    uint8_t snd;    // 0 off, 1 when a site goes down, 2 also when it is back up
+    uint8_t vol;    // 0..100 %
+} sites_opts_t;
+extern sites_opts_t g_sites_opt;
+void sites_opts_save(void);

@@ -429,6 +429,8 @@ void lights_lamp(uint32_t rgb, int pct) { (void)rgb, (void)pct; }
 #include "sites.h"
 void sites_start(void) {}
 void sites_check_now(void) {}
+sites_opts_t g_sites_opt = {10, 1, 1, 40};
+void sites_opts_save(void) {}
 void sites_snapshot(sites_snap_t* t)  /* SIM_SITES=1: sample sites */
 {
     static const struct { const char* n; int st, ms; const char* e; } S[] = {{"tomexp.com", 1, 182, ""},

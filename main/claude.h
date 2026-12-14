@@ -10,7 +10,7 @@ typedef enum { CS_READY, CS_DONE, CS_WORKING, CS_WAITING } claude_state_t;  // h
 
 void claude_start(void);
 void claude_render(int64_t now_ms, uint16_t* strip, int y0, int y1);
-void claude_long(void);   // show the next session
+void claude_long(void);  // show the next session   // show the next session
 void claude_register_http(void* server);
 void claude_event(const char* sid, const char* event, const char* project, const char* tool, const char* kind);
 void claude_step(int dir);  // left -1 / right +1 / back 0 = home

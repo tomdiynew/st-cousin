@@ -41,6 +41,7 @@ void eye_start(void)
 void eye_step(int dir)
 {
     if (!dir) {
+        apply();  // the settings panel changed the colour
         return;
     }
     const int v   = bri() + dir * 10;
