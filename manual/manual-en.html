@@ -1,7 +1,7 @@
 <div class="card"><h2>st-cousin · user manual</h2>
 <p>st-cousin is a small desk screen (280 × 240 pixels) with front keys, a <b>speaker</b> and an LED strip. Its modes: <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b>, <b>To-do</b>, <b>Games</b>, <b>Eye Care</b>, <b>Trello</b> and <b>Sites</b> (website monitor), plus <b>alarms</b> that ring in any mode.</p>
-<p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The page has a menu on the left (on a phone: tap ☰ at the top left): <b>Modes</b> (Christmas, Claude Code, Calendar, Trello, Site monitor, To-do), <b>Board</b> (Lights, Alarms, Wi-Fi, System) and <b>Help</b> (this manual). The screen and this page use English; this manual explains every English word you will see.</p>
-<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 💡 Lights · 4 Claude status · 5 Calendar · 6 To-do · 🎮 Games · 👁 Eye Care · 📋 Trello · 🌍 Sites · 7 Alarms · 8 Wi-Fi · 9 System (and the password) · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
+<p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The page has a menu on the left (on a phone: tap ☰ at the top left): <b>Modes</b> (Christmas, Claude Code, Calendar, Trello, Site monitor, To-do, Lights, Alarms), <b>Board</b> (System: Wi-Fi, password, power on, status) and <b>Help</b> (this manual). The screen and this page use English; this manual explains every English word you will see.</p>
+<p><b>Contents:</b> 1 First start · 2 The keys and the menu · 3 Christmas · 💡 Lights · 4 Claude status · 5 Calendar · 6 To-do · 🎮 Games · 👁 Eye Care · 📋 Trello · 🌍 Sites · 7 Alarms · 8 Wi-Fi · 9 System (and the password) · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
 </div>
 
 <div class="card"><h2>1 · First start</h2>
@@ -15,50 +15,42 @@
 <li>The board tries it. If it connects, it saves it and says so; the st-cousin hotspot closes a little later. If the password was wrong, it goes back and tells you.</li>
 <li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the System tab; this board's is <code>{your IP}</code>). On many home networks <code>st-cousin.local</code> works too.</li>
 </ol>
-<p>A short press hides the setup card; the hotspot stays open until the board is online. You can open the hotspot yourself at any time by holding the button for 8 seconds.</p>
+<p>Any key hides the setup card; the hotspot stays open until the board is online. You can open the hotspot yourself at any time by holding OK for 8 seconds.</p>
 </div>
 
-<div class="card"><h2>2 · The buttons and the menu</h2>
-<p>The board works with one key (the OK key, or BOOT on the bare board). The table below is for that key.</p>
-<table>
-<tr><th>Press</th><th>What it does</th></tr>
-<tr><td><b>Short press</b></td><td>Opens the menu (in any mode).</td></tr>
-<tr><td><b>Long press</b> (hold about 1 s)</td><td>Opens this mode's <b>settings panel</b> (below): its own settings, its light and its sound.</td></tr>
-<tr><td><b>Hold 8 s</b></td><td>Opens the Wi-Fi setup hotspot "st-cousin" (section 8).</td></tr>
-<tr><td>While an alarm rings</td><td>Short press = stop, long press = snooze 5 minutes.</td></tr>
-</table>
-<h3>With the four front keys ◀ ▶ OK Back</h3>
-<p>The first time you press ◀, ▶ or Back, the board switches to four-key use by itself (System tab → Buttons can switch it back).</p>
+<div class="card"><h2>2 · The keys and the menu</h2>
+<p>The board has four keys on the front: <b>◀</b>, <b>▶</b>, <b>OK</b> and <b>Back</b>.</p>
 <table>
 <tr><th>Key</th><th>In a mode</th><th>In the menu</th></tr>
-<tr><td><b>◀ / ▶</b></td><td>Previous / next: calendar view, to-do page, Claude session; in Christmas: volume down / up (10 % steps)</td><td>Slide to the previous / next mode</td></tr>
-<tr><td><b>OK</b> short</td><td>Open the menu</td><td>Open the picked mode</td></tr>
-<tr><td><b>OK</b> long</td><td>This mode's settings panel</td><td>Open the picked mode</td></tr>
+<tr><td><b>◀ / ▶</b></td><td>Previous / next: calendar view, to-do page, Claude session, Trello view, Sites page, game; in Christmas: volume down / up (10 % steps); in Eye Care: lamp brightness</td><td>Slide to the previous / next card</td></tr>
+<tr><td><b>OK</b> short</td><td>Open the menu</td><td>Open the picked card</td></tr>
+<tr><td><b>OK</b> long (hold about 1 s)</td><td>This mode's <b>settings panel</b> (below)</td><td>Open the picked card</td></tr>
 <tr><td><b>Back</b></td><td>Straight to the menu, from anywhere (the Christmas music stops)</td><td>Nothing (you are in the menu already)</td></tr>
-<tr><td>Any key</td><td colspan="2">While an alarm rings: stop (long OK press: snooze 5 min)</td></tr>
+<tr><td><b>OK</b> held 8 s</td><td colspan="2">Opens the Wi-Fi setup hotspot "st-cousin" (section 8)</td></tr>
+<tr><td>Any key</td><td colspan="2">While an alarm rings: stop (hold OK instead: snooze 5 min)</td></tr>
 </table>
-<figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="The menu with four modes" loading="lazy"><figcaption>The menu: one card per mode, side by side. The picked one is big in the middle, its neighbours peek in at the edges; the dots show where you are. "now" marks the mode that is running.</figcaption></figure>
-<p>In the menu, a <b>short press</b> slides the cards to the next mode (after the last one it comes round to the first again) and a <b>long press</b> opens it. Opening the mode that is already running just closes the menu. Opening another mode restarts the board into it (about 2 seconds of black screen — that is normal).</p>
+<figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="The menu" loading="lazy"><figcaption>The menu: one card per mode, side by side. The picked one is big in the middle, its neighbours peek in at the edges; the dots show where you are. "now" marks the mode that is running.</figcaption></figure>
+<p>In the menu, <b>◀ ▶</b> slide the cards (after the last one it comes round to the first again) and <b>OK</b> opens the picked one. Opening the mode that is already running just closes the menu. Opening another mode restarts the board into it (about 2 seconds of black screen — that is normal).</p>
+<p>After the modes come three cards that are not modes: <b>⚙️ Settings</b>, <b>💡 Lights</b> (the LED strip, see below) and, last, <b>⏰ Alarms</b> (section 7). <b>⚙️ Settings</b> shows a QR code of this settings page. Scan it with the phone camera (the phone must be on the same Wi-Fi), or type the address shown next to it. Hold OK for 8 seconds there (a bar fills up) to open the Wi-Fi setup for a new network (see 8). Any other key goes back to the menu.</p>
 <p>Which mode starts at power on is set in the ⚙️ System tab (default: the menu).</p>
-<h3>The settings panel (long press in a mode)</h3>
+<h3>The settings panel (hold OK in a mode)</h3>
 <figure class="shot"><img src="/m/panel.png" width="280" height="240" alt="Settings panel" loading="lazy"><figcaption>The Christmas settings panel. The picked row is highlighted; &lt; &gt; show it can be changed.</figcaption></figure>
-<p>Hold OK in any mode (except Games, where OK is part of the game) and a panel with that mode's settings opens. <b>OK</b> = next row, <b>◀ ▶</b> = change it (you hear or see the change at once), <b>Back</b> = save and close. With one key: short = next row, long = change, double click = close. Rows marked <b>Go</b> are actions: ◀ or ▶ runs it and closes the panel. The same settings are on this page too.</p>
+<p>Hold OK in any mode (except Games, where OK is part of the game) and a panel with that mode's settings opens. <b>OK</b> = next row, <b>◀ ▶</b> = change it (you hear or see the change at once), <b>Back</b> = save and close. Rows marked <b>Go</b> are actions: ◀ or ▶ runs it and closes the panel. The same settings are on this page too.</p>
 <table>
 <tr><th>Mode</th><th>Rows</th></tr>
 <tr><td>Christmas</td><td>Play again · Song volume · Repeat · LED strip · Effect · Brightness · Alarm volume</td></tr>
-<tr><td>Claude</td><td>Strip shows Claude · Brightness (in this mode) · Sound (Off / Both / Needs you / Done) · Volume · Next session · LED strip</td></tr>
-<tr><td>Calendar</td><td>Next view · 24-hour clock · Degrees (C/F) · Auto view · LED strip · Brightness · Lights (with song / always) · Alarm volume</td></tr>
-<tr><td>To-do</td><td>Next page · LED strip · Brightness · Lights · Alarm volume</td></tr>
+<tr><td>Claude</td><td>Strip shows Claude · Brightness (in this mode) · Sound (Off / Both / Needs you / Done) · Volume · LED strip</td></tr>
+<tr><td>Calendar</td><td>24-hour clock · Degrees (C/F) · Auto view · LED strip · Brightness · Lights (with song / always) · Alarm volume</td></tr>
+<tr><td>To-do</td><td>LED strip · Brightness · Lights · Alarm volume</td></tr>
 <tr><td>Eye Care</td><td>Lamp (brightness) · Colour (2700–5000 K) · Eye breaks · Alarm volume</td></tr>
 <tr><td>Trello</td><td>Refresh now · Chime on move · Volume · LED strip · Brightness · Lights</td></tr>
 <tr><td>Sites</td><td>Check now · Check every · Red when down · Sound · Volume · LED strip · Brightness</td></tr>
 </table>
-<p>The last card, <b>⚙️ Settings</b>, is not a mode: it shows a QR code of this settings page. Scan it with the phone camera (the phone must be on the same Wi-Fi), or type the address shown next to it. Hold OK for 8 seconds there (a bar fills up) to open the Wi-Fi setup for a new network (see 8). Any other key goes back to the menu.</p>
 </div>
 
 <div class="card"><h2>3 · 🎄 Christmas</h2>
 <figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="Santa playing the guitar" loading="lazy"><figcaption>Santa plays the guitar and dances; the greeting changes</figcaption></figure>
-<p>A dancing Santa with the Christmas song. <b>Long press</b> → settings panel; its first row <b>Play again</b> starts the song from the top. Opening the menu or pressing <b>Back</b> stops the music; it starts from the top when you come back to Christmas.</p>
+<p>A dancing Santa with the Christmas song. <b>Hold OK</b> → settings panel; its first row <b>Play again</b> starts the song from the top. Opening the menu or pressing <b>Back</b> stops the music; it starts from the top when you come back to Christmas.</p>
 <p><b>Lights</b>: with a WS2812B strip on GPIO22 the lights dance to the song. Effects, colours and when they are on are set in the <b>💡 Lights</b> tab (see below).</p>
 <figure class="page"><img src="/m/page_xmas.webp" alt="Christmas tab of the settings page" loading="lazy"><figcaption>🎄 Christmas tab</figcaption></figure>
 <ul>
@@ -83,7 +75,7 @@
 <h3>On the board (the 💡 Lights card in the menu)</h3>
 <figure class="shot"><img src="/m/lights.png" width="280" height="240" alt="Light settings on the screen" loading="lazy"><figcaption>The Lights card: on/off, effect, brightness, when, speed</figcaption></figure>
 <ul>
-<li><b>OK</b> = next row, <b>◀ ▶</b> = change it, <b>Back</b> = save and go back to the menu. With one key: short = next row, long = change, double click = done.</li>
+<li><b>OK</b> = next row, <b>◀ ▶</b> = change it, <b>Back</b> = save and go back to the menu.</li>
 <li>Every change shows on the strip for a few seconds.</li>
 <li><b>Brightness</b>: 10 % to 100 % in steps of 10. However bright you set it, the strip never draws more than the <b>safe limit</b> chosen for the power supply on the web page (0.5 A by default). The bottom line shows that limit; when it is holding the strip back it turns orange and says how bright it really is (e.g. "held at 22 %").</li>
 </ul>
@@ -96,8 +88,8 @@
 <figure class="shot"><img src="/m/cl_sleep.png" width="280" height="240" alt="Sleeping face" loading="lazy"><figcaption><b>Sleeping</b>: nothing has happened for 10 minutes, or no Claude Code session has reported yet ("No Claude session").</figcaption></figure>
 <p>Other things you may see: <b>Ready</b> (a session just started), <b>Quiet...</b> (it said "working" but has sent nothing for 5 minutes, e.g. a long command), <b>Idle</b> (done more than 10 minutes ago).</p>
 <h3>Several sessions</h3>
-<p>The board follows up to <b>4</b> Claude Code sessions at once (several terminals or several computers). It always shows the most urgent one: Needs you! first, then Working, then Done. "<b>+1</b>", "<b>+2</b>"… in the top right corner = how many other sessions there are. <b>◀ ▶</b> = show the previous / next session (it then stays on that one; with one key: settings panel → Next session). A session that has sent nothing for 30 minutes is forgotten.</p>
-<figure class="page"><img src="/m/page_claude.webp" alt="Claude tab of the settings page" loading="lazy"><figcaption>🤖 Claude tab: every session with its state, and the sound switch</figcaption></figure>
+<p>The board follows up to <b>4</b> Claude Code sessions at once (several terminals or several computers). It always shows the most urgent one: Needs you! first, then Working, then Done. "<b>+1</b>", "<b>+2</b>"… in the top right corner = how many other sessions there are. <b>◀ ▶</b> = show the previous / next session (it then stays on that one). A session that has sent nothing for 30 minutes is forgotten.</p>
+<figure class="page"><img src="/m/page_claude.webp" alt="Claude tab of the settings page" loading="lazy"><figcaption>🤖 Claude tab: every session with its state, the install line, sound and lights</figcaption></figure>
 <p><b>Sound</b>: a short sound when a session changes to Needs you! or Done — only while the board is in Claude mode. In the 🤖 tab (or the settings panel) choose when: Off, both (default), only Needs you, or only Done; and its own <b>Volume</b> (default 40 %). The ▶ buttons play both sounds.</p>
 <h3>Setting up a computer (once)</h3>
 <ol>
@@ -113,7 +105,7 @@
 </div>
 
 <div class="card"><h2>5 · 📅 Calendar</h2>
-<p>A desk clock with the date, the weather and holidays. It has four views; <b>◀ ▶</b> show the previous / next one (with one key: settings panel → Next view). The small dots at the top right show which view you are on.</p>
+<p>A desk clock with the date, the weather and holidays. It has four views; <b>◀ ▶</b> show the previous / next one. The small dots at the top right show which view you are on.</p>
 <figure class="shot"><img src="/m/cal_today.png" width="280" height="240" alt="Today view" loading="lazy"><figcaption><b>Today</b></figcaption></figure>
 <ul>
 <li>Top: day of the week and your city.</li>
@@ -161,7 +153,7 @@
 
 <div class="card"><h2>🎮 Games</h2>
 <figure class="shot"><img src="/m/games.png" width="280" height="240" alt="Picking a game" loading="lazy"><figcaption>Pick a game: ◀ ▶ choose, OK play, Back = menu. Each tile shows the best score (kept when the power is off).</figcaption></figure>
-<p>Three small games, best played with the four front keys. In a game <b>Back</b> = pause (OK goes on, Back again quits); after a game over, OK plays again.</p>
+<p>Three small games. In a game <b>Back</b> = pause (OK goes on, Back again quits); after a game over, OK plays again.</p>
 <ul>
 <li><b>Snake</b>: ◀ ▶ turn left / right (as seen from the head). An apple is 10 points and the snake gets faster; the wall or your own tail ends it.</li>
 <li><b>Bricks</b>: hold ◀ ▶ to move the paddle, OK serves. Clear all bricks for the next level (faster ball); three lives.</li>
@@ -170,7 +162,6 @@
 <figure class="shot"><img src="/m/g_snake.png" width="280" height="240" alt="Snake" loading="lazy"><figcaption>Snake</figcaption></figure>
 <figure class="shot"><img src="/m/g_bricks.png" width="280" height="240" alt="Bricks" loading="lazy"><figcaption>Bricks</figcaption></figure>
 <figure class="shot"><img src="/m/g_blocks.png" width="280" height="240" alt="Blocks" loading="lazy"><figcaption>Blocks: the next piece on the right, the grey shadow shows where it lands</figcaption></figure>
-<p>With one key: short = next game, long = play, double click = back; in a game a press is the action (snake turns right, serve / paddle turns round, turn).</p>
 </div>
 <div class="card"><h2>👁 Eye Care (reading lamp)</h2>
 <figure class="shot"><img src="/m/eyecare.png" width="280" height="240" alt="Eye Care" loading="lazy"><figcaption>Eye Care: brightness in the middle, the colour temperature under it, the next eye break at the bottom.</figcaption></figure>
@@ -213,8 +204,8 @@
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="Alarm ringing" loading="lazy"><figcaption>An alarm ringing: the bell swings, the screen flashes, the time and the label are shown</figcaption></figure>
 <p>Alarms ring in <b>every mode</b>, also in the menu. It plays the classic <b>Nokia tune</b> over and over, soft at first and louder over about 30 seconds. If you do nothing they stop after 3 minutes. The Christmas song pauses while an alarm rings.</p>
 <ul>
-<li><b>Short press</b> = stop.</li>
-<li><b>Long press</b> = snooze: it rings again in 5 minutes.</li>
+<li><b>Any key</b> = stop.</li>
+<li><b>Hold OK</b> = snooze: it rings again in 5 minutes.</li>
 </ul>
 <figure class="page"><img src="/m/page_alarm.webp" alt="Alarms tab of the settings page" loading="lazy"><figcaption>⏰ Alarms tab</figcaption></figure>
 <ol>
@@ -226,7 +217,7 @@
 </ol>
 <p><b>Volume</b> (default 60 %) is for alarms; <b>Ring now (test)</b> rings at once so you can hear it; <b>Stop ringing</b> stops it from the page.</p>
 <p>The board takes the time from the internet. After a power cut it knows the time again a few seconds after it is back on Wi-Fi; an alarm that fell inside the power cut does not ring later.</p>
-<p><b>Timer</b> ("remind me in 30 minutes"): in the ⏰ Alarms tab, tap 5 min … 1.5 h or type the minutes, optionally a label, then Start. The time left shows at the top right of the screen; when it ends it rings like an alarm (short press stops, long press snoozes 5 min). One timer at a time; it is lost if the board restarts. Cancel it in the same tab.</p>
+<p><b>Timer</b> ("remind me in 30 minutes"): in the ⏰ Alarms tab, tap 5 min … 1.5 h or type the minutes, optionally a label, then Start. The time left shows at the top right of the screen; when it ends it rings like an alarm (any key stops, holding OK snoozes 5 min). One timer at a time; it is lost if the board restarts. Cancel it in the same tab.</p>
 <h3>On the board</h3>
 <p>Main menu → <b>⏰ Alarms</b> card (the last one). The list shows the timer, your alarms and <b>+ New alarm</b>: <b>◀ ▶</b> choose, <b>OK</b> open, <b>Back</b> = menu.</p>
 <figure class="shot"><img src="/m/a_list.png" width="280" height="240" alt="Alarms list" loading="lazy"><figcaption>The alarms on the board: time, days, label and on/off</figcaption></figure>
@@ -272,6 +263,7 @@
 <tr><td>Claude sound</td><td>🤖 tab or settings panel (when + own volume)</td><td>both, 40 %</td></tr>
 <tr><td>Site down / back up</td><td>🌍 tab (own volume, Never / down / down and back up)</td><td>40 %, down only</td></tr>
 <tr><td>A watched Trello card moved</td><td>📋 tab or settings panel (on/off + volume)</td><td>on, 40 %</td></tr>
+<tr><td>Eye-break chime</td><td>a third of the alarm volume; on/off in 💡 Lights (Eye-care lamp)</td><td>on</td></tr>
 </table>
 <p>When nothing plays, the amplifier is switched off, so there is no hiss in a quiet room.</p>
 </div>
@@ -286,7 +278,7 @@
 <tr><td>Clock "--:--", "Waiting for the time"</td><td>No internet yet. Check the Wi-Fi cards in ⚙️ System; wait a few seconds after Wi-Fi works.</td></tr>
 <tr><td>"Waiting for the weather"</td><td>No internet, or the city was just changed (wait a few seconds).</td></tr>
 <tr><td>The Wi-Fi setup card</td><td>No saved network works here. Join "st-cousin" and add this Wi-Fi (section 1).</td></tr>
-<tr><td>This page does not open</td><td>Your phone and the board are on different networks, or the board is offline. Hold the button 8 s and use the st-cousin hotspot.</td></tr>
+<tr><td>This page does not open</td><td>Your phone and the board are on different networks, or the board is offline. Hold OK 8 s and use the st-cousin hotspot.</td></tr>
 <tr><td>Claude face always "Sleeping"</td><td>The computer is on another network; or the board has a new address (run the install line again); or Claude Code was started before the setup (start a new session).</td></tr>
 <tr><td>An alarm did not ring</td><td>Is it switched on, with the right days? Was the board on Wi-Fi with the right time?</td></tr>
 <tr><td>A to-do item lost some letters</td><td>Only English letters can be shown; write it in English.</td></tr>

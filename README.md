@@ -3,7 +3,7 @@
 > **在新电脑上开发 / 升级板子 / 发版本：看 [DEVELOP.md](DEVELOP.md)**（`tools/setup.sh` 一键搭环境）。用户说明书：`manual/`，也在板子设置页的 📖 标签里。各版本固件：GitHub Releases。
 
 经典 ESP32（ESP32-WROOM-32，`a4:cf:12:81:71:04`）+ 1.5" 240×280 屏（FPC-1502401 / GC9306，和 C3 眼睛板同一块）+ 功放（首选 MAX98357A I2S 模块，备选手上的 HAA8002D）。
-四个前面板按键（◀ GPIO32、▶ GPIO25、OK GPIO21 = BOOT、返回 GPIO19；只接 BOOT 也能用单键操作）+ 48 灯 WS2812B 灯带（GPIO22）。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库。
+四个前面板按键（◀ GPIO32、▶ GPIO25、OK GPIO21 = BOOT、返回 GPIO19；v0.35.0 起只支持四键，单键用法已删除）+ 48 灯 WS2812B 灯带（GPIO22）。**屏幕上的文字全部用英文**（用户 2026-12-06），不带中文字库。
 
 | 模式（菜单顺序 = NVS 里的编号） | 内容 | 网络 |
 |---|---|---|
@@ -29,9 +29,10 @@
 | **OK 长按** | **这个模式的设置面板**（v0.34 起，见下） | 打开 |
 | ◀ ▶ | 模式内上一个 / 下一个（日历画面、待办页、Claude 会话、圣诞音量…） | 左右滑 |
 | 返回 | 回菜单 | — |
-| 按住 8 秒 | 打开 Wi-Fi 设置热点 | |
+| 按住 OK 8 秒 | 打开 Wi-Fi 设置热点 | |
+| 闹钟响时 | 任意键停止，按住 OK = 5 分钟后再响 | |
 
-- 单键（只有 BOOT）：短按 = 菜单 / 下一项，长按 = 设置面板 / 打开，双击 = 返回。第一次按 ◀ ▶ 返回时自动切到四键用法。
+- v0.35.0 删除了单键用法（双击、自动切换、System 页的 Buttons 卡片、面板里的 Next session / view / page 行）；BOOT 键和 OK 同作用。
 - 进入别的模式 = 把它写进 NVS（键 `once`）后**重启**（约 2 s）：WROOM-32 没有 PSRAM，每次只启动当前模式需要的东西。
 - 开机按着的键会被忽略（v0.14.1）。按住 BOOT 再上电 = 烧录模式。
 
@@ -84,7 +85,7 @@ ESP32-WROOM-32 开发板（CP2102，30/38 针都适用）。
 
 | GPIO | 用途 |
 |---|---|
-| **0** | BOOT 键 = 唯一按键 |
+| **0** | BOOT 键（和 OK 同作用） |
 | 2 | 板载 LED：状态灯（蓝牙已连接常亮、等你确认时闪） |
 | 1 / 3 | UART0（烧录 + 日志，115200），别动 |
 | 6–11 | 内部 flash，别动 |
@@ -115,7 +116,7 @@ v0.3.0 程序约 1.07 MB（Wi-Fi + 屏 + MP3 + 动画）。注意：将来加经
 
 - 打开 **http://<板子 IP>**（或 http://st-cousin.local）。页面在固件里（`main/www/index.html`）。
 - v0.32 起：白色侧边栏（Modes / Board / Help 三组，线条图标，选中项浅蓝），浅色主题、蓝色主色 #15bbf0；手机上侧边栏收成 ☰ 抽屉。站点名和标志都是 st-cousin 自己的。
-- 分页：Christmas、Claude Code、Calendar、Trello、Site monitor、To-do、Lights、Alarms、System（v0.34.1 起 Wi-Fi 的添加 / 删除也在 System 最上面；旧链接 `#wifi` 自动跳到 System）、Manual。
+- 分页：Modes 组 = Christmas、Claude Code、Calendar、Trello、Site monitor、To-do、Lights、Alarms（v0.35.0 起 Lights / Alarms 归到 Modes）；Board 组 = System（v0.34.1 起 Wi-Fi 的添加 / 删除也在 System 最上面；旧链接 `#wifi` 自动跳到 System）、Manual。
 - Claude 页的安装命令用板子当前的真实 IP；没联网、在设置热点上或拿不到 IP 时显示 `{your IP}`。说明书里的 `{your IP}` 也在加载时换成板子的 IP。
 - 设置存在 NVS `buddy`（`main/settings.c`）；接口 `GET/POST /api/settings`、`POST /api/action?do=mode&m=N|replay|restart|setup`。
 

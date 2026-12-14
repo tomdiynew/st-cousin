@@ -156,7 +156,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <input type="range" id="xmas_vol" min="0" max="100" step="5">
     <div class="row"><label>Repeat</label><label class="sw"><input type="checkbox" id="xmas_loop"><span></span></label></div>
     <div class="row"><label>Pause between plays</label><select id="xmas_gap"><option value="0">None</option><option value="1">1 s</option><option value="3">3 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option></select></div>
-    <p class="hint">Volume changes right away. With repeat off, the song stops after one play; tap "Play again" or long-press the button on the board.</p>
+    <p class="hint">Volume changes right away. With repeat off, the song stops after one play; tap "Play again" (or hold OK on the board: settings panel → Play again).</p>
     <button class="btn" id="replay">▶ Play again</button>
   </div>
   <div class="card"><h2>LED strip</h2><p class="hint">Effects, colours and brightness: see the 💡 Lights tab.</p></div>
@@ -226,11 +226,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <div class="row"><label>Strip brightness in Claude mode</label><span class="val" id="cl_bri_v"></span></div>
     <input type="range" id="cl_bri" min="5" max="100" step="5">
     <p class="hint">In Claude mode: <b style="color:#6ebeff">blue scanner</b> = working · <b style="color:#ff9628">orange pulsing</b> = needs you · <b style="color:#1ee664">green wipe, then a glow that fades</b> = done · <b style="color:#a08cff">violet breathing</b> = quiet for 5 min · dark = idle. The safe current limit (power supply) on the 💡 Lights tab still applies, and the strip must be on there.</p>
-    <p class="hint">Only in Claude mode. Volume follows the alarm volume (half of it).</p>
-  </div>
-  <div class="card"><h2>Set up a computer</h2>
-    <p class="hint" style="margin-top:0">Claude Code's hooks send each step to this board over Wi-Fi (the computer must be on the same network). In the st-cousin repo run <b>tools/claude/install.sh</b> once per computer, then start a new Claude Code session.</p>
-    <p class="hint">The face: Working (looks around), Needs you! (orange frame, "!"), Done (happy), no session for a while (sleeps). Long-press the board's button to show the next session.</p>
+    <p class="hint">Sounds play only in Claude mode. On the board: hold OK in Claude mode for the same settings; ◀ ▶ show the other sessions.</p>
   </div>
   <button class="btn gray" data-go="1">Switch to Claude</button>
 </section>
@@ -243,7 +239,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
   <div class="card"><h2 id="td_head">List</h2><div id="td_list"></div>
     <button class="btn gray" id="td_clear">Remove the done ones</button>
   </div>
-  <p class="hint">Shown in To-do mode, and as the fourth calendar view. Long press there: next page.</p>
+  <p class="hint">Shown in To-do mode, and as the fourth calendar view. ◀ ▶ there: other page.</p>
   <button class="btn gray" data-go="3">Switch to To-do</button>
 </section>
 
@@ -257,9 +253,9 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
       <div class="row"><label>Label</label><input type="text" id="tm_lab" maxlength="23" placeholder="optional, e.g. Tea" style="flex:1"></div>
       <button class="btn" id="tm_go">Start</button>
     </div>
-    <p class="hint">One timer at a time; the time left shows at the top right of the screen. It rings like an alarm (short press stops, long press snoozes 5 min). Not kept if the board restarts.</p>
+    <p class="hint">One timer at a time; the time left shows at the top right of the screen. It rings like an alarm (any key stops, hold OK snoozes 5 min). Not kept if the board restarts.</p>
   </div>
-  <div class="card"><h2>Alarms (any mode; short press stops, long press snoozes 5 min)</h2><div id="al_list"></div>
+  <div class="card"><h2>Alarms (any mode; any key stops, hold OK snoozes 5 min)</h2><div id="al_list"></div>
     <button class="btn gray" id="al_add">+ Add an alarm</button>
   </div>
   <div class="card"><h2>Sound</h2>
@@ -338,7 +334,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <div class="row"><label>24-hour clock</label><label class="sw"><input type="checkbox" id="cal_24h"><span></span></label></div>
     <div class="row"><label>Week starts on</label><select id="cal_week"><option value="0">Monday</option><option value="1">Sunday</option></select></div>
     <div class="row"><label>Change view by itself</label><select id="cal_rot"><option value="0">Off</option><option value="10">Every 10 s</option><option value="30">Every 30 s</option><option value="60">Every minute</option></select></div>
-    <p class="hint">Four views: Today, Month, 5-day weather, To-do. Long-press the button on the board for the next one.</p>
+    <p class="hint">Four views: Today, Month, 5-day weather, To-do. ◀ ▶ on the board show the previous / next one.</p>
   </div>
   <div class="card"><h2>Holidays</h2>
     <div class="row"><label>Country</label><select id="cal_hol"><option value="1">Italy</option><option value="2">Portugal</option><option value="3">Spain</option><option value="4">France</option><option value="5">Germany</option><option value="6">UK</option><option value="7">US</option><option value="0">None</option></select></div>
@@ -360,7 +356,7 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
   </div>
   <div class="card"><h2>Saved Wi-Fi (up to 5; joins whichever is in range)</h2><div id="w_saved"></div></div>
   <div class="card"><h2>Setup hotspot</h2>
-    <p class="hint" style="margin-top:0">If no saved Wi-Fi works for 1 minute, the board opens its own hotspot <b id="w_apname">st-cousin</b> (no password); join it and this page opens by itself. You can also hold the button on the board for 8 s.</p>
+    <p class="hint" style="margin-top:0">If no saved Wi-Fi works for 1 minute, the board opens its own hotspot <b id="w_apname">st-cousin</b> (no password); join it and this page opens by itself. You can also hold OK on the board for 8 s.</p>
     <button class="btn gray" id="w_ap">Open the setup hotspot now (10 min)</button>
     <button class="btn gray" id="w_forget_all">Forget all Wi-Fi</button>
   </div>
