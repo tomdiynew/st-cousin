@@ -1,7 +1,7 @@
 <div class="card"><h2>桌面小伙伴 · 使用说明书</h2>
-<p>桌面小伙伴是一块小小的桌面屏幕（280 × 240 像素），只有<b>一个按键</b>和一个<b>喇叭</b>。它有四个模式：<b>圣诞</b>（Christmas）、<b>Claude 状态</b>、<b>日历</b>（Calendar）和<b>待办</b>（To-do），另外还有<b>闹钟</b>，在任何模式下都会响。</p>
-<p>所有设置都在这个网页里完成，这是板子自己的设置页。用和板子连着同一个 Wi-Fi 的手机或电脑打开它。屏幕和设置页上的文字都是英文，本说明会把你看到的每个英文词都解释清楚。</p>
-<p><b>目录：</b>1 第一次开机 · 2 按键和菜单 · 3 圣诞 · 💡 灯光 · 4 Claude 状态 · 5 日历 · 6 待办 · 7 闹钟 · 8 Wi-Fi · 9 系统 · 10 声音 · 11 更新 · 12 出问题时 · 13 容量限制</p>
+<p>桌面小伙伴是一块小小的桌面屏幕（280 × 240 像素），有前面的按键、一个<b>喇叭</b>和一条灯带。它的模式有：<b>圣诞</b>（Christmas）、<b>Claude 状态</b>、<b>日历</b>（Calendar）、<b>待办</b>（To-do）、<b>游戏</b>（Games）、<b>护眼灯</b>（Eye Care）、<b>Trello</b> 和<b>网站监控</b>（Sites），另外还有<b>闹钟</b>，在任何模式下都会响。</p>
+<p>所有设置都在这个网页里完成，这是板子自己的设置页。用和板子连着同一个 Wi-Fi 的手机或电脑打开它。网页左边是菜单（手机上点左上角的 ☰）：<b>Modes</b>（模式：Christmas、Claude Code、Calendar、Trello、Site monitor、To-do）、<b>Board</b>（板子：Lights、Alarms、Wi-Fi、System）和 <b>Help</b>（本说明书）。屏幕和设置页上的文字都是英文，本说明会把你看到的每个英文词都解释清楚。</p>
+<p><b>目录：</b>1 第一次开机 · 2 按键和菜单 · 3 圣诞 · 💡 灯光 · 4 Claude 状态 · 5 日历 · 6 待办 · 🎮 游戏 · 👁 护眼灯 · 📋 Trello · 🌍 网站监控 · 7 闹钟 · 8 Wi-Fi · 9 系统（含密码） · 10 声音 · 11 更新 · 12 出问题时 · 13 容量限制</p>
 </div>
 
 <div class="card"><h2>1 · 第一次开机</h2>
@@ -11,9 +11,9 @@
 <ol>
 <li>用手机相机扫二维码，或者在手机的 Wi-Fi 列表里连 <b>st-cousin</b>（没有密码）。</li>
 <li>这个设置页会自己弹出来。没弹出的话，打开浏览器访问 <code>192.168.4.1</code>。</li>
-<li>在 <b>🌐 Wi-Fi</b> 标签页点 <b>Scan for Wi-Fi</b>（搜索 Wi-Fi），点你的网络，输入密码，点 <b>Connect</b>（连接）。</li>
+<li>在 <b>⚙️ System</b> 标签页（最上面的 Wi-Fi 卡片）点 <b>Scan for Wi-Fi</b>（搜索 Wi-Fi），点你的网络，输入密码，点 <b>Connect</b>（连接）。</li>
 <li>板子会试着连。连上了就保存并告诉你，过一会儿 st-cousin 热点自动关闭；密码错了，它会回到原来的状态并提示你。</li>
-<li>把手机重新连回同一个 Wi-Fi。以后用板子的地址打开这个页面（在 Wi-Fi 标签页能看到，例如 <code>10.188.253.123</code>）。很多家用网络里也可以用 <code>st-cousin.local</code>。</li>
+<li>把手机重新连回同一个 Wi-Fi。以后用板子的地址打开这个页面（在 System 标签页能看到，这块板子是 <code>{your IP}</code>）。很多家用网络里也可以用 <code>st-cousin.local</code>。</li>
 </ol>
 <p>短按可以把设置卡片藏起来，热点会一直开着，直到板子连上网。任何时候按住按键 8 秒，都可以自己打开这个热点。</p>
 </div>
@@ -23,7 +23,7 @@
 <table>
 <tr><th>按法</th><th>作用</th></tr>
 <tr><td><b>短按</b></td><td>打开菜单（任何模式下都行）。</td></tr>
-<tr><td><b>长按</b>（按住约 1 秒）</td><td>当前模式自己的功能：圣诞歌再放一遍、看下一个 Claude 会话、日历下一个画面、待办下一页。</td></tr>
+<tr><td><b>长按</b>（按住约 1 秒）</td><td>打开这个模式的<b>设置面板</b>（见下）：它自己的设置、灯光和声音。</td></tr>
 <tr><td><b>按住 8 秒</b></td><td>打开 Wi-Fi 设置热点 "st-cousin"（见第 8 节）。</td></tr>
 <tr><td>闹钟响的时候</td><td>短按 = 关掉，长按 = 5 分钟后再响（贪睡）。</td></tr>
 </table>
@@ -33,24 +33,37 @@
 <tr><th>按键</th><th>在模式里</th><th>在菜单里</th></tr>
 <tr><td><b>◀ / ▶</b></td><td>上一个 / 下一个：日历画面、待办翻页、Claude 会话；圣诞模式里是音量减 / 加（每次 10 %）</td><td>卡片往左 / 往右滑</td></tr>
 <tr><td><b>OK</b> 短按</td><td>打开菜单</td><td>打开选中的模式</td></tr>
-<tr><td><b>OK</b> 长按</td><td>模式自己的功能（和单键时一样）</td><td>打开选中的模式</td></tr>
+<tr><td><b>OK</b> 长按</td><td>这个模式的设置面板</td><td>打开选中的模式</td></tr>
 <tr><td><b>返回</b></td><td>任何时候都直接回到菜单（圣诞的音乐会停）</td><td>不动（已经在菜单里）</td></tr>
 <tr><td>任意键</td><td colspan="2">闹钟响时：停止（OK 长按 = 5 分钟后再响）</td></tr>
 </table>
 <figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="有四个模式的菜单" loading="lazy"><figcaption>菜单（Menu）：每个模式一张卡片，横着排。选中的在中间、最大，左右两边露出相邻的卡片；下面的小圆点表示现在在第几个。"now" 表示正在运行的模式。</figcaption></figure>
 <p>在菜单里，<b>短按</b>卡片往左滑，换到下一个模式（最后一个之后又回到第一个），<b>长按</b>打开它。打开正在运行的模式只是关掉菜单；打开别的模式时，板子会重启进入那个模式（黑屏约 2 秒，这是正常的）。</p>
 <p>开机进哪个模式，在 ⚙️ System（系统）标签页里设置，默认是菜单。</p>
+<h3>设置面板（在模式里长按）</h3>
+<figure class="shot"><img src="/m/panel.png" width="280" height="240" alt="设置面板" loading="lazy"><figcaption>圣诞模式的设置面板。选中的那一行会高亮，&lt; &gt; 表示可以改。</figcaption></figure>
+<p>在任何模式里按住 OK（游戏除外，那里 OK 是游戏按键），会打开这个模式的设置面板。<b>OK</b> = 下一行，<b>◀ ▶</b> = 改值（改完马上能听到或看到效果），<b>返回</b> = 保存并关闭。只有一个键时：短按下一行，长按改值，双击关闭。显示 <b>Go</b> 的行是动作：按 ◀ 或 ▶ 执行并关闭面板。这些设置在网页上也能改。</p>
+<table>
+<tr><th>模式</th><th>设置项</th></tr>
+<tr><td>圣诞</td><td>Play again 再放一遍 · Song volume 歌曲音量 · Repeat 循环 · LED strip 灯带 · Effect 效果 · Brightness 亮度 · Alarm volume 闹钟音量</td></tr>
+<tr><td>Claude</td><td>Strip shows Claude 灯带显示状态 · Brightness 亮度（本模式）· Sound 声音（关 / 两种都响 / 只在需要你时 / 只在完成时）· Volume 音量 · Next session 下一个会话 · LED strip 灯带</td></tr>
+<tr><td>日历</td><td>Next view 下一个画面 · 24-hour clock 24 小时制 · Degrees 温度单位 · Auto view 自动换画面 · LED strip · Brightness · Lights 灯光（随歌曲 / 一直）· Alarm volume</td></tr>
+<tr><td>待办</td><td>Next page 下一页 · LED strip · Brightness · Lights · Alarm volume</td></tr>
+<tr><td>护眼灯</td><td>Lamp 灯亮度 · Colour 色温（2700–5000 K）· Eye breaks 眼睛休息提醒 · Alarm volume</td></tr>
+<tr><td>Trello</td><td>Refresh now 立即刷新 · Chime on move 卡片移动时响 · Volume 音量 · LED strip · Brightness · Lights</td></tr>
+<tr><td>网站监控</td><td>Check now 立即检查 · Check every 检查间隔 · Red when down 挂了亮红灯 · Sound 声音 · Volume 音量 · LED strip · Brightness</td></tr>
+</table>
 <p>最后一张卡片 <b>⚙️ Settings（设置）</b>不是模式：打开后显示这个设置网页的二维码。用手机相机扫一下就能打开（手机要连同一个 Wi-Fi），也可以手动输入旁边显示的地址。在这一页<b>按住 OK 8 秒</b>（进度条会走满），就进入 Wi-Fi 设置，可以换一个新网络（见第 8 节）。按其他键回到菜单。</p>
 </div>
 
 <div class="card"><h2>3 · 🎄 圣诞（Christmas）</h2>
 <figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="弹吉他的圣诞老人" loading="lazy"><figcaption>圣诞老人弹吉他、跳舞，上方的祝福语会轮换</figcaption></figure>
-<p>跳舞的圣诞老人加圣诞歌。<b>长按</b> = 从头再放一遍。打开菜单或按<b>返回</b>音乐就停；回到圣诞模式时从头开始放。</p>
+<p>跳舞的圣诞老人加圣诞歌。<b>长按</b> → 设置面板，第一行 <b>Play again</b> 从头再放一遍。打开菜单或按<b>返回</b>音乐就停；回到圣诞模式时从头开始放。</p>
 <p><b>彩灯</b>：接了 WS2812B 灯带（GPIO22）的话，放歌时灯带跟着节拍闪。灯效、颜色和什么时候亮，都在 <b>💡 Lights</b> 标签页里设置（见下面一节）。</p>
 <figure class="page"><img src="/m/page_xmas.webp" alt="设置页的圣诞标签页" loading="lazy"><figcaption>🎄 Christmas 标签页</figcaption></figure>
 <ul>
 <li><b>Volume</b>（音量）：0–100 %，马上生效（默认 30 %）。</li>
-<li><b>Repeat</b>（循环）：开 = 一遍接一遍地放；关 = 只放一遍，然后保持安静，直到你点 <b>Play again</b>（再放一遍）或长按按键。</li>
+<li><b>Repeat</b>（循环）：开 = 一遍接一遍地放；关 = 只放一遍，然后保持安静，直到你点 <b>Play again</b>（再放一遍；网页上或设置面板里都有）。</li>
 <li><b>Pause between plays</b>（每遍之间停顿）：两遍之间的静音时间（无、1 秒……1 分钟）。</li>
 <li><b>Start Christmas at power on</b>（开机直接进圣诞）：开 = 开机直接进圣诞并放歌；关 = 开机显示菜单。</li>
 </ul>
@@ -83,24 +96,24 @@
 <figure class="shot"><img src="/m/cl_sleep.png" width="280" height="240" alt="睡觉的表情" loading="lazy"><figcaption><b>Sleeping</b>（睡觉）：10 分钟没有动静，或者还没有 Claude Code 会话连过来（"No Claude session"）。</figcaption></figure>
 <p>还可能看到：<b>Ready</b>（刚开始一个会话）、<b>Quiet...</b>（说在工作，但 5 分钟没发消息，比如在跑很长的命令）、<b>Idle</b>（完成已超过 10 分钟）。</p>
 <h3>多个会话</h3>
-<p>板子最多同时跟踪 <b>4</b> 个 Claude Code 会话（几个终端，或几台电脑）。它总是显示最急的那个：先 Needs you!，再 Working，再 Done。右上角的 "<b>+1</b>"、"<b>+2</b>"…… 表示还有几个别的会话。<b>长按</b> = 看下一个会话（之后就停在那个会话上）。30 分钟没有消息的会话会被忘掉。</p>
+<p>板子最多同时跟踪 <b>4</b> 个 Claude Code 会话（几个终端，或几台电脑）。它总是显示最急的那个：先 Needs you!，再 Working，再 Done。右上角的 "<b>+1</b>"、"<b>+2</b>"…… 表示还有几个别的会话。<b>◀ ▶</b> = 看上一个 / 下一个会话（之后就停在那个会话上；只有一个键时：设置面板 → Next session）。30 分钟没有消息的会话会被忘掉。</p>
 <figure class="page"><img src="/m/page_claude.webp" alt="设置页的 Claude 标签页" loading="lazy"><figcaption>🤖 Claude 标签页：每个会话和它的状态，还有声音开关</figcaption></figure>
-<p><b>提示音</b>：会话变成 Needs you! 或 Done 时响一声，只在 Claude 模式下响。可以在 🤖 标签页关掉。音量是闹钟音量的一半。</p>
+<p><b>声音</b>：会话变成 Needs you! 或 Done 时响一声，只在 Claude 模式下响。在 🤖 标签页（或设置面板）里选什么时候响：关、两种都响（默认）、只在需要你时、只在完成时；还有单独的<b>音量</b>（默认 40 %）。▶ 按钮可以试听两种声音。</p>
 <h3>在电脑上设置（只需一次）</h3>
 <ol>
 <li>电脑（Mac 或 Linux，装了 Python 3 和 Claude Code）要和板子连<b>同一个 Wi-Fi</b>。</li>
-<li>打开板子的设置网页，进 🤖 Claude 标签页，找到 <b>Set up a computer</b> 卡片，点 <b>📋 Copy the command</b> 复制命令。命令大概是这样（地址是你板子的）：<br><code>curl -s http://10.188.253.123/m/claude-install.sh | ST_COUSIN=10.188.253.123 sh</code></li>
+<li>打开板子的设置网页，进 🤖 Claude 标签页，找到 <b>Set up a computer</b> 卡片，点 <b>📋 Copy the command</b> 复制命令。命令大概是这样（地址是你板子的）：<br><code>curl -s http://{your IP}/m/claude-install.sh | ST_COUSIN={your IP} sh</code><br>（如果这里显示的是 <code>{your IP}</code> 而不是数字，说明板子还没联网：换成 System 标签页里的地址。）</li>
 <li>在那台电脑的终端里粘贴，按回车。会显示 "board found at …" 和 "installed in …/.claude/settings.json"。脚本是板子自己提供的：不需要 GitHub 账号，也不用另外下载。</li>
 <li>开一个<b>新的</b> Claude Code 会话，一秒内板子就会显示它。</li>
 </ol>
 <p>发送的内容只有：一个短的会话编号、步骤类型（比如"开始用一个工具"）、项目文件夹名和工具名。不会发送你的代码、文件或聊天内容。它不会拖慢 Claude；板子关着也没关系。</p>
 <p>不用 USB 线：状态全部走 Wi-Fi。电脑不在同一个网络时（比如在外面），板子收不到，Claude 照常工作。</p>
-<p>卸载：<code>curl -s http://板子地址/m/claude-install.sh | sh -s -- --remove</code>（🤖 标签页里也有这行）。板子换了地址，就用新地址再运行一次安装命令。</p>
+<p>卸载：<code>curl -s http://{your IP}/m/claude-install.sh | sh -s -- --remove</code>（🤖 标签页里也有这行）。板子换了地址，就用新地址再运行一次安装命令。</p>
 <p><b>灯光</b>：在 🤖 Claude 标签页打开"LED strip shows Claude's state"（默认开），这个模式下灯带会跟着 Claude 的状态变：蓝色扫描灯 = 正在工作，橙色快速闪 = 需要你，绿色从中间铺开再慢慢变暗 = 完成，紫色慢呼吸 = 5 分钟没动静，熄灭 = 空闲。前提是 💡 Lights 页里灯带是开着的。下面的 <b>Strip brightness in Claude mode</b>（Claude 模式灯光亮度）滑块单独设置这个模式下灯带的亮度（5–100 %，默认 40 %），和圣诞模式的亮度互不影响；不管调多亮，灯带电流都不会超过 💡 Lights 页按电源选的安全上限。</p>
 </div>
 
 <div class="card"><h2>5 · 📅 日历（Calendar）</h2>
-<p>一个桌面时钟，带日期、天气和节假日。有四个画面，<b>长按</b>换下一个。右上角的小圆点表示现在是第几个画面。</p>
+<p>一个桌面时钟，带日期、天气和节假日。有四个画面，<b>◀ ▶</b> 换上一个 / 下一个（只有一个键时：设置面板 → Next view）。右上角的小圆点表示现在是第几个画面。</p>
 <figure class="shot"><img src="/m/cal_today.png" width="280" height="240" alt="今天画面" loading="lazy"><figcaption><b>Today</b>（今天）</figcaption></figure>
 <ul>
 <li>上面：星期几和你的城市。</li>
@@ -133,7 +146,7 @@
 </div>
 
 <div class="card"><h2>6 · ✅ 待办（To-do）</h2>
-<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="待办清单" loading="lazy"><figcaption>待办模式：打了勾的事项变灰并划掉；"7 left" = 还有 7 件没做。超过 7 条时显示 "Page 1/2"（第 1/2 页），长按 = 下一页。</figcaption></figure>
+<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="待办清单" loading="lazy"><figcaption>待办模式：打了勾的事项变灰并划掉；"7 left" = 还有 7 件没做。超过 7 条时显示 "Page 1/2"（第 1/2 页），◀ ▶ 翻页。</figcaption></figure>
 <figure class="shot"><img src="/m/todo_empty.png" width="280" height="240" alt="空的待办清单" loading="lazy"><figcaption>清单是空的（"Nothing to do"）</figcaption></figure>
 <p>同一个清单也是日历的第四个画面。只能在这个网页里编辑：</p>
 <figure class="page"><img src="/m/page_todo.webp" alt="设置页的待办标签页" loading="lazy"><figcaption>✅ To-do 标签页</figcaption></figure>
@@ -164,7 +177,7 @@
 <p>菜单 → <b>Eye Care</b>，灯带就变成一盏稳定的暖白台灯：所有灯珠同一种颜色，不闪、不动画，调节时缓慢过渡。即使 💡 Lights 页里的“LED strip on”是关的也会亮（灯带自己的电源开关要打开）。</p>
 <ul>
 <li><b>◀ ▶</b>：亮度 −/+ 10 %（10–100 %）。</li>
-<li><b>长按 OK</b>：换色温，2700 K 暖光 → 3000 K → 3500 K → 4000 K → 5000 K 日光。晚上用偏暖的光对眼睛更友好。</li>
+<li><b>长按 OK</b>：设置面板 —— 灯亮度、<b>色温</b>（2700 K 暖光 → 3000 K → 3500 K → 4000 K → 5000 K 日光；晚上用偏暖的光对眼睛更友好）、眼睛休息提醒、闹钟音量。</li>
 <li><b>返回</b>：回到菜单（打开别的模式之前，灯一直亮着）。</li>
 </ul>
 <figure class="shot"><img src="/m/eyebreak.png" width="280" height="240" alt="眼睛休息" loading="lazy"><figcaption>每 20 分钟：看远处 20 秒。</figcaption></figure>
@@ -172,11 +185,29 @@
 </div>
 <div class="card"><h2>📋 Trello</h2>
 <figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>QA 台：QA review 中的卡片数、最久的一张等了几天、下一批要来的（code review）、已通过 QA 等发布的、整个流程的比例条，以及本月交付数。◀ ▶：QA 队列，然后是每一列。</figcaption></figure>
-<p>菜单 → <b>Trello</b>：统计一个 Trello 看板上未完成的卡片。板子自己每 5 分钟向 Trello 取一次（只在这个模式下）；<b>长按 OK</b> 立即刷新。</p>
+<p>菜单 → <b>Trello</b>：统计一个 Trello 看板上未完成的卡片。板子自己每 5 分钟向 Trello 取一次（只在这个模式下）；设置面板 → <b>Refresh now</b> 立即刷新。</p>
 <p><b>设置</b>（网页 📋 Trello 页）：在 trello.com/power-ups/admin 打开你的 app → <b>Trello Auth</b> → 复制 <b>API key</b>（不需要 Secret，也不用 OAuth 2.0）。把 key 粘到网页上，会出现一个获取只读 token 的链接：点 Allow，再把 token 粘回来。填上看板网址，点保存。key 和 token 只存在板子里，之后不会再显示。</p>
 <p>Trello 的 token 能读授权账号的<b>所有</b>看板。要让 st-cousin 只能看到一个看板，可以另建一个 Trello 账号，只把它加进那个看板，并用这个账号登录后授权 token。</p>
 <p>每一列按列名里的关键词归到流程的某一步（📋 Trello 页可改）：待办、开发中、code review、QA review、已通过 QA、待发布、已交付。名为 “Delivered &lt;月份&gt; &lt;年份&gt;” 的列用来算本月交付数。天数 = 卡片上次变动（包括被移动）到现在的天数。</p>
 <figure class="shot"><img src="/m/trello_queue.png" width="280" height="240" alt="Trello 列表" loading="lazy"><figcaption>QA 队列，最久的排前面：绿色 = 不到 2 天，黄色 = 不到 5 天，红色 = 5 天以上。</figcaption></figure>
+<h3>关注卡片（Watched cards）</h3>
+<p>想重点盯住某个 ticket：在 📋 Trello 页的 <b>Watched cards</b> 里粘贴它的链接（例如 <code>https://trello.com/c/PjTcOPhx/4424-…</code>），点 <b>+ Watch</b>。最多 4 张。Trello 模式运行时，板子<b>每分钟</b>查一次。</p>
+<figure class="shot"><img src="/m/trello_watch.png" width="280" height="240" alt="关注的卡片" loading="lazy"><figcaption>关注的卡片：名称、现在所在的列（颜色对应流程的步骤）、已经几天没动、截止日期，以及最近两条移动或评论（新的在上）。</figcaption></figure>
+<p>板子上，关注卡片紧跟在 QA 台后面（◀ ▶ 切换）。关注的卡片<b>被移到别的列</b>时，板子会响一声并跳到这张卡（响不响和音量：📋 页的 Sound 卡片或设置面板）。网页上显示同样的内容，并注明每条动态是多久以前的；✕ 取消关注。显示 “Card not found” = 链接不对，或者 token 的账号看不到那个看板。</p>
+</div>
+<div class="card"><h2>🌍 网站监控（Sites）</h2>
+<figure class="shot"><img src="/m/sites.png" width="280" height="240" alt="网站监控" loading="lazy"><figcaption>Sites：顶部显示 “All N sites up”（绿色，全部正常）或 “N down”（红色，有 N 个挂了）。挂了的排在最前，右边是原因（例如 HTTP 502、No answer 没有响应）；正常的显示响应用了多少毫秒。黄点闪烁 = 正在检查。</figcaption></figure>
+<p>菜单 → <b>Sites</b>：每 <b>10 分钟</b>检查一次你的网站（只在这个模式下）。列表长时 ◀ ▶ 翻页；设置面板 → <b>Check now</b> 立即检查。</p>
+<figure class="page"><img src="/m/page_sites.webp" alt="设置页的网站监控标签页" loading="lazy"><figcaption>🌍 Site monitor 标签页</figcaption></figure>
+<ul>
+<li><b>Add a site</b>（添加网站）：输入网址（不写 <code>https://</code> 会自动补上），名字可选。最多 12 个。<b>↑</b> 上移，<b>✕</b> 删除。</li>
+<li><b>Up</b>（正常）= 网站返回的状态码小于 400，或者是 401/403（网站活着，只是要登录）。检查失败会在 5 秒后再试一次，两次都失败才算 <b>down</b>（挂了），偶尔丢一个包不会误报。</li>
+<li>每个网站显示最近的结果、已经正常或挂了多久、成功率，以及每次检查一个小方块（绿 = 成功，红 = 失败；最近 24 次）。</li>
+<li><b>Check every</b>（检查间隔）：1、5、10（默认）、15、30 分钟或 1 小时。</li>
+<li><b>LED strip red while a site is down</b>：有网站挂了时灯带亮红色（默认开）。</li>
+<li><b>Sound</b>（声音）：Never（不响）、When a site goes down（挂了时响，默认）、When a site goes down or is back up（挂了和恢复时都响）；有单独的音量；▶ 按钮可以试听两种声音。</li>
+</ul>
+<p>板子是从你自己的网络里去检查的：只有内网才能打开的网站（例如打印机页面）在这里也会显示正常。</p>
 </div>
 <div class="card"><h2>7 · ⏰ 闹钟（Alarms）</h2>
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="闹钟在响" loading="lazy"><figcaption>闹钟响了：铃铛摇摆，屏幕闪烁，显示时间和标签</figcaption></figure>
@@ -210,7 +241,7 @@
 </div>
 
 <div class="card"><h2>8 · 🌐 Wi-Fi</h2>
-<figure class="page"><img src="/m/page_wifi.webp" alt="设置页的 Wi-Fi 标签页" loading="lazy"><figcaption>🌐 Wi-Fi 标签页</figcaption></figure>
+<p>Wi-Fi 设置在 <b>⚙️ System</b> 标签页的最上面（截图见第 9 节）。</p>
 <ul>
 <li><b>Now</b>（现在）：板子连着哪个网络，以及它的地址（用这个地址打开本页）。</li>
 <li><b>Connect to a new Wi-Fi</b>（连接新的 Wi-Fi）：Scan（搜索），点一个网络（或输入名字），输入密码（没有就留空），Connect。只有真的连上了才会保存，否则回到原来的网络。尝试期间手机可能暂时打不开这个页面。</li>
@@ -224,10 +255,13 @@
 <figure class="page"><img src="/m/page_sys.webp" alt="设置页的系统标签页" loading="lazy"><figcaption>⚙️ System 标签页</figcaption></figure>
 <ul>
 <li><b>At power on</b>（开机时）：菜单（默认）或某个模式。</li>
-<li><b>Switch mode</b>（切换模式）：和在菜单里选一样（板子重启约 2 秒）。正在运行的模式有红框。</li>
+<li><b>Switch mode</b>（切换模式）：和在菜单里选一样（板子重启约 2 秒）。正在运行的模式有蓝框。</li>
 <li><b>Status</b>（状态）：固件版本、地址、开机多久、剩余内存。</li>
 <li><b>Restart the board</b>（重启板子）。设置、闹钟、待办和 Wi-Fi 都会保留。</li>
 </ul>
+<h3>密码（Password）</h3>
+<p>没有密码时，同一个 Wi-Fi 里的任何人都能打开这个网页、修改板子。在 <b>Password</b> 卡片里输入两次新密码（至少 4 个字符），点 <b>Set a password</b>。之后每个新浏览器都会先看到 <b>Sign in to st-cousin</b> 登录页；登录过的浏览器会保持登录。右上角有 <b>Sign out</b>（退出）。<b>Change the password</b>（改密码）会让其他所有浏览器退出；<b>Remove the password</b>（删除密码）恢复开放。</p>
+<p>说明书、板子地址和 Claude Code 的 hook 不需要登录。连续输错 5 次，登录会锁 1 分钟。<b>忘了密码？</b>在板子上按住 OK 8 秒：设置热点 “st-cousin” 开着的时候网页不需要密码，可以在 System 里设一个新的。</p>
 </div>
 
 <div class="card"><h2>10 · 声音</h2>
@@ -235,7 +269,9 @@
 <tr><th>声音</th><th>在哪里调音量</th><th>默认</th></tr>
 <tr><td>圣诞歌</td><td>🎄 标签页</td><td>30 %</td></tr>
 <tr><td>闹钟</td><td>⏰ 标签页</td><td>60 %</td></tr>
-<tr><td>Claude 提示音</td><td>闹钟音量的一半；🤖 标签页可开关</td><td>开</td></tr>
+<tr><td>Claude 声音</td><td>🤖 标签页或设置面板（什么时候响 + 单独音量）</td><td>两种都响，40 %</td></tr>
+<tr><td>网站挂了 / 恢复</td><td>🌍 标签页（单独音量；不响 / 挂了时 / 挂了和恢复时）</td><td>40 %，只在挂了时</td></tr>
+<tr><td>关注的 Trello 卡片被移动</td><td>📋 标签页或设置面板（开关 + 音量）</td><td>开，40 %</td></tr>
 </table>
 <p>没有声音时功放会关掉，所以安静的房间里不会听到沙沙声。</p>
 </div>
@@ -247,13 +283,15 @@
 <div class="card"><h2>12 · 出问题时</h2>
 <table>
 <tr><th>你看到</th><th>怎么办</th></tr>
-<tr><td>时钟显示 "--:--"、"Waiting for the time"</td><td>还没连上网。看 🌐 标签页；Wi-Fi 好了以后等几秒。</td></tr>
+<tr><td>时钟显示 "--:--"、"Waiting for the time"</td><td>还没连上网。看 ⚙️ System 页里的 Wi-Fi 卡片；Wi-Fi 好了以后等几秒。</td></tr>
 <tr><td>"Waiting for the weather"（等待天气）</td><td>没有网络，或刚换了城市（等几秒）。</td></tr>
 <tr><td>Wi-Fi 设置卡片</td><td>这里没有能用的已保存网络。连 "st-cousin"，添加这里的 Wi-Fi（第 1 节）。</td></tr>
 <tr><td>打不开这个网页</td><td>手机和板子不在同一个网络，或板子没联网。按住按键 8 秒，用 st-cousin 热点。</td></tr>
 <tr><td>Claude 的脸一直是 "Sleeping"</td><td>电脑在别的网络；或板子换了地址（重新运行安装命令）；或 Claude Code 是在安装前启动的（开个新会话）。</td></tr>
 <tr><td>闹钟没响</td><td>闹钟开着吗？星期选对了吗？板子当时连着 Wi-Fi、时间对吗？</td></tr>
 <tr><td>待办事项少了几个字</td><td>屏幕只能显示英文字母，请用英文写。</td></tr>
+<tr><td>出现 “Sign in to st-cousin”，但忘了密码</td><td>在板子上按住 OK 8 秒，连上 “st-cousin” 热点，在 System 里设新密码。</td></tr>
+<tr><td>某个网站显示 “No answer”，但手机能打开</td><td>板子连不上，或者 https 安全检查失败；点 Check now 再试。一直这样就把 <code>/api/log</code> 发给维护的人。</td></tr>
 <tr><td>黑屏 2 秒</td><td>切换模式时正常。</td></tr>
 <tr><td>板子自己重启了</td><td>打开 <code>http://&lt;地址&gt;/api/log</code>，能看到原因和重启前的最后几行日志，发给维护的人。</td></tr>
 </table>
@@ -265,6 +303,8 @@
 <tr><td>闹钟</td><td>6 个，标签 23 个字母</td></tr>
 <tr><td>待办事项</td><td>20 条，每条 46 个字母，屏幕每页 7 条</td></tr>
 <tr><td>显示的 Claude 会话</td><td>4 个（30 分钟没消息就忘掉）</td></tr>
+<tr><td>监控的网站</td><td>12 个，每 1–60 分钟检查</td></tr>
+<tr><td>关注的 Trello 卡片</td><td>4 张，每分钟更新</td></tr>
 <tr><td>天气</td><td>今天 + 后面 4 天，每 30 分钟更新</td></tr>
 <tr><td>屏幕能显示的字</td><td>英文（A–Z、数字、标点）</td></tr>
 </table>

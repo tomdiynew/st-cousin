@@ -139,7 +139,6 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
   <div class="sh">Board</div>
   <button data-t="lights"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Lights</button>
   <button data-t="alarm"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4L3 6M19 4l2 2"/></svg>Alarms</button>
-  <button data-t="wifi"><svg viewBox="0 0 24 24"><path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19.2v.1"/></svg>Wi-Fi</button>
   <button data-t="sys"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>System</button>
   <div class="sh">Help</div>
   <button data-t="help"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Manual · 说明</button>
@@ -348,8 +347,9 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
   <button class="btn gray" data-go="2">Switch to Calendar</button>
 </section>
 
-<section id="wifi">
-  <div class="card"><h2>Now</h2><div id="w_now" class="hint" style="margin:0;color:var(--txt)">…</div></div>
+
+<section id="sys">
+  <div class="card"><h2>Wi-Fi now</h2><div id="w_now" class="hint" style="margin:0;color:var(--txt)">…</div></div>
   <div class="card"><h2>Connect to a new Wi-Fi</h2>
     <button class="btn gray" id="w_scan" style="margin-top:0">🔍 Scan for Wi-Fi</button>
     <div id="w_list"></div>
@@ -364,9 +364,6 @@ td{padding:4px 0;color:var(--dim)} td+td{color:var(--txt);text-align:right}
     <button class="btn gray" id="w_ap">Open the setup hotspot now (10 min)</button>
     <button class="btn gray" id="w_forget_all">Forget all Wi-Fi</button>
   </div>
-</section>
-
-<section id="sys">
   <div class="card"><h2>At power on</h2>
     <select id="boot" style="width:100%"><option value="-1">Main menu (no music)</option><option value="0">Christmas</option><option value="1">Claude</option><option value="2">Calendar</option><option value="3">To-do</option><option value="4">Games</option><option value="5">Eye Care</option><option value="6">Trello</option><option value="7">Sites</option></select>
   </div>
@@ -427,7 +424,7 @@ $('pw_set').onclick=()=>{const a=$('pw_new').value;if(a.length<4)return toast('A
 $('pw_rm').onclick=()=>{if(confirm('Remove the password? Anyone on this Wi-Fi can then change the board.'))pwPost('')};
 $('logout').onclick=async()=>{await _fetch('/api/logout',{method:'POST'});location.reload()};
 pwState();
-if(location.hash){const b=document.querySelector('nav button[data-t="'+location.hash.slice(1)+'"]');b&&b.click()}
+if(location.hash){const h=location.hash.slice(1)=='wifi'?'sys':location.hash.slice(1);const b=document.querySelector('nav button[data-t="'+h+'"]');b&&b.click()}
 $('ptitle').textContent=document.querySelector('nav button.sel').textContent;
 if('scrollRestoration' in history)history.scrollRestoration='manual';addEventListener('load',()=>{scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),100)});
 
@@ -760,7 +757,7 @@ $('w_ap').onclick=()=>act('do=setup','Setup hotspot is on');
 $('w_forget_all').onclick=()=>{if(confirm('Forget all Wi-Fi? The board will open the setup hotspot '+(W.ap_ssid||'')+' and has to be set up again from a phone.'))
   wPost('/api/wifi/forget',{all:1}).then(w=>{wShow(w);toast('Forgotten; the setup hotspot opens within a minute')})};
 wGet();setInterval(wGet,10000);
-if(location.hostname=='192.168.4.1'&&!location.hash){const b=document.querySelector('nav button[data-t="wifi"]');b&&b.click()}
+if(location.hostname=='192.168.4.1'&&!location.hash){const b=document.querySelector('nav button[data-t="sys"]');b&&b.click()}
 </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <div class="card"><h2>st-cousin · user manual</h2>
-<p>st-cousin is a small desk screen (280 × 240 pixels) with <b>one button</b> and a <b>speaker</b>. It has four modes — <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b> and <b>To-do</b> — and <b>alarms</b> that ring in any mode.</p>
-<p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The screen and this page use English; this manual explains every English word you will see.</p>
-<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 💡 Lights · 4 Claude status · 5 Calendar · 6 To-do · 7 Alarms · 8 Wi-Fi · 9 System · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
+<p>st-cousin is a small desk screen (280 × 240 pixels) with front keys, a <b>speaker</b> and an LED strip. Its modes: <b>Christmas</b>, <b>Claude status</b>, <b>Calendar</b>, <b>To-do</b>, <b>Games</b>, <b>Eye Care</b>, <b>Trello</b> and <b>Sites</b> (website monitor), plus <b>alarms</b> that ring in any mode.</p>
+<p>Everything is set up on this page, the board's own settings page. Open it on a phone or computer that is on the same Wi-Fi as the board. The page has a menu on the left (on a phone: tap ☰ at the top left): <b>Modes</b> (Christmas, Claude Code, Calendar, Trello, Site monitor, To-do), <b>Board</b> (Lights, Alarms, Wi-Fi, System) and <b>Help</b> (this manual). The screen and this page use English; this manual explains every English word you will see.</p>
+<p><b>Contents:</b> 1 First start · 2 The button and the menu · 3 Christmas · 💡 Lights · 4 Claude status · 5 Calendar · 6 To-do · 🎮 Games · 👁 Eye Care · 📋 Trello · 🌍 Sites · 7 Alarms · 8 Wi-Fi · 9 System (and the password) · 10 Sound · 11 Updates · 12 Problems · 13 Limits</p>
 </div>
 
 <div class="card"><h2>1 · First start</h2>
@@ -11,9 +11,9 @@
 <ol>
 <li>Scan the QR code with the phone camera, or open the phone's Wi-Fi list and join <b>st-cousin</b> (no password).</li>
 <li>This settings page opens by itself. If it does not, open a browser and go to <code>192.168.4.1</code>.</li>
-<li>In the <b>🌐 Wi-Fi</b> tab tap <b>Scan for Wi-Fi</b>, tap your network, type its password and tap <b>Connect</b>.</li>
+<li>In the <b>⚙️ System</b> tab (Wi-Fi cards at the top) tap <b>Scan for Wi-Fi</b>, tap your network, type its password and tap <b>Connect</b>.</li>
 <li>The board tries it. If it connects, it saves it and says so; the st-cousin hotspot closes a little later. If the password was wrong, it goes back and tells you.</li>
-<li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the Wi-Fi tab, e.g. <code>10.188.253.123</code>). On many home networks <code>st-cousin.local</code> works too.</li>
+<li>Join your phone to the same Wi-Fi again. From now on, open this page by the board's address (shown in the System tab; this board's is <code>{your IP}</code>). On many home networks <code>st-cousin.local</code> works too.</li>
 </ol>
 <p>A short press hides the setup card; the hotspot stays open until the board is online. You can open the hotspot yourself at any time by holding the button for 8 seconds.</p>
 </div>
@@ -23,7 +23,7 @@
 <table>
 <tr><th>Press</th><th>What it does</th></tr>
 <tr><td><b>Short press</b></td><td>Opens the menu (in any mode).</td></tr>
-<tr><td><b>Long press</b> (hold about 1 s)</td><td>The mode's own action: play the song again, show the next Claude session, the next calendar view, the next to-do page.</td></tr>
+<tr><td><b>Long press</b> (hold about 1 s)</td><td>Opens this mode's <b>settings panel</b> (below): its own settings, its light and its sound.</td></tr>
 <tr><td><b>Hold 8 s</b></td><td>Opens the Wi-Fi setup hotspot "st-cousin" (section 8).</td></tr>
 <tr><td>While an alarm rings</td><td>Short press = stop, long press = snooze 5 minutes.</td></tr>
 </table>
@@ -33,24 +33,37 @@
 <tr><th>Key</th><th>In a mode</th><th>In the menu</th></tr>
 <tr><td><b>◀ / ▶</b></td><td>Previous / next: calendar view, to-do page, Claude session; in Christmas: volume down / up (10 % steps)</td><td>Slide to the previous / next mode</td></tr>
 <tr><td><b>OK</b> short</td><td>Open the menu</td><td>Open the picked mode</td></tr>
-<tr><td><b>OK</b> long</td><td>The mode's own action (as with one key)</td><td>Open the picked mode</td></tr>
+<tr><td><b>OK</b> long</td><td>This mode's settings panel</td><td>Open the picked mode</td></tr>
 <tr><td><b>Back</b></td><td>Straight to the menu, from anywhere (the Christmas music stops)</td><td>Nothing (you are in the menu already)</td></tr>
 <tr><td>Any key</td><td colspan="2">While an alarm rings: stop (long OK press: snooze 5 min)</td></tr>
 </table>
 <figure class="shot"><img src="/m/menu.png" width="280" height="240" alt="The menu with four modes" loading="lazy"><figcaption>The menu: one card per mode, side by side. The picked one is big in the middle, its neighbours peek in at the edges; the dots show where you are. "now" marks the mode that is running.</figcaption></figure>
 <p>In the menu, a <b>short press</b> slides the cards to the next mode (after the last one it comes round to the first again) and a <b>long press</b> opens it. Opening the mode that is already running just closes the menu. Opening another mode restarts the board into it (about 2 seconds of black screen — that is normal).</p>
 <p>Which mode starts at power on is set in the ⚙️ System tab (default: the menu).</p>
+<h3>The settings panel (long press in a mode)</h3>
+<figure class="shot"><img src="/m/panel.png" width="280" height="240" alt="Settings panel" loading="lazy"><figcaption>The Christmas settings panel. The picked row is highlighted; &lt; &gt; show it can be changed.</figcaption></figure>
+<p>Hold OK in any mode (except Games, where OK is part of the game) and a panel with that mode's settings opens. <b>OK</b> = next row, <b>◀ ▶</b> = change it (you hear or see the change at once), <b>Back</b> = save and close. With one key: short = next row, long = change, double click = close. Rows marked <b>Go</b> are actions: ◀ or ▶ runs it and closes the panel. The same settings are on this page too.</p>
+<table>
+<tr><th>Mode</th><th>Rows</th></tr>
+<tr><td>Christmas</td><td>Play again · Song volume · Repeat · LED strip · Effect · Brightness · Alarm volume</td></tr>
+<tr><td>Claude</td><td>Strip shows Claude · Brightness (in this mode) · Sound (Off / Both / Needs you / Done) · Volume · Next session · LED strip</td></tr>
+<tr><td>Calendar</td><td>Next view · 24-hour clock · Degrees (C/F) · Auto view · LED strip · Brightness · Lights (with song / always) · Alarm volume</td></tr>
+<tr><td>To-do</td><td>Next page · LED strip · Brightness · Lights · Alarm volume</td></tr>
+<tr><td>Eye Care</td><td>Lamp (brightness) · Colour (2700–5000 K) · Eye breaks · Alarm volume</td></tr>
+<tr><td>Trello</td><td>Refresh now · Chime on move · Volume · LED strip · Brightness · Lights</td></tr>
+<tr><td>Sites</td><td>Check now · Check every · Red when down · Sound · Volume · LED strip · Brightness</td></tr>
+</table>
 <p>The last card, <b>⚙️ Settings</b>, is not a mode: it shows a QR code of this settings page. Scan it with the phone camera (the phone must be on the same Wi-Fi), or type the address shown next to it. Hold OK for 8 seconds there (a bar fills up) to open the Wi-Fi setup for a new network (see 8). Any other key goes back to the menu.</p>
 </div>
 
 <div class="card"><h2>3 · 🎄 Christmas</h2>
 <figure class="shot"><img src="/m/xmas.png" width="280" height="240" alt="Santa playing the guitar" loading="lazy"><figcaption>Santa plays the guitar and dances; the greeting changes</figcaption></figure>
-<p>A dancing Santa with the Christmas song. <b>Long press</b> = play the song again from the start. Opening the menu or pressing <b>Back</b> stops the music; it starts from the top when you come back to Christmas.</p>
+<p>A dancing Santa with the Christmas song. <b>Long press</b> → settings panel; its first row <b>Play again</b> starts the song from the top. Opening the menu or pressing <b>Back</b> stops the music; it starts from the top when you come back to Christmas.</p>
 <p><b>Lights</b>: with a WS2812B strip on GPIO22 the lights dance to the song. Effects, colours and when they are on are set in the <b>💡 Lights</b> tab (see below).</p>
 <figure class="page"><img src="/m/page_xmas.webp" alt="Christmas tab of the settings page" loading="lazy"><figcaption>🎄 Christmas tab</figcaption></figure>
 <ul>
 <li><b>Volume</b>: 0–100 %, changes at once (default 30 %).</li>
-<li><b>Repeat</b>: on = the song plays again and again; off = it plays once, then stays quiet until you tap <b>Play again</b> or long-press the button.</li>
+<li><b>Repeat</b>: on = the song plays again and again; off = it plays once, then stays quiet until you tap <b>Play again</b> (here or in the settings panel).</li>
 <li><b>Pause between plays</b>: silence between repeats (none, 1 s … 1 min).</li>
 <li><b>Start Christmas at power on</b>: on = the board powers on straight into Christmas with the song; off = it shows the menu.</li>
 </ul>
@@ -83,24 +96,24 @@
 <figure class="shot"><img src="/m/cl_sleep.png" width="280" height="240" alt="Sleeping face" loading="lazy"><figcaption><b>Sleeping</b>: nothing has happened for 10 minutes, or no Claude Code session has reported yet ("No Claude session").</figcaption></figure>
 <p>Other things you may see: <b>Ready</b> (a session just started), <b>Quiet...</b> (it said "working" but has sent nothing for 5 minutes, e.g. a long command), <b>Idle</b> (done more than 10 minutes ago).</p>
 <h3>Several sessions</h3>
-<p>The board follows up to <b>4</b> Claude Code sessions at once (several terminals or several computers). It always shows the most urgent one: Needs you! first, then Working, then Done. "<b>+1</b>", "<b>+2</b>"… in the top right corner = how many other sessions there are. <b>Long press</b> = show the next session (it then stays on that one). A session that has sent nothing for 30 minutes is forgotten.</p>
+<p>The board follows up to <b>4</b> Claude Code sessions at once (several terminals or several computers). It always shows the most urgent one: Needs you! first, then Working, then Done. "<b>+1</b>", "<b>+2</b>"… in the top right corner = how many other sessions there are. <b>◀ ▶</b> = show the previous / next session (it then stays on that one; with one key: settings panel → Next session). A session that has sent nothing for 30 minutes is forgotten.</p>
 <figure class="page"><img src="/m/page_claude.webp" alt="Claude tab of the settings page" loading="lazy"><figcaption>🤖 Claude tab: every session with its state, and the sound switch</figcaption></figure>
-<p><b>Chime</b>: a short sound when a session changes to Needs you! or Done — only while the board is in Claude mode. Switch it off in the 🤖 tab. Its volume is half of the alarm volume.</p>
+<p><b>Sound</b>: a short sound when a session changes to Needs you! or Done — only while the board is in Claude mode. In the 🤖 tab (or the settings panel) choose when: Off, both (default), only Needs you, or only Done; and its own <b>Volume</b> (default 40 %). The ▶ buttons play both sounds.</p>
 <h3>Setting up a computer (once)</h3>
 <ol>
 <li>The computer (Mac or Linux, with Python 3 and Claude Code) must be on the <b>same Wi-Fi</b> as the board.</li>
-<li>Open the board's settings page, 🤖 Claude tab, card <b>Set up a computer</b>, and tap <b>📋 Copy the command</b>. It looks like this (with your board's address):<br><code>curl -s http://10.188.253.123/m/claude-install.sh | ST_COUSIN=10.188.253.123 sh</code></li>
+<li>Open the board's settings page, 🤖 Claude tab, card <b>Set up a computer</b>, and tap <b>📋 Copy the command</b>. It looks like this (with your board's address):<br><code>curl -s http://{your IP}/m/claude-install.sh | ST_COUSIN={your IP} sh</code><br>(If it shows <code>{your IP}</code> instead of numbers, the board is not online yet: put in its address from the System tab.)</li>
 <li>Paste it into a terminal on that computer and press Enter. It says "board found at …" and "installed in …/.claude/settings.json". The board itself hands out the hook: no GitHub account or download is needed.</li>
 <li>Start a <b>new</b> Claude Code session. Within a second the board shows it.</li>
 </ol>
 <p>What is sent: a short session number, the kind of step (e.g. "a tool starts"), the project's folder name and the tool's name. Nothing of your code, files or messages. It never slows Claude down; if the board is off, nothing happens.</p>
 <p>No USB cable needed: everything goes over Wi-Fi. When the computer is on another network (e.g. away from home) the board simply gets nothing; Claude works as usual.</p>
-<p>To remove it: <code>curl -s http://&lt;board address&gt;/m/claude-install.sh | sh -s -- --remove</code> (also shown in the 🤖 tab). If the board gets a new address, run the install line again with the new one.</p>
+<p>To remove it: <code>curl -s http://{your IP}/m/claude-install.sh | sh -s -- --remove</code> (also shown in the 🤖 tab). If the board gets a new address, run the install line again with the new one.</p>
 <p><b>Lights</b>: with "LED strip shows Claude's state" on (🤖 Claude tab, default on) the strip follows Claude in this mode: blue scanner = working, orange pulsing = needs you, green wipe then a fading glow = done, violet breathing = quiet for 5 min, dark = idle. The strip must be on in the 💡 Lights tab. The <b>Strip brightness in Claude mode</b> slider below it sets the brightness for this mode only (5–100 %, default 40 %), separate from the Christmas lights; however high you set it, the strip never draws more than the safe current limit chosen for the power supply on the 💡 Lights tab.</p>
 </div>
 
 <div class="card"><h2>5 · 📅 Calendar</h2>
-<p>A desk clock with the date, the weather and holidays. It has four views; a <b>long press</b> shows the next one. The small dots at the top right show which view you are on.</p>
+<p>A desk clock with the date, the weather and holidays. It has four views; <b>◀ ▶</b> show the previous / next one (with one key: settings panel → Next view). The small dots at the top right show which view you are on.</p>
 <figure class="shot"><img src="/m/cal_today.png" width="280" height="240" alt="Today view" loading="lazy"><figcaption><b>Today</b></figcaption></figure>
 <ul>
 <li>Top: day of the week and your city.</li>
@@ -133,7 +146,7 @@
 </div>
 
 <div class="card"><h2>6 · ✅ To-do</h2>
-<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="To-do list" loading="lazy"><figcaption>To-do mode: a ticked item is grey and crossed out; "7 left" = not done yet. More than 7 items: "Page 1/2", long press = next page.</figcaption></figure>
+<figure class="shot"><img src="/m/todo.png" width="280" height="240" alt="To-do list" loading="lazy"><figcaption>To-do mode: a ticked item is grey and crossed out; "7 left" = not done yet. More than 7 items: "Page 1/2", ◀ ▶ = other page.</figcaption></figure>
 <figure class="shot"><img src="/m/todo_empty.png" width="280" height="240" alt="Empty to-do list" loading="lazy"><figcaption>An empty list</figcaption></figure>
 <p>The same list is also the fourth view of the Calendar. You edit it only on this page:</p>
 <figure class="page"><img src="/m/page_todo.webp" alt="To-do tab of the settings page" loading="lazy"><figcaption>✅ To-do tab</figcaption></figure>
@@ -164,7 +177,7 @@
 <p>Menu → <b>Eye Care</b> turns the LED strip into a steady desk lamp in warm white: every pixel the same colour, no animation, changes fade in gently. It lights even when "LED strip on" is switched off on the 💡 Lights tab (the strip's own power switch must be on).</p>
 <ul>
 <li><b>◀ ▶</b> brightness −/+ 10 % (10–100 %).</li>
-<li><b>Hold OK</b>: next colour temperature, 2700 K warm → 3000 K → 3500 K → 4000 K → 5000 K daylight. Warmer light is easier on the eyes in the evening.</li>
+<li><b>Hold OK</b>: the settings panel — Lamp brightness, <b>Colour</b> temperature (2700 K warm → 3000 K → 3500 K → 4000 K → 5000 K daylight; warmer light is easier on the eyes in the evening), eye breaks, alarm volume.</li>
 <li><b>Back</b>: the menu (the lamp stays on until you open another mode).</li>
 </ul>
 <figure class="shot"><img src="/m/eyebreak.png" width="280" height="240" alt="Eye break" loading="lazy"><figcaption>Every 20 minutes: look at something far away for 20 seconds.</figcaption></figure>
@@ -172,11 +185,29 @@
 </div>
 <div class="card"><h2>📋 Trello</h2>
 <figure class="shot"><img src="/m/trello.png" width="280" height="240" alt="Trello" loading="lazy"><figcaption>The QA desk: cards in QA review, how long the oldest has waited, what comes next (code review), what passed QA and waits for release, the whole flow as one bar, and what was delivered this month. ◀ ▶: the QA queue, then every list.</figcaption></figure>
-<p>Menu → <b>Trello</b> counts the open cards of one Trello board. The board asks Trello itself every 5 minutes (only while this mode runs); <b>hold OK</b> to ask now.</p>
+<p>Menu → <b>Trello</b> counts the open cards of one Trello board. The board asks Trello itself every 5 minutes (only while this mode runs); settings panel → <b>Refresh now</b> to ask at once.</p>
 <p><b>Setting up</b> (web page, tab 📋 Trello): at trello.com/power-ups/admin open your app → <b>Trello Auth</b> → copy the <b>API key</b> (the Secret and OAuth 2.0 are not needed). Paste the key on the page; a link appears that gives a read-only token: press Allow and paste the token. Add the board's link and press Save. Key and token stay on the board and are never shown again.</p>
 <p>A Trello token can read <b>every</b> board of the account that allowed it. To let st-cousin see only one board, make a separate Trello account, add it to that board only, and allow the token while logged in as that account.</p>
 <p>Each list is put into a step of the flow by words in its name (tab 📋 Trello): to do, in development, code review, QA review, passed QA, ready for release, delivered. Lists named "Delivered &lt;Month&gt; &lt;year&gt;" give the delivered-this-month numbers. Ages are days since a card last changed (moving it counts).</p>
 <figure class="shot"><img src="/m/trello_queue.png" width="280" height="240" alt="Trello lists" loading="lazy"><figcaption>The QA queue, oldest first: green under 2 days, yellow under 5, red 5 days or more.</figcaption></figure>
+<h3>Watched cards</h3>
+<p>For a ticket you want to follow closely: paste its link (e.g. <code>https://trello.com/c/PjTcOPhx/4424-…</code>) under <b>Watched cards</b> in the 📋 Trello tab and tap <b>+ Watch</b>. Up to 4 cards. While the Trello mode runs the board asks about them <b>every minute</b>.</p>
+<figure class="shot"><img src="/m/trello_watch.png" width="280" height="240" alt="A watched card" loading="lazy"><figcaption>A watched card: its name, the list it is in now (coloured like the step of the flow), how many days it has been quiet, the due date, and the last two moves or comments (newest first).</figcaption></figure>
+<p>On the board the watched cards come right after the QA desk (◀ ▶). When a watched card <b>moves to another list</b>, the board chimes and jumps to it (chime on/off and its volume: the 📋 tab's Sound card or the settings panel). The web tab shows the same, with how long ago each move or comment was; ✕ stops watching. "Card not found" = wrong link, or the token's account cannot see that board.</p>
+</div>
+<div class="card"><h2>🌍 Sites (website monitor)</h2>
+<figure class="shot"><img src="/m/sites.png" width="280" height="240" alt="Website monitor" loading="lazy"><figcaption>Sites: at the top "All N sites up" (green) or "N down" (red). Down sites come first with the reason on the right (e.g. HTTP 502, No answer); the others show how long they took to answer. A yellow blinking dot = being checked now.</figcaption></figure>
+<p>Menu → <b>Sites</b> checks your websites every <b>10 minutes</b> (only while this mode runs). ◀ ▶ = more pages when the list is long; settings panel → <b>Check now</b>.</p>
+<figure class="page"><img src="/m/page_sites.webp" alt="Site monitor tab of the settings page" loading="lazy"><figcaption>🌍 Site monitor tab</figcaption></figure>
+<ul>
+<li><b>Add a site</b>: type the address (<code>https://</code> is added if you leave it out) and optionally a short name. Up to 12 sites. <b>↑</b> moves one up, <b>✕</b> deletes it.</li>
+<li><b>Up</b> = the site answers with a status below 400, or 401/403 (alive but wants a login). A failed check is tried again after 5 seconds before the site counts as <b>down</b>, so one lost packet does not raise an alarm.</li>
+<li>Each site shows its last answer, how long it has been up or down, the share of good checks and a little bar per check (green good, red bad; the last 24).</li>
+<li><b>Check every</b>: 1, 5, 10 (default), 15, 30 minutes or 1 hour.</li>
+<li><b>LED strip red while a site is down</b> (default on).</li>
+<li><b>Sound</b>: Never, When a site goes down (default), or When a site goes down or is back up; its own volume; ▶ buttons play both sounds.</li>
+</ul>
+<p>The board checks from your own network: a site that only works from inside it (e.g. a printer page) counts as up here.</p>
 </div>
 <div class="card"><h2>7 · ⏰ Alarms</h2>
 <figure class="shot"><img src="/m/alarm.png" width="280" height="240" alt="Alarm ringing" loading="lazy"><figcaption>An alarm ringing: the bell swings, the screen flashes, the time and the label are shown</figcaption></figure>
@@ -210,7 +241,7 @@
 </div>
 
 <div class="card"><h2>8 · 🌐 Wi-Fi</h2>
-<figure class="page"><img src="/m/page_wifi.webp" alt="Wi-Fi tab of the settings page" loading="lazy"><figcaption>🌐 Wi-Fi tab</figcaption></figure>
+<p>The Wi-Fi settings are at the top of the <b>⚙️ System</b> tab (picture in section 9).</p>
 <ul>
 <li><b>Now</b>: the network the board is on and its address (use it to open this page).</li>
 <li><b>Connect to a new Wi-Fi</b>: Scan, tap a network (or type its name), type the password (empty if none), Connect. The board keeps it only if it really connects; otherwise it goes back to the network before. Your phone may lose this page for a moment while it tries.</li>
@@ -224,10 +255,13 @@
 <figure class="page"><img src="/m/page_sys.webp" alt="System tab of the settings page" loading="lazy"><figcaption>⚙️ System tab</figcaption></figure>
 <ul>
 <li><b>At power on</b>: the menu (default) or one of the modes.</li>
-<li><b>Switch mode</b>: the same as choosing it in the menu (the board restarts, about 2 s). The running mode has a red outline.</li>
+<li><b>Switch mode</b>: the same as choosing it in the menu (the board restarts, about 2 s). The running mode has a blue outline.</li>
 <li><b>Status</b>: firmware version, address, time since start, free memory.</li>
 <li><b>Restart the board</b>. Your settings, alarms, to-do list and Wi-Fi are kept.</li>
 </ul>
+<h3>Password</h3>
+<p>Without a password anyone on the same Wi-Fi can open this page and change the board. In the <b>Password</b> card type a new password twice (at least 4 characters) and tap <b>Set a password</b>. From then on every new browser sees <b>Sign in to st-cousin</b> first; a browser that signed in stays signed in. <b>Sign out</b> is at the top right. <b>Change the password</b> signs out every other browser; <b>Remove the password</b> opens the page again.</p>
+<p>The manual, the board's address and the Claude Code hook keep working without signing in. Five wrong tries lock the sign-in for a minute. <b>Forgot it?</b> Hold OK on the board for 8 seconds: while the setup hotspot "st-cousin" runs, the page is open without a password, so you can set a new one in System.</p>
 </div>
 
 <div class="card"><h2>10 · Sound</h2>
@@ -235,7 +269,9 @@
 <tr><th>Sound</th><th>Volume setting</th><th>Default</th></tr>
 <tr><td>Christmas song</td><td>🎄 tab</td><td>30 %</td></tr>
 <tr><td>Alarm</td><td>⏰ tab</td><td>60 %</td></tr>
-<tr><td>Claude chime</td><td>half the alarm volume; on/off in 🤖 tab</td><td>on</td></tr>
+<tr><td>Claude sound</td><td>🤖 tab or settings panel (when + own volume)</td><td>both, 40 %</td></tr>
+<tr><td>Site down / back up</td><td>🌍 tab (own volume, Never / down / down and back up)</td><td>40 %, down only</td></tr>
+<tr><td>A watched Trello card moved</td><td>📋 tab or settings panel (on/off + volume)</td><td>on, 40 %</td></tr>
 </table>
 <p>When nothing plays, the amplifier is switched off, so there is no hiss in a quiet room.</p>
 </div>
@@ -247,13 +283,15 @@
 <div class="card"><h2>12 · If something is wrong</h2>
 <table>
 <tr><th>You see</th><th>What to do</th></tr>
-<tr><td>Clock "--:--", "Waiting for the time"</td><td>No internet yet. Check the 🌐 tab; wait a few seconds after Wi-Fi works.</td></tr>
+<tr><td>Clock "--:--", "Waiting for the time"</td><td>No internet yet. Check the Wi-Fi cards in ⚙️ System; wait a few seconds after Wi-Fi works.</td></tr>
 <tr><td>"Waiting for the weather"</td><td>No internet, or the city was just changed (wait a few seconds).</td></tr>
 <tr><td>The Wi-Fi setup card</td><td>No saved network works here. Join "st-cousin" and add this Wi-Fi (section 1).</td></tr>
 <tr><td>This page does not open</td><td>Your phone and the board are on different networks, or the board is offline. Hold the button 8 s and use the st-cousin hotspot.</td></tr>
 <tr><td>Claude face always "Sleeping"</td><td>The computer is on another network; or the board has a new address (run the install line again); or Claude Code was started before the setup (start a new session).</td></tr>
 <tr><td>An alarm did not ring</td><td>Is it switched on, with the right days? Was the board on Wi-Fi with the right time?</td></tr>
 <tr><td>A to-do item lost some letters</td><td>Only English letters can be shown; write it in English.</td></tr>
+<tr><td>"Sign in to st-cousin" and the password is lost</td><td>Hold OK 8 s on the board, join the "st-cousin" hotspot, set a new password in System.</td></tr>
+<tr><td>A site shows "No answer" but opens on your phone</td><td>The board could not connect or the secure (https) check failed; tap Check now. If it stays, send <code>/api/log</code> to whoever looks after the board.</td></tr>
 <tr><td>Black screen for 2 s</td><td>Normal when switching modes.</td></tr>
 <tr><td>The board restarted by itself</td><td>Open <code>http://&lt;address&gt;/api/log</code>: the reason and the last lines before it. Send them to whoever looks after it.</td></tr>
 </table>
@@ -265,6 +303,8 @@
 <tr><td>Alarms</td><td>6, label 23 letters</td></tr>
 <tr><td>To-do items</td><td>20, 46 letters each, 7 per screen page</td></tr>
 <tr><td>Claude sessions shown</td><td>4 (forgotten after 30 min without news)</td></tr>
+<tr><td>Websites checked</td><td>12, every 1–60 min</td></tr>
+<tr><td>Watched Trello cards</td><td>4, every minute</td></tr>
 <tr><td>Weather</td><td>today + 4 days, every 30 min</td></tr>
 <tr><td>Letters on the screen</td><td>English (A–Z, digits, punctuation)</td></tr>
 </table>

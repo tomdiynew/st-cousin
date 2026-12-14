@@ -32,6 +32,7 @@ r trello 7 "" 1200 SIM_TIME=$T SIM_TRELLO=1
 r trello_watch 7 "300:right" 1200 SIM_TIME=$T SIM_TRELLO=1
 r trello_queue 7 "300:right,600:right" 1500 SIM_TIME=$T SIM_TRELLO=1
 r sites 8 "" 1200 SIM_TIME=$T SIM_SITES=1
+r panel 1 "300:long,1500:short" 2000 SIM_TIME=$T
 r eyecare 6 "" 1200 SIM_TIME=$T
 # the eye break comes after 20 min: a second simulator with a 1 s work time
 SIM_CFLAGS=-DWORK_MS=1000 SIM_OUT="$O/sim-eye" sh tools/sim/build.sh >/dev/null
@@ -41,6 +42,7 @@ r a_list 3 "300:short,400:left,500:left,600:left,800:ok" 1400 SIM_TIME=$T SIM_AL
 r a_edit 3 "300:short,400:left,500:left,600:left,800:ok,1000:ok,1200:ok,1300:right" 1800 SIM_TIME=$T SIM_ALARMS=1
 r a_timer 3 "300:short,400:left,500:left,600:left,800:ok,1000:left,1100:ok" 1500 SIM_TIME=$T SIM_ALARMS=1
 IP=$(cat .board_ip)
+TOK=$(cat .admin_token)  # the page may have a password: the dev token passes
 cat > "$O/proxy.py" <<PY
 import http.server, urllib.request
 PAGE = open("main/www/index.html", "rb").read().replace(b"</head>", b"<style>*{transition:none!important}</style></head>")
@@ -48,7 +50,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         if self.path.startswith("/api"):
-            b, ct = urllib.request.urlopen("http://$IP" + self.path, timeout=5).read(), "application/json"
+            b, ct = urllib.request.urlopen(urllib.request.Request("http://$IP" + self.path, headers={"X-Token": "$TOK"}), timeout=5).read(), "application/json"
         else:
             b, ct = PAGE, "text/html"
         self.send_response(200); self.send_header("Content-Type", ct); self.end_headers(); self.wfile.write(b)
@@ -58,7 +60,7 @@ python3 "$O/proxy.py" & P=$!
 sleep 1
 C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 mkdir -p "$O/page"
-for t in xmas claude cal todo alarm wifi sys sites; do
+for t in xmas claude cal todo alarm sys sites; do
   "$C" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$O/chrome" --window-size=500,1600 \
     --force-device-scale-factor=1.5 --virtual-time-budget=5000 --screenshot="$O/page/$t.png" "http://127.0.0.1:8977/#$t" >/dev/null 2>&1
 done
