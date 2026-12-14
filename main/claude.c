@@ -1,4 +1,5 @@
 /* See claude.h */
+#include "auth.h"
 #include "claude.h"
 
 #include <stdio.h>
@@ -342,6 +343,11 @@ static esp_err_t claude_post(httpd_req_t* req)
         body[got] = 0;
     }
     char sid[16] = "", ev[24] = "", proj[64] = "", tool[64] = "", kind[32] = "", v[8];
+    if ((httpd_query_key_value(body, "sound", v, sizeof v) == ESP_OK || httpd_query_key_value(body, "lights", v, sizeof v) == ESP_OK ||
+         httpd_query_key_value(body, "bri", v, sizeof v) == ESP_OK) &&
+        !auth_guard(req)) {
+        return ESP_OK;
+    }
     if (httpd_query_key_value(body, "sound", v, sizeof v) == ESP_OK) {
         g_set.claude_snd = atoi(v) ? 1 : 0;
         settings_save();
@@ -377,7 +383,7 @@ void claude_register_http(void* srv)
 {
     const httpd_uri_t g = {.uri = "/api/claude", .method = HTTP_GET, .handler = claude_get};
     const httpd_uri_t p = {.uri = "/api/claude", .method = HTTP_POST, .handler = claude_post};
-    httpd_register_uri_handler((httpd_handle_t)srv, &g);
-    httpd_register_uri_handler((httpd_handle_t)srv, &p);
+    auth_register((httpd_handle_t)srv, &g, false);
+    auth_register((httpd_handle_t)srv, &p, true);  // the hook posts without a login; settings below check it
 }
 #endif

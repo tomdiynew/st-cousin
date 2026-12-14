@@ -1,4 +1,5 @@
 /* See todo.h */
+#include "auth.h"
 #include "todo.h"
 
 #include <stdio.h>
@@ -232,7 +233,7 @@ void todo_register_http(void* srv)
 {
     const httpd_uri_t g = {.uri = "/api/todo", .method = HTTP_GET, .handler = todo_get};
     const httpd_uri_t p = {.uri = "/api/todo", .method = HTTP_POST, .handler = todo_post};
-    httpd_register_uri_handler((httpd_handle_t)srv, &g);
-    httpd_register_uri_handler((httpd_handle_t)srv, &p);
+    auth_register((httpd_handle_t)srv, &g, false);
+    auth_register((httpd_handle_t)srv, &p, false);
 }
 #endif

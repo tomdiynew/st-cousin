@@ -1,4 +1,5 @@
 /* See logbuf.h */
+#include "auth.h"
 #include "logbuf.h"
 
 #include <stdarg.h>
@@ -94,5 +95,5 @@ static esp_err_t log_get(httpd_req_t* req)
 void logbuf_register_http(void* srv)
 {
     const httpd_uri_t g = {.uri = "/api/log", .method = HTTP_GET, .handler = log_get};
-    httpd_register_uri_handler((httpd_handle_t)srv, &g);
+    auth_register((httpd_handle_t)srv, &g, false);
 }

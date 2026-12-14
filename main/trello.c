@@ -1,4 +1,5 @@
 /* See trello.h. Network + settings side (not in the simulator; the screen is in trello_ui.c). */
+#include "auth.h"
 #include "trello.h"
 
 #include <ctype.h>
@@ -663,6 +664,6 @@ void trello_register_http(void* srv)
     load();
     const httpd_uri_t g = {.uri = "/api/trello", .method = HTTP_GET, .handler = trello_get};
     const httpd_uri_t p = {.uri = "/api/trello", .method = HTTP_POST, .handler = trello_post};
-    httpd_register_uri_handler((httpd_handle_t)srv, &g);
-    httpd_register_uri_handler((httpd_handle_t)srv, &p);
+    auth_register((httpd_handle_t)srv, &g, false);
+    auth_register((httpd_handle_t)srv, &p, false);
 }

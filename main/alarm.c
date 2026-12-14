@@ -1,4 +1,5 @@
 /* See alarm.h */
+#include "auth.h"
 #include "alarm.h"
 
 #include <stdio.h>
@@ -418,7 +419,7 @@ void alarm_register_http(void* srv)
 {
     const httpd_uri_t g = {.uri = "/api/alarms", .method = HTTP_GET, .handler = alarms_get};
     const httpd_uri_t p = {.uri = "/api/alarms", .method = HTTP_POST, .handler = alarms_post};
-    httpd_register_uri_handler((httpd_handle_t)srv, &g);
-    httpd_register_uri_handler((httpd_handle_t)srv, &p);
+    auth_register((httpd_handle_t)srv, &g, false);
+    auth_register((httpd_handle_t)srv, &p, false);
 }
 #endif

@@ -1,4 +1,5 @@
 /* See net.h. Wi-Fi networks, password and the update token are in secrets.h (not in git). */
+#include "auth.h"
 #include "net.h"
 
 #include <stdint.h>
@@ -413,7 +414,7 @@ void net_start(int mode)
     cfg.stack_size        = 7168;
     cfg.recv_wait_timeout = 30;  // erasing a data partition takes a few seconds
     cfg.uri_match_fn      = httpd_uri_match_wildcard;
-    cfg.max_uri_handlers  = 24;
+    cfg.max_uri_handlers  = 32;
     cfg.lru_purge_enable  = true;  // phones on the hotspot open many connections
     httpd_handle_t srv;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
@@ -429,8 +430,10 @@ void net_start(int mode)
         {.uri = "/api/ota", .method = HTTP_POST, .handler = ota_post},
         {.uri = "/api/part/*", .method = HTTP_POST, .handler = part_post},
     };
+    auth_init();
+    auth_register_http(srv);
     for (int i = 0; i < (int)(sizeof uris / sizeof uris[0]); i++) {
-        httpd_register_uri_handler(srv, &uris[i]);
+        auth_register(srv, &uris[i], i < 2);  // the page and /api/info stay open (the page asks for the password)
     }
     wifi_register_http(srv);
     alarm_register_http(srv);

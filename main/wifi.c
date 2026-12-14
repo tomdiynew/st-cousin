@@ -1,4 +1,5 @@
 /* See wifi.h */
+#include "auth.h"
 #include "wifi.h"
 
 #include <stdio.h>
@@ -519,7 +520,7 @@ void wifi_register_http(httpd_handle_t srv)
         {.uri = "/api/wifi/forget", .method = HTTP_POST, .handler = forget_post},
     };
     for (int i = 0; i < (int)(sizeof uris / sizeof uris[0]); i++) {
-        httpd_register_uri_handler(srv, &uris[i]);
+        auth_register(srv, &uris[i], false);
     }
     httpd_register_err_handler(srv, HTTPD_404_NOT_FOUND, not_found);
 }
