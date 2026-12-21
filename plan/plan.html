@@ -183,9 +183,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div>
 <div class="wband" style="padding-top:0"><h3 class="wh">逐根接线清单</h3><p class="wsub">接一根勾一根（勾选只保存在这个浏览器里）。</p><div class="wgrid" id="w-cards"></div></div>
 <div class="wband" style="padding-top:0"><h3 class="wh">注意</h3><ul class="warn">
- <li><b>电源</b>：5 V 充电器（至少 3 A）→ USB-C 电源座 → 5 V 母线，母线接 ESP32 的 5V/VIN。<b>功放 Vin 只接开发板的 5V 针脚</b>，和船型开关无关。<b>船型开关只管灯带</b>：母线 → 开关 → 灯带 5V；关掉开关灯带断电，板子照常工作。<b>插电脑刷机时拔掉 USB-C 电源</b>，免得电脑 USB 和外接电源两路 5V 顶在一起。</li>
- <li><b>船型开关有 3 个脚</b>：拿万用表通断档找出「开」时导通的两个脚，一个接 5V 母线，一个接灯带 5V；第三个是指示灯脚（灯是 12V/220V 用的，5V 下基本不亮），不接。</li>
- <li><b>灯带</b>：数据线 GPIO22 串一个 330 Ω 电阻再接 DIN（箭头方向的输入端）；灯带 5V 和 GND 之间并一个 1000 µF 电容。灯带的 5V 从船型开关后面来、GND 接 GND 母线，<b>不要从开发板的针脚取</b>，电流太大。</li>
+ <li><b>电源</b>：USB-C 电源座的 5V 只走船型开关 → 灯带 5V，<b>不接开发板</b>；关掉开关灯带断电，板子照常工作。开发板用它自己的 USB 口供电；<b>功放 Vin 只接开发板的 5V 针脚</b>。USB-C 座的 GND 要和开发板 GND 连在一起（灯带数据线需要共地）。</li>
+ <li><b>船型开关有 3 个脚</b>：拿万用表通断档找出「开」时导通的两个脚，一个接 USB-C 座 +5V，一个接灯带 5V；第三个是指示灯脚（灯是 12V/220V 用的，5V 下基本不亮），不接。</li>
+ <li><b>灯带</b>：数据线 GPIO22 串一个 330 Ω 电阻再接 DIN（箭头方向的输入端）；灯带 5V 和 GND 之间并一个 1000 µF 电容。灯带的 5V 从船型开关后面来、GND 接 GND 母线（和开发板共地），<b>不要从开发板的针脚取</b>，电流太大。</li>
  <li><b>灯带电流</b>：每颗全白 60 mA，1 米 144 颗满亮要 8.6 A。用 <b>48 颗</b>（约 33 cm），固件里限亮度、总电流估算封顶 1.2 A。</li>
  <li><b>4 个按键</b>（6×6 两脚小按键，不分方向）：◀ GPIO32、▶ GPIO25、OK GPIO21、返回 GPIO19，另一脚都接 GND，不用电阻。都不是启动配置脚，上电时按着也没事。OK 和板载 BOOT 键功能一样。想要复位键就再接一个：一脚 EN，一脚 GND。</li>
  <li><b>屏幕只能接 3.3V</b>，接 5V 会烧。开机时别按着 BOOT，否则进下载模式。</li>
@@ -194,7 +194,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </ul></div>
 </section>
 
-<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-21 08:33 · e56cc6a</footer>
+<footer class="band">repo tomdiynew/st-cousin · 更新 2026-12-21 08:35 · 5639a24</footer>
 
 <script>
 {
@@ -306,22 +306,21 @@ function draw(){
    txt('喇叭 4 Ω 3 W（接 ⊕ ⊖ 端子）',{x:sx,y:sy+58,'text-anchor':'middle','font-size':13,fill:'var(--w-ink)'},pg);
   }
  }
- /* power box under the board: USB-C 5V in -> 5V / GND rails; the rocker switch only feeds the LED strip */
+ /* power box under the board: USB-C 5V in -> rocker switch -> LED strip only; its GND is shared with the board */
  const pwx=ux-230,pww=460;
  const pb=el('g',{class:'part','data-g':'pwr'});
  el('rect',{x:pwx,y:PY,width:pww,height:110,rx:14,fill:'#2a1a1a',stroke:'var(--v5)','stroke-width':2},pb);
- txt('电源：USB-C 5V → 5V 母线；船型开关只管灯带',{x:ux,y:PY+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pb);
+ txt('灯带电源：USB-C 5V → 船型开关 → 灯带',{x:ux,y:PY+24,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff'},pb);
  el('rect',{x:pwx+22,y:PY+44,width:58,height:30,rx:12,fill:'#b9bdc4'},pb);el('rect',{x:pwx+34,y:PY+54,width:34,height:10,rx:5,fill:'#555'},pb);
  txt('USB-C 座',{x:pwx+51,y:PY+96,'text-anchor':'middle','font-size':12,fill:'#ddd'},pb);
  el('path',{d:`M${pwx+80} ${PY+59} H${pwx+200}`,stroke:'var(--v5)','stroke-width':3},pb);
- txt('5V 母线',{x:pwx+130,y:PY+96,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#ff8a80'},pb);
  el('rect',{x:pwx+200,y:PY+40,width:70,height:40,rx:6,fill:'#111'},pb);el('rect',{x:pwx+208,y:PY+46,width:54,height:28,rx:4,fill:'#c62828'},pb);
  txt('I',{x:pwx+222,y:PY+66,'text-anchor':'middle','font-size':14,'font-weight':900,fill:'#fff'},pb);txt('O',{x:pwx+248,y:PY+66,'text-anchor':'middle','font-size':12,fill:'#fff'},pb);
  txt('船型开关（灯带）',{x:pwx+235,y:PY+96,'text-anchor':'middle','font-size':12,fill:'#ddd'},pb);
  el('path',{d:`M${pwx+270} ${PY+59} H${pwx+330}`,stroke:'var(--v5)','stroke-width':3},pb);
  el('path',{d:`M${pwx+80} ${PY+70} C ${pwx+120} ${PY+104}, ${pwx+330} ${PY+104}, ${pwx+410} ${PY+80}`,stroke:'var(--gnd)','stroke-width':3,fill:'none'},pb);
  txt('灯带 +5V',{x:pwx+342,y:PY+50,'font-size':13,'font-weight':700,fill:'#ff8a80'},pb);txt('GND',{x:pwx+418,y:PY+70,'font-size':13,'font-weight':700,fill:'#ccc'},pb);
- anchors['P+']={x:pwx+130,y:PY+59};anchors['PL']={x:pwx+330,y:PY+59};anchors['PG']={x:pwx+410,y:PY+80};
+ anchors['PL']={x:pwx+330,y:PY+59};anchors['PG']={x:pwx+410,y:PY+80};
  /* wires + tags */
  const tagCount={},tagLayer=[],labLayer=[];
  let low=0,high=0;
@@ -348,16 +347,16 @@ function draw(){
    d=`M${pinX} ${y} H${ox} V${yy} H${ex} C ${(ex+a.x)/2} ${yy}, ${(ex+a.x)/2} ${a.y}, ${a.x} ${a.y}`}
   el('path',{d,class:'w','data-g':gid,stroke:col});
   const pw=grp==='gnd'||grp==='v33'||grp==='v5';
-  addTag(f.s+f.i,left,y,grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 母线':`${p.g==='btn'?p.title.split('：')[1]+' 键':SHORT[p.id]+' '+lab}${p.id==='led'?' 330Ω':''}`,col,pw?'pwr':gid);
+  addTag(f.s+f.i,left,y,grp==='gnd'?'GND（地）':grp==='v33'?'3.3V 电源':grp==='v5'?'5V 针脚':`${p.g==='btn'?p.title.split('：')[1]+' 键':SHORT[p.id]+' '+lab}${p.id==='led'?' 330Ω':''}`,col,pw?'pwr':gid);
   label(/^\d+$/.test(pinKey(k))?'GPIO'+k:pinKey(k),p.side==='L'?a.x+10:a.x-10,a.y-5,p.side==='L'?'start':'end',col,gid);
  })}
  /* power box -> board 5V and GND (left side), up a channel left of the tags */
- for(const [ak,k,grp,cx,dy] of [['P+','5V','v5',tagL-34,-26],['PG','GND','gnd',tagL-20,-14]]){
+ for(const [ak,k,grp,cx,dy] of [['PG','GND','gnd',tagL-20,-14]]){
   const f=findPin(k,'L'),y=py(f.i),b=anchors[ak];
   el('path',{d:`M${b.x} ${b.y} V${PY+dy} H${cx} V${y} H${tagL}`,class:'w','data-g':'pwr',stroke:GROUP[grp].c});
   addTag(f.s+f.i,true,y,grp==='v5'?'5V 母线':'GND（地）',GROUP[grp].c,'pwr');
  }
- for(const b of [anchors['P+'],anchors['PL'],anchors['PG']])el('circle',{cx:b.x,cy:b.y,r:6,fill:'#f2d27a',stroke:'#7a6420'});
+ for(const b of [anchors['PL'],anchors['PG']])el('circle',{cx:b.x,cy:b.y,r:6,fill:'#f2d27a',stroke:'#7a6420'});
  tagLayer.forEach(f=>f());labLayer.forEach(f=>f());
  applyFocus();
 }
@@ -374,7 +373,7 @@ for(const g of ['lcd','amp','led','btn','pwr']){
 for(const g of ['v33','v5','gnd']){const s=document.createElement('span');s.innerHTML=`<i style="background:${GROUP[g].c}"></i>`;s.append(GROUP[g].n);lg.appendChild(s)}
 const NOTES={amp:'Vin 只接开发板的 5V 针脚（不经过船型开关）；喇叭接 ⊕ ⊖ 端子。',lcd:'只能 3.3V。没有背光开关管就把 BL 空着。',
  led:'DIN 串 330 Ω 电阻，接箭头输入端；5V 接船型开关后面、GND 接 GND 母线，并 1000 µF 电容。用 48 颗。',btn:'6×6 两脚按键，不分方向：脚 1 接 GPIO，脚 2 接 GND。不用电阻。'};
-const PWR=[['USB-C 座 +5V（VBUS）','5V 母线：ESP32 5V/VIN、船型开关一脚'],['船型开关 另一脚','灯带 5V（开关只管灯带）'],['USB-C 座 GND','GND 母线：ESP32 GND、灯带 GND'],['船型开关 第三脚（灯）','不接']];
+const PWR=[['USB-C 座 +5V（VBUS）','船型开关一脚（不接开发板）'],['船型开关 另一脚','灯带 5V（开关只管灯带）'],['USB-C 座 GND','GND 母线：开发板 GND、灯带 GND（共地）'],['船型开关 第三脚（灯）','不接']];
 function row(tb,saved,id,a,b){const tr=document.createElement('tr');
  const td0=document.createElement('td');td0.className='c';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!saved[id];cb.setAttribute('aria-label',a);
  cb.onchange=()=>{saved[id]=cb.checked;tr.classList.toggle('ok',cb.checked);try{localStorage.setItem('buddy-wiring',JSON.stringify(saved))}catch(e){}};
@@ -390,7 +389,7 @@ function card(box,title,col,note,rows,saved,pre){
 function cards(){
  const box=document.getElementById('w-cards');box.innerHTML='';
  let saved={};try{saved=JSON.parse(localStorage.getItem('buddy-wiring')||'{}')}catch(e){}
- card(box,'电源 + 船型开关（灯带）','var(--v5)','充电器至少 5V 3A。开关关掉 = 灯带断电，板子照常工作。刷机插电脑时拔掉 USB-C 电源。',PWR,saved,'pwr-');
+ card(box,'电源 + 船型开关（灯带）','var(--v5)','USB-C 只给灯带供电（5V，至少 2 A）。开关关掉 = 灯带断电，板子照常工作。开发板用自己的 USB 口供电。',PWR,saved,'pwr-');
  for(const p of PARTS)card(box,p.title,GROUP[p.g||p.id].c,NOTES[p.g||p.id],p.pins.map(([lab,k])=>{const key=k&&k[0]!=='@'?pinKey(k):k;
   return [lab,!k?'不接（悬空 = 9 dB）':k==='@PL'?'船型开关后面（灯带 5V）':k==='@PG'?'电源 GND 母线':/^\d+$/.test(key)?'GPIO'+key+(p.id==='led'?'（串 330 Ω）':''):key==='3V3'?'3V3（3.3V）':key==='GND'?'GND':'开发板 '+key+' 针脚']}),saved,p.id+'-');
 }
