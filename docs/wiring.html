@@ -51,9 +51,8 @@ body{margin:0;background:light-dark(#fbfaf8,#101217);color:light-dark(#16181d,#e
 <section id="wiring">
 <div class="wband">
  <h2>接线图：ESP32-WROOM-32 俯视图</h2>
- <p class="wsub">板子正面朝上，天线（金属罩那头）朝上、USB 口朝下。线的颜色对应零件，点零件名只看它的线。先数板子一边有几个针脚：15 个是 30 针板，19 个是 38 针板。</p>
+ <p class="wsub">板子正面朝上，天线（金属罩那头）朝上、USB 口朝下。线的颜色对应零件，点零件名只看它的线。这是 38 针（DevKitC）板，一边 19 个针脚。</p>
  <div class="wbar">
-  <div class="seg" role="group" aria-label="开发板"><button id="w-b38" aria-pressed="true">38 针（DevKitC）</button><button id="w-b30" aria-pressed="false">30 针（DOIT V1）</button></div>
   <div class="legend" id="w-legend"></div>
  </div>
  <div class="figwrap"><svg class="wfig" id="w-fig" role="img" aria-label="ESP32 开发板俯视图与各零件接线"></svg></div>
@@ -95,9 +94,7 @@ body{margin:0;background:light-dark(#fbfaf8,#101217);color:light-dark(#16181d,#e
 const NS='http://www.w3.org/2000/svg';
 const LAY={
  38:{left:['3V3','EN','36','39','34','35','32','33','25','26','27','14','12','GND','13','SD2','SD3','CMD','5V'],
-     right:['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','SD1','SD0','CLK'],v5:'5V'},
- 30:{left:['EN','36','39','34','35','32','33','25','26','27','14','12','13','GND','VIN'],
-     right:['23','22','TX','RX','21','19','18','5','17','16','4','2','15','GND','3V3'],v5:'VIN'}
+     right:['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','SD1','SD0','CLK'],v5:'5V'}
 };
 const GROUP={lcd:{n:'屏幕',c:'var(--lcd)'},amp:{n:'功放',c:'var(--amp)'},btn:{n:'按键 ×4',c:'var(--btn)'},led:{n:'灯带',c:'var(--led)'},
  v33:{n:'3.3V',c:'var(--v33)'},v5:{n:'5V',c:'var(--v5)'},gnd:{n:'GND',c:'var(--gnd)'}};
@@ -128,7 +125,7 @@ function findPin(k,side){const L=LAY[lay];
 function draw(){
  svg.innerHTML='';
  const L=LAY[lay],n=L.left.length,py=i=>TOP+70+i*P,bBot=py(n-1)+80;
- const partTop={kl:TOP+10,kr:TOP+140,amp:TOP+(lay===38?300:250),lcd:TOP+130,led:TOP+455,ko:TOP+620,kb:TOP+750};
+ const partTop={kl:TOP+10,kr:TOP+140,amp:TOP+300,lcd:TOP+130,led:TOP+455,ko:TOP+620,kb:TOP+750};
  const PY=Math.max(bBot,TOP+870)+70,VH=PY+150;
  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
  const defs=el('defs',{});const f=el('filter',{id:'w-sh',x:'-10%',y:'-10%',width:'120%',height:'130%'},defs);el('feDropShadow',{dx:0,dy:4,stdDeviation:5,'flood-opacity':.22},f);
@@ -289,11 +286,7 @@ function cards(){
  for(const p of PARTS)card(box,p.title,GROUP[p.g||p.id].c,NOTES[p.g||p.id],p.pins.map(([lab,k])=>{const key=k&&k[0]!=='@'?pinKey(k):k;
   return [lab,!k?'不接（悬空 = 9 dB）':k==='@P+'?'电源 5V 母线':k==='@PG'?'电源 GND 母线':/^\d+$/.test(key)?'GPIO'+key+(p.id==='led'?'（串 330 Ω）':''):key==='3V3'?'3V3（3.3V）':key==='GND'?'GND':key+'（5V 母线）']}),saved,p.id+'-');
 }
-function setLay(nn){lay=nn;document.getElementById('w-b38').setAttribute('aria-pressed',nn===38);document.getElementById('w-b30').setAttribute('aria-pressed',nn===30);
- try{localStorage.setItem('buddy-lay',nn)}catch(e){}draw();cards()}
-document.getElementById('w-b38').onclick=()=>setLay(38);document.getElementById('w-b30').onclick=()=>setLay(30);
-let start=38;try{start=+localStorage.getItem('buddy-lay')||38}catch(e){}
-setLay(start===30?30:38);
+draw();cards();
 }
 </script>
 <!--WIRING-JS-END-->
